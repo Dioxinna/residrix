@@ -45,7 +45,7 @@ export default async function ComunicadosPage({ searchParams }: PageProps) {
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-10">
-      <div className="flex items-center justify-between mb-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h1 className="text-2xl font-semibold text-ink">Comunicados</h1>
         <CreateAnnouncementDialog communities={communities ?? []} authorId={user.id} />
       </div>

@@ -204,7 +204,7 @@ export function ProviderDialog(props: Props) {
 }
 
 const INPUT_CLASS =
-  'w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]'
+  'w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

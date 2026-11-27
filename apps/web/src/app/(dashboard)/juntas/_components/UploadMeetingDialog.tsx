@@ -128,7 +128,7 @@ export function UploadMeetingDialog({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Junta extraordinaria marzo 2026"
               disabled={pending}
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
             />
           </Field>
 

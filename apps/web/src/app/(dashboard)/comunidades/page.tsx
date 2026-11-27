@@ -96,7 +96,7 @@ export default async function ComunidadesPage() {
           </Link>
         </div>
       )}
-      <div className="flex items-center justify-between mb-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h1 className="text-2xl font-semibold text-ink">Comunidades</h1>
         <CommunityDialog firmId={profile.firm_id} mode="create" trigger="Nueva comunidad" />
       </div>

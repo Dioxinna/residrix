@@ -102,7 +102,7 @@ export function MessageThread({ incidenceId, initialMessages, aiResponse }: Prop
           onChange={(e) => setContent(e.target.value)}
           placeholder="Escribe un mensaje al vecino..."
           rows={3}
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm resize-none"
+          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm resize-none"
         />
         {aiResponse && !content && (
           <button onClick={() => setContent(aiResponse)} className="text-brand text-xs hover:text-brand-soft transition-colors">

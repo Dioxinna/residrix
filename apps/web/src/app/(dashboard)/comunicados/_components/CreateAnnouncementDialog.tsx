@@ -139,7 +139,7 @@ export function CreateAnnouncementDialog({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Corte de agua martes 12:00"
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
 
@@ -150,7 +150,7 @@ export function CreateAnnouncementDialog({
               onChange={(e) => setBody(e.target.value)}
               rows={6}
               placeholder="Detalles del comunicado..."
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
 

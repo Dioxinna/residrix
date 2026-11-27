@@ -58,7 +58,10 @@ export default async function DashboardPage() {
           {stats.map(({ label, value, color }) => (
             <div key={label} className="flex items-baseline justify-between gap-3 px-5 py-4">
               <span className="text-ink-soft text-sm">{label}</span>
-              <span className={`text-2xl font-semibold tabular-nums ${color}`}>{value}</span>
+              {/* Un cero no señala nada: en rojo haría pasar "sin críticas" por alarma. */}
+              <span className={`text-2xl font-semibold tabular-nums ${value === 0 ? 'text-ink-soft' : color}`}>
+                {value}
+              </span>
             </div>
           ))}
         </div>

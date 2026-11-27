@@ -44,7 +44,7 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
 
   return (
     <div className="p-8">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-ink">Incidencias</h1>
           <p className="text-ink-soft text-sm mt-1">{incidences?.length ?? 0} resultado{incidences?.length !== 1 ? 's' : ''}</p>

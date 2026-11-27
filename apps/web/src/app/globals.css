@@ -20,6 +20,7 @@
   --color-ink: var(--c-ink);
   --color-ink-soft: var(--c-ink-soft);
   --color-ink-faint: var(--c-ink-faint);
+  --color-placeholder: var(--c-placeholder);
 
   --radius-glass: 1.25rem;
   --radius-glass-lg: 1.75rem;
@@ -42,6 +43,7 @@
   --c-ink: #15151c;
   --c-ink-soft: #4b4b57;
   --c-ink-faint: #8a8a99;
+  --c-placeholder: #6b6b78; /* ≥4.5:1 on white/glass for input placeholders */
 
   /* Glass — strong frost on light */
   --glass-bg: rgba(255, 255, 255, 0.55);
@@ -72,6 +74,7 @@
   --c-ink: #f5f5f7;
   --c-ink-soft: #a1a1aa;
   --c-ink-faint: #71717a;
+  --c-placeholder: #9a9aa6; /* ≥4.5:1 on dark surface */
 
   --glass-bg: rgba(255, 255, 255, 0.05);
   --glass-bg-strong: rgba(255, 255, 255, 0.09);
@@ -152,6 +155,18 @@ button:not(:disabled),
   pointer-events: none;
   background: radial-gradient(circle at center, var(--aurora-3), transparent 64%);
   animation: aurora-drift-a 30s ease-in-out infinite alternate-reverse;
+}
+
+/* Mobile: weaker GPUs + battery. Drop the third blob, shrink + soften the
+   remaining two, and stop animating them. Static blur rasterizes once. */
+@media (max-width: 640px) {
+  .aurora-cyan { display: none; }
+  .aurora::before, .aurora::after {
+    animation: none;
+    filter: blur(56px);
+  }
+  .aurora::before { width: 80vw; height: 80vw; }
+  .aurora::after  { width: 72vw; height: 72vw; }
 }
 
 .noise {

@@ -80,7 +80,7 @@ export function InviteForm({ communities }: { communities: Community[] }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="vecino@ejemplo.com"
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </Field>
 
@@ -90,7 +90,7 @@ export function InviteForm({ communities }: { communities: Community[] }) {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           placeholder="María García"
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </Field>
 
@@ -101,7 +101,7 @@ export function InviteForm({ communities }: { communities: Community[] }) {
           value={unitNumber}
           onChange={(e) => setUnitNumber(e.target.value)}
           placeholder="3ºB"
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
         />
       </Field>
 
