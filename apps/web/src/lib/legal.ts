@@ -12,7 +12,7 @@
  * legales para que no se publiquen a medias.
  */
 export const LEGAL = {
-  razonSocial: 'Tamashii',
+  razonSocial: 'Tamashii Corp',
   /** Employer Identification Number (equivalente estadounidense al NIF) */
   ein: '39-2786500',
   domicilio: '30 N Gould St, Ste R, Sheridan, WY 82801, Estados Unidos',
@@ -26,22 +26,21 @@ export const LEGAL = {
 } as const
 
 /**
- * Representante en la Unión Europea.
+ * Representante en la Unión Europea (art. 27 RGPD).
  *
- * ⚠️ OBLIGATORIO Y SIN DESIGNAR. El artículo 27 del RGPD exige que un
- * responsable sin establecimiento en la UE que ofrece servicios a personas
- * de la Unión designe por escrito un representante en uno de los Estados
- * miembros donde estén esos interesados —en este caso España— y lo publique
- * para que cualquier interesado o autoridad de control pueda dirigirse a él.
- * No designarlo es una infracción sancionable por sí misma (art. 83.4.a).
+ * Punto de contacto en la Unión para interesados y autoridades de control,
+ * obligatorio porque el responsable está establecido fuera del EEE y dirige
+ * el servicio a España.
  *
- * Se contrata a un proveedor especializado; cuesta unos cientos de euros al
- * año. Hasta que exista, la política de privacidad lo dice en rojo.
+ * Deliberadamente NO se publica el DNI del representante. El artículo 27
+ * pide identidad y datos de contacto, no el documento de identidad, y
+ * publicarlo en una página abierta solo facilita la suplantación. El DNI va
+ * en el mandato escrito de designación, que es un documento interno.
  */
 export const REPRESENTANTE_UE = {
-  nombre: 'PENDIENTE: designar representante en la UE (art. 27 RGPD)',
-  domicilio: 'PENDIENTE: domicilio del representante en España',
-  email: 'PENDIENTE: correo de contacto del representante',
+  nombre: 'Jorge Delgado Mera',
+  domicilio: 'PENDIENTE: dirección postal en España del representante',
+  email: 'jorge@residrix.com',
 } as const
 
 /**
