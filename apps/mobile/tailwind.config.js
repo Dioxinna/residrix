@@ -18,6 +18,7 @@ module.exports = {
           soft: '#4b4b57',
           faint: '#8a8a99',
         },
+        placeholder: '#6b6b78',
         glassline: 'rgba(20,20,40,0.08)',
       },
       borderRadius: {

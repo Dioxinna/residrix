@@ -13,6 +13,9 @@ export const colors = {
   ink: '#15151c',
   inkSoft: '#4b4b57',
   inkFaint: '#8a8a99',
+  // inkFaint sólo llega a ~3.5:1 sobre surface; los placeholders usan este
+  // tono más oscuro para cumplir AA (4.5:1).
+  placeholder: '#6b6b78',
   glassBg: 'rgba(255,255,255,0.62)',
   glassBorder: 'rgba(255,255,255,0.75)',
   glassline: 'rgba(20,20,40,0.08)',

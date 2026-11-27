@@ -120,7 +120,7 @@ export default function HomeScreen() {
         renderItem={({ item }) => {
           if (item.kind === 'header') {
             return (
-              <Text className="text-ink-faint text-xs uppercase tracking-wide font-semibold mt-3 mb-2 px-1">
+              <Text className="text-ink-soft text-xs uppercase tracking-wide font-semibold mt-3 mb-2 px-1">
                 {item.title}
               </Text>
             )

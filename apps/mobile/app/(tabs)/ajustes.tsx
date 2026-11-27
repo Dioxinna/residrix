@@ -160,7 +160,7 @@ export default function AjustesScreen() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="px-5 mt-6">
-      <Text className="text-ink-faint text-xs uppercase tracking-wide mb-2 px-1">{title}</Text>
+      <Text className="text-ink-soft text-xs uppercase tracking-wide mb-2 px-1">{title}</Text>
       <View className="bg-surface rounded-xl overflow-hidden">{children}</View>
     </View>
   )

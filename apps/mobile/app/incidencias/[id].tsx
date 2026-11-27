@@ -28,6 +28,7 @@ interface Message {
   content: string
   is_internal: boolean
   created_at: string
+  sender_id: string
   profiles: { full_name: string } | null
 }
 
@@ -51,7 +52,7 @@ export default function IncidenciaDetailScreen() {
   const fetchData = useCallback(async () => {
     const [incResult, msgsResult] = await Promise.all([
       supabase.from('incidences').select('id,title,description,category,urgency,status,ai_response,ai_summary,created_at').eq('id', id).single(),
-      supabase.from('incidence_messages').select('id,content,is_internal,created_at,profiles!sender_id(full_name)').eq('incidence_id', id).eq('is_internal', false).order('created_at', { ascending: true }),
+      supabase.from('incidence_messages').select('id,content,is_internal,created_at,sender_id,profiles!sender_id(full_name)').eq('incidence_id', id).eq('is_internal', false).order('created_at', { ascending: true }),
     ])
     if (incResult.data) setIncidence(incResult.data)
     setMessages((msgsResult.data ?? []) as unknown as Message[])
@@ -67,7 +68,7 @@ export default function IncidenciaDetailScreen() {
         async (payload: { new: Record<string, unknown> }) => {
           if (payload.new.is_internal) return
           const { data } = await supabase
-            .from('incidence_messages').select('id,content,is_internal,created_at,profiles!sender_id(full_name)').eq('id', payload.new.id).single()
+            .from('incidence_messages').select('id,content,is_internal,created_at,sender_id,profiles!sender_id(full_name)').eq('id', payload.new.id).single()
           if (data) {
             setMessages((prev) => [...prev, data as unknown as Message])
             setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100)
@@ -124,15 +125,15 @@ export default function IncidenciaDetailScreen() {
         </View>
 
         {incidence.ai_response && (
-          <View className="mx-5 my-4 bg-violet-950/50 border border-violet-800/40 rounded-2xl p-4">
-            <Text className="text-violet-400 text-xs font-semibold uppercase tracking-wide mb-2">✦ Respuesta automática</Text>
+          <View className="mx-5 my-4 bg-brand/10 border border-brand/30 rounded-2xl p-4">
+            <Text className="text-brand text-xs font-semibold uppercase tracking-wide mb-2">✦ Respuesta automática</Text>
             {incidence.ai_summary && (
               <Text className="text-ink-soft text-xs italic mb-2">{incidence.ai_summary}</Text>
             )}
-            <Text className="text-violet-100 text-sm leading-relaxed">{incidence.ai_response}</Text>
+            <Text className="text-ink text-sm leading-relaxed">{incidence.ai_response}</Text>
             {!messageText && (
               <TouchableOpacity onPress={() => setMessageText(incidence.ai_response!)} className="mt-3">
-                <Text className="text-violet-400 text-xs">Usar como respuesta →</Text>
+                <Text className="text-brand text-xs">Usar como respuesta →</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -144,11 +145,11 @@ export default function IncidenciaDetailScreen() {
             <Text className="text-ink-faint text-sm text-center py-6">No hay mensajes aún</Text>
           )}
           {messages.map((msg) => {
-            const isOwn = msg.profiles?.full_name === user?.email
+            const isOwn = !!user && msg.sender_id === user.id
             return (
               <View key={msg.id} className={`mb-4 max-w-[85%] ${isOwn ? 'self-end' : 'self-start'}`}>
-                <View className={`rounded-2xl px-4 py-3 ${isOwn ? 'bg-violet-600' : 'bg-base2'}`}>
-                  <Text className={`text-sm leading-relaxed ${isOwn ? 'text-ink' : 'text-ink'}`}>{msg.content}</Text>
+                <View className={`rounded-2xl px-4 py-3 ${isOwn ? 'bg-brand' : 'bg-base2'}`}>
+                  <Text className={`text-sm leading-relaxed ${isOwn ? 'text-white' : 'text-ink'}`}>{msg.content}</Text>
                 </View>
                 <Text className="text-ink-faint text-xs mt-1 px-1">
                   {msg.profiles?.full_name ?? '—'} · {formatDistanceToNow(new Date(msg.created_at), { addSuffix: true, locale: es })}
@@ -164,7 +165,7 @@ export default function IncidenciaDetailScreen() {
           value={messageText}
           onChangeText={setMessageText}
           placeholder="Escribe un mensaje..."
-          placeholderTextColor="#52525b"
+          placeholderTextColor={colors.placeholder}
           multiline
           className="flex-1 bg-surface border border-glassline rounded-2xl px-4 py-3 text-ink text-sm"
           style={{ maxHeight: 100 }}
@@ -172,7 +173,9 @@ export default function IncidenciaDetailScreen() {
         <TouchableOpacity
           onPress={sendMessage}
           disabled={sending || !messageText.trim()}
-          className="bg-violet-600 rounded-2xl w-11 h-11 items-center justify-center disabled:opacity-50"
+          activeOpacity={0.85}
+          className="bg-brand rounded-2xl w-11 h-11 items-center justify-center"
+          style={{ opacity: sending || !messageText.trim() ? 0.5 : 1 }}
         >
           {sending ? <ActivityIndicator color="white" size="small" /> : <Text className="text-white text-lg">↑</Text>}
         </TouchableOpacity>

@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView, P
 import { useRouter } from 'expo-router'
 import { supabase } from '@/lib/supabase'
 import { AuroraBackground } from '@/components/AuroraBackground'
+import { colors } from '@/constants/theme'
 
 export default function OnboardingScreen() {
   const router = useRouter()
@@ -76,7 +77,7 @@ export default function OnboardingScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
       <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-10">
         <TouchableOpacity onPress={() => router.back()} className="mb-8">
-          <Text className="text-violet-400 text-sm">← Volver</Text>
+          <Text className="text-brand text-sm">← Volver</Text>
         </TouchableOpacity>
 
         <Text className="text-ink text-2xl font-bold mb-2">Únete a tu comunidad</Text>
@@ -90,7 +91,7 @@ export default function OnboardingScreen() {
             value={fullName}
             onChangeText={setFullName}
             placeholder="Ana García"
-            placeholderTextColor="#8a8a99"
+            placeholderTextColor={colors.placeholder}
             autoCapitalize="words"
             className="bg-surface border border-glassline rounded-xl px-4 py-3.5 text-ink text-sm"
           />
@@ -102,7 +103,7 @@ export default function OnboardingScreen() {
             value={email}
             onChangeText={setEmail}
             placeholder="vecino@comunidad.es"
-            placeholderTextColor="#8a8a99"
+            placeholderTextColor={colors.placeholder}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -116,7 +117,7 @@ export default function OnboardingScreen() {
             value={password}
             onChangeText={setPassword}
             placeholder="Mínimo 8 caracteres"
-            placeholderTextColor="#8a8a99"
+            placeholderTextColor={colors.placeholder}
             secureTextEntry
             className="bg-surface border border-glassline rounded-xl px-4 py-3.5 text-ink text-sm"
           />
@@ -128,7 +129,7 @@ export default function OnboardingScreen() {
             value={code}
             onChangeText={(t) => setCode(t.toUpperCase())}
             placeholder="AB12CD34"
-            placeholderTextColor="#8a8a99"
+            placeholderTextColor={colors.placeholder}
             autoCapitalize="characters"
             autoCorrect={false}
             maxLength={8}
@@ -139,9 +140,11 @@ export default function OnboardingScreen() {
         <TouchableOpacity
           onPress={handleJoin}
           disabled={loading || !canSubmit}
-          className="bg-violet-600 rounded-xl py-4 items-center disabled:opacity-50"
+          activeOpacity={0.85}
+          className="bg-brand rounded-xl py-4 items-center"
+          style={{ opacity: loading || !canSubmit ? 0.5 : 1 }}
         >
-          <Text className="text-ink font-semibold text-base">
+          <Text className="text-white font-semibold text-base">
             {loading ? 'Creando cuenta...' : 'Crear cuenta y unirme'}
           </Text>
         </TouchableOpacity>

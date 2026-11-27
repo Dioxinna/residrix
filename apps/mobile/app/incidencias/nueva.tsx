@@ -7,7 +7,9 @@ import { useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/auth'
+import { Camera } from 'lucide-react-native'
 import { AuroraBackground } from '@/components/AuroraBackground'
+import { colors } from '@/constants/theme'
 
 const CATEGORIES = [
   { value: 'plumbing',     label: 'Fontanería' },
@@ -45,6 +47,10 @@ export default function NuevaIncidenciaScreen() {
     })
     if (!result.canceled) setPhotoUri(result.assets[0].uri)
   }
+
+  // El contador de caracteres ya comunica el mínimo, así que el CTA se
+  // atenúa hasta que el formulario es válido (mismo patrón que onboarding).
+  const canSubmit = title.trim().length > 0 && description.trim().length >= 20
 
   async function handleSubmit() {
     if (!title.trim()) { Alert.alert('Error', 'El título es obligatorio'); return }
@@ -125,7 +131,7 @@ export default function NuevaIncidenciaScreen() {
             value={title}
             onChangeText={setTitle}
             placeholder="Ej: Gotera en el techo del portal"
-            placeholderTextColor="#52525b"
+            placeholderTextColor={colors.placeholder}
             className="bg-surface border border-glassline rounded-xl px-4 py-3.5 text-ink text-sm"
           />
         </View>
@@ -136,7 +142,7 @@ export default function NuevaIncidenciaScreen() {
             value={description}
             onChangeText={setDescription}
             placeholder="Describe la incidencia con el mayor detalle posible..."
-            placeholderTextColor="#52525b"
+            placeholderTextColor={colors.placeholder}
             multiline
             numberOfLines={5}
             textAlignVertical="top"
@@ -155,9 +161,9 @@ export default function NuevaIncidenciaScreen() {
               <TouchableOpacity
                 key={value}
                 onPress={() => setCategory(value)}
-                className={`px-3 py-2 rounded-xl border ${category === value ? 'bg-violet-600 border-violet-500' : 'bg-surface border-glassline'}`}
+                className={`px-3 py-2 rounded-xl border ${category === value ? 'bg-brand border-brand' : 'bg-surface border-glassline'}`}
               >
-                <Text className={`text-sm font-medium ${category === value ? 'text-ink' : 'text-ink-soft'}`}>{label}</Text>
+                <Text className={`text-sm font-medium ${category === value ? 'text-white' : 'text-ink-soft'}`}>{label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -180,7 +186,7 @@ export default function NuevaIncidenciaScreen() {
               onPress={pickPhoto}
               className="bg-surface border border-dashed border-glassline rounded-xl h-32 items-center justify-center gap-2"
             >
-              <Text className="text-3xl">📷</Text>
+              <Camera size={28} strokeWidth={1.5} color={colors.inkFaint} />
               <Text className="text-ink-faint text-sm">Adjuntar foto</Text>
             </TouchableOpacity>
           )}
@@ -188,8 +194,10 @@ export default function NuevaIncidenciaScreen() {
 
         <TouchableOpacity
           onPress={handleSubmit}
-          disabled={submitting}
-          className="bg-violet-600 rounded-xl py-4 items-center disabled:opacity-50"
+          disabled={submitting || !canSubmit}
+          activeOpacity={0.85}
+          className="bg-brand rounded-xl py-4 items-center"
+          style={{ opacity: submitting || !canSubmit ? 0.5 : 1 }}
         >
           {submitting
             ? <ActivityIndicator color="white" />
