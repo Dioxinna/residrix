@@ -114,7 +114,7 @@ Condiciones de uso: https://residrix.com/legal/terminos
 | Recurso | Requisito | Estado |
 |---|---|---|
 | Icono | 512×512 PNG, sin transparencia | `docs/capturas/play/icono-512.png` |
-| Gráfico destacado | 1024×500 PNG o JPG | **[decidir]** sin hacer |
+| Gráfico destacado | 1024×500 PNG o JPG | `docs/capturas/play/grafico-destacado-1024x500.png` |
 | Capturas de teléfono | 2 a 8, lado mayor ≤ 2× el menor | `docs/capturas/play/phone/` (7) |
 | Capturas de tablet | Opcionales | Sin hacer |
 
@@ -123,8 +123,18 @@ la proporción. Funcionan, pero enseñan la barra de estado de iOS en una ficha
 de Android. Conviene rehacerlas en un Android real en cuanto el APK de prueba
 esté instalado.
 
-El gráfico destacado es un banner de 1024×500 que Play usa en portada y en las
-colecciones. No existe ninguno.
+El gráfico destacado se genera con `grafico-destacado.html`, que vive en la
+misma carpeta. Para rehacerlo tras un cambio de marca:
+
+```
+cd docs/capturas/play
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+  --window-size=1024,500 --force-device-scale-factor=1 --hide-scrollbars \
+  --screenshot=grafico-destacado-1024x500.png grafico-destacado.html
+```
+
+Play recorta este banner en algunas superficies, así que el texto se mantiene
+dentro del tercio izquierdo y las tarjetas no tocan los bordes.
 
 ---
 
@@ -199,7 +209,6 @@ Clasificación previsible: PEGI 3 / apta para todos los públicos.
 ## 8. Pendiente antes de enviar
 
 - [ ] Crear la aplicación en Play Console (cuenta de desarrollador, 25 $ una vez)
-- [ ] Gráfico destacado 1024×500
 - [ ] Rehacer las capturas en Android
 - [ ] Probar el APK en un dispositivo real: que arranque y que lleguen las push
 - [ ] Decidir si el titular es Tamashii Corp o una persona física
