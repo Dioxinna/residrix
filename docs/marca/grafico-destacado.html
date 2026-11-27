@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1024px; height:500px; overflow:hidden; }
+  body {
+    background:linear-gradient(135deg,#efeafc 0%,#f6f4fd 48%,#e9e4fb 100%);
+    font-family:'Inter', sans-serif;
+    position:relative;
+    display:flex; align-items:center;
+  }
+  /* Aurora: los mismos halos de la app, recortados por el marco */
+  .blob { position:absolute; border-radius:50%; filter:blur(70px); }
+  .b1 { width:560px; height:560px; left:-200px; top:-260px; background:rgba(124,58,237,.42); }
+  .b2 { width:540px; height:540px; right:-160px; bottom:-260px; background:rgba(109,40,217,.34); }
+  .b3 { width:380px; height:380px; left:380px; bottom:-240px; background:rgba(99,102,241,.22); }
+
+  .wrap { position:relative; padding:0 72px; width:100%; }
+  .brand { display:flex; align-items:center; gap:0; margin-bottom:26px; }
+  .brand img { height:76px; width:auto; display:block; }
+
+  h1 {
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size:50px; line-height:1.08;
+    letter-spacing:-.02em; color:#17161d; max-width:620px;
+  }
+  h1 em { font-style:normal; color:#7c3aed; }
+  p { margin-top:18px; font-size:21px; line-height:1.45; color:#4b4a57; max-width:560px; }
+
+  /* Tarjeta de incidencia: enseña de qué va la app sin pedir una captura */
+  .card {
+    position:absolute; right:64px; top:50%; transform:translateY(-50%) rotate(-3deg);
+    width:292px; background:#fff; border-radius:22px; padding:20px 22px;
+    box-shadow:0 28px 60px -18px rgba(49,27,99,.40), 0 2px 6px rgba(49,27,99,.10);
+  }
+  .card .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .tag { font-size:13px; font-weight:600; padding:5px 12px; border-radius:999px; background:#fef3c7; color:#92400e; }
+  .ts { font-size:13px; color:#8c8a99; }
+  .card h2 { font-size:19px; font-weight:600; color:#17161d; margin-bottom:5px; }
+  .card .cat { font-size:14px; color:#8c8a99; margin-bottom:14px; }
+  .state { display:inline-block; font-size:13px; font-weight:500; padding:5px 12px; border-radius:999px; background:#ede9fe; color:#6d28d9; }
+  .tag-red { background:#fee2e2; color:#b91c1c; }
+  .state-done { background:#dcfce7; color:#15803d; }
+  .card-back {
+    right:104px; transform:translateY(-50%) rotate(2.5deg) scale(.93);
+    opacity:.85; z-index:0; margin-top:-104px;
+    box-shadow:0 18px 40px -16px rgba(49,27,99,.32);
+  }
+  .card:not(.card-back) { z-index:1; margin-top:52px; }
+</style></head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="wrap">
+    <div class="brand"><img src="../../apps/web/public/brand/wordmark.png" alt="Residrix"></div>
+    <h1>Tu comunidad,<br><em>siempre conectada</em></h1>
+    <p>Reporta una avería, sigue cómo va y lee los comunicados de tu edificio.</p>
+  </div>
+  <div class="card card-back">
+    <div class="top"><span class="tag tag-red">Alta</span><span class="ts">ayer</span></div>
+    <h2>Ascensor parado</h2>
+    <div class="cat">Ascensor</div>
+    <span class="state state-done">Resuelta</span>
+  </div>
+  <div class="card">
+    <div class="top"><span class="tag">Media</span><span class="ts">hace 2 h</span></div>
+    <h2>Gotera en el 2.º A</h2>
+    <div class="cat">Fontanería</div>
+    <span class="state">En curso</span>
+  </div>
+</body></html>

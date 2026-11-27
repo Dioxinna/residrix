@@ -123,14 +123,16 @@ la proporción. Funcionan, pero enseñan la barra de estado de iOS en una ficha
 de Android. Conviene rehacerlas en un Android real en cuanto el APK de prueba
 esté instalado.
 
-El gráfico destacado se genera con `grafico-destacado.html`, que vive en la
-misma carpeta. Para rehacerlo tras un cambio de marca:
+El gráfico destacado se genera desde `docs/marca/grafico-destacado.html`, que
+sí está versionado (las imágenes de `docs/capturas/` no lo están). Para
+rehacerlo tras un cambio de marca:
 
 ```
-cd docs/capturas/play
+cd docs/marca
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
   --window-size=1024,500 --force-device-scale-factor=1 --hide-scrollbars \
-  --screenshot=grafico-destacado-1024x500.png grafico-destacado.html
+  --screenshot=../capturas/play/grafico-destacado-1024x500.png \
+  grafico-destacado.html
 ```
 
 Play recorta este banner en algunas superficies, así que el texto se mantiene
