@@ -181,10 +181,16 @@ export default function PrivacidadPage() {
 
       <Seccion titulo="6. Transferencias fuera de la Unión Europea">
         <p>
-          Conviene decirlo sin rodeos: {LEGAL.razonSocial} es una sociedad
-          estadounidense, así que tus datos se tratan fuera del Espacio
-          Económico Europeo desde el momento en que usas el servicio. Varios de
-          los proveedores de la tabla anterior están también en Estados Unidos.
+          La base de datos donde vive la información de tu comunidad —perfiles,
+          incidencias, mensajes, documentos y fotos— está alojada en Fráncfort,
+          Alemania, dentro del Espacio Económico Europeo. Ese contenido no sale
+          de Europa para almacenarse.
+        </p>
+        <p>
+          Dicho eso, conviene no vender la moto: {LEGAL.razonSocial} es una
+          sociedad estadounidense y, como responsable, accede a esos datos desde
+          Estados Unidos. Varios de los proveedores de la tabla anterior están
+          también allí. Ambas cosas son transferencias internacionales.
         </p>
         <p>
           Esas transferencias se amparan en las Cláusulas Contractuales Tipo

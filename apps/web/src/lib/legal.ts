@@ -52,8 +52,8 @@ export const SUBENCARGADOS = [
   {
     nombre: 'Supabase',
     finalidad: 'Base de datos, autenticación y almacenamiento de archivos',
-    ubicacion: 'PENDIENTE: región del proyecto (panel de Supabase → Settings → General)',
-    garantia: 'Cláusulas Contractuales Tipo si la región está fuera del EEE',
+    ubicacion: 'Alemania — Fráncfort (eu-central-1)',
+    garantia: 'Dentro del Espacio Económico Europeo: no hay transferencia internacional',
   },
   {
     nombre: 'Vercel',
