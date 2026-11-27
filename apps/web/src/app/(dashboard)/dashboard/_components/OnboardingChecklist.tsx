@@ -108,7 +108,7 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
           return (
             <li
               key={step.id}
-              className={`flex items-center gap-4 px-4 py-3 rounded-xl border transition-colors ${
+              className={`flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl border transition-colors ${
                 step.done
                   ? 'border-transparent bg-[color:var(--glass-border)] opacity-70'
                   : isNext
@@ -125,7 +125,7 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
                   <Circle size={24} strokeWidth={1.5} className="text-ink-faint" />
                 )}
               </div>
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-[12rem]">
                 <div className={`font-medium text-sm ${step.done ? 'text-ink-soft line-through' : 'text-ink'}`}>
                   {step.label}
                 </div>

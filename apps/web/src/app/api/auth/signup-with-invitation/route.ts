@@ -73,7 +73,11 @@ export async function POST(request: Request) {
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name, role: invitation.role },
+    user_metadata: { full_name },
+    // app_metadata solo lo escribe el service role: es la fuente de verdad
+    // que lee el proxy para enrutar por rol. user_metadata no sirve, el
+    // propio usuario puede modificarlo con updateUser().
+    app_metadata: { role: invitation.role },
   })
 
   if (createError || !created.user) {

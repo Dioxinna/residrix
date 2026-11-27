@@ -65,7 +65,8 @@ export async function POST(request: Request) {
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name, role: 'admin' },
+    user_metadata: { full_name },
+    app_metadata: { role: 'admin' },
   })
   if (createError || !created.user) {
     await supabase.from('firms').delete().eq('id', firmId)

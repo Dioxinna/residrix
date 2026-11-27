@@ -59,7 +59,7 @@ export function Sidebar({ tier }: { tier: TierKey }) {
           <Link
             key={href}
             href={href}
-            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-all ${
+            className={`flex items-center gap-3 px-3 py-2 rounded-xl border border-transparent text-sm transition-all ${
               active
                 ? 'glass text-ink font-medium'
                 : locked

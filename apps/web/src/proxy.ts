@@ -35,11 +35,12 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Rutas públicas: landing en /, login, signup, auth
+  // Rutas públicas: landing en /, login, signup, alta por invitación, auth
   const isPublic =
     pathname === '/' ||
     pathname.startsWith('/login') ||
     pathname.startsWith('/signup') ||
+    pathname.startsWith('/unirme') ||
     pathname.startsWith('/auth')
 
   if (!user && !isPublic) {
@@ -48,9 +49,46 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  if (user && (pathname === '/login' || pathname === '/signup' || pathname === '/')) {
+  if (!user) return supabaseResponse
+
+  // El rol viaja en app_metadata, que solo escribe el service role. No usamos
+  // user_metadata: el propio usuario puede modificarlo con updateUser(), así
+  // que serviría para colarse en el panel de administrador.
+  let role = (user.app_metadata as { role?: string } | undefined)?.role
+
+  // Usuarios anteriores a la migración 015 no tienen el rol en el token. Sin
+  // este fallback entrarían en bucle: el proxy los mandaría al panel y
+  // requireAdmin(), que sí mira profiles, los devolvería al portal.
+  if (!role) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+    role = profile?.role ?? 'admin'
+  }
+
+  const isResident = role !== 'admin'
+  const home = isResident ? '/vecino' : '/dashboard'
+
+  // Ya autenticado: las puertas de entrada llevan a su zona.
+  if (pathname === '/' || pathname === '/login' || pathname === '/signup' || pathname.startsWith('/unirme')) {
     const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
+    url.pathname = home
+    url.search = ''
+    return NextResponse.redirect(url)
+  }
+
+  // Rutas visibles para cualquier autenticado, sea cual sea su rol. Sin esta
+  // excepción, /sin-comunidad rebotaría al portal y el portal volvería aquí.
+  if (pathname.startsWith('/sin-comunidad')) return supabaseResponse
+
+  // Cada rol, en su zona.
+  const inResidentArea = pathname === '/vecino' || pathname.startsWith('/vecino/')
+  if (isResident !== inResidentArea) {
+    const url = request.nextUrl.clone()
+    url.pathname = home
+    url.search = ''
     return NextResponse.redirect(url)
   }
 

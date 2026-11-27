@@ -56,3 +56,4 @@ supabase/.branches/
 .claude/
 .vercel
 .agents/*
+docs/capturas/
