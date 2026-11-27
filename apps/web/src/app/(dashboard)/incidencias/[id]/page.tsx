@@ -168,7 +168,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
           <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-5 space-y-3">
             <h3 className="text-ink font-semibold text-sm">Vecino</h3>
             <div className="text-sm space-y-1">
-              <p className="text-ink-soft">{reporter?.full_name ?? '—'}</p>
+              <p className="text-ink-soft">{reporter?.full_name ?? 'Usuario eliminado'}</p>
               {reporter?.unit_number && <p className="text-ink-faint">Piso/puerta: {reporter.unit_number}</p>}
               {reporter?.phone && <p className="text-ink-faint">{reporter.phone}</p>}
             </div>

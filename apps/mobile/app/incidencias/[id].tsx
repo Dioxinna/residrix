@@ -152,7 +152,7 @@ export default function IncidenciaDetailScreen() {
                   <Text className={`text-sm leading-relaxed ${isOwn ? 'text-white' : 'text-ink'}`}>{msg.content}</Text>
                 </View>
                 <Text className="text-ink-faint text-xs mt-1 px-1">
-                  {msg.profiles?.full_name ?? '—'} · {formatDistanceToNow(new Date(msg.created_at), { addSuffix: true, locale: es })}
+                  {msg.profiles?.full_name ?? 'Usuario eliminado'} · {formatDistanceToNow(new Date(msg.created_at), { addSuffix: true, locale: es })}
                 </Text>
               </View>
             )

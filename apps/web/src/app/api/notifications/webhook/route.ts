@@ -106,7 +106,9 @@ async function handleNewIncidence(inc: Incidence) {
   if (!community) return
 
   const [{ data: reporter }, { data: admins }] = await Promise.all([
-    supabase.from('profiles').select('full_name').eq('id', inc.reported_by).single(),
+    inc.reported_by
+      ? supabase.from('profiles').select('full_name').eq('id', inc.reported_by).single()
+      : Promise.resolve({ data: null }),
     supabase
       .from('profiles')
       .select('id, full_name')
@@ -143,12 +145,16 @@ async function handleNewIncidence(inc: Incidence) {
 }
 
 async function handleStatusChange(inc: Incidence, oldStatus: string) {
+  // Si quien la reportó borró su cuenta no queda a quién notificar.
+  const reporterId = inc.reported_by
+  if (!reporterId) return
+
   const supabase = createSupabaseServiceClient()
 
   const { data: reporter } = await supabase
     .from('profiles')
     .select('full_name')
-    .eq('id', inc.reported_by)
+    .eq('id', reporterId)
     .single()
 
   const url = `${APP_URL}/incidencias/${inc.id}`
@@ -157,7 +163,7 @@ async function handleStatusChange(inc: Incidence, oldStatus: string) {
 
   await dispatch({
     event: 'status_change',
-    recipientUserId: inc.reported_by,
+    recipientUserId: reporterId,
     payload: {
       recipientName: reporter?.full_name ?? 'vecino',
       title: inc.title,
@@ -172,6 +178,9 @@ async function handleStatusChange(inc: Incidence, oldStatus: string) {
 
 async function handleNewMessage(msg: IncidenceMessage) {
   if (msg.is_internal) return
+  // sender_id solo es nulo si el autor borró su cuenta, nunca al insertarlo.
+  const senderId = msg.sender_id
+  if (!senderId) return
 
   const supabase = createSupabaseServiceClient()
 
@@ -194,11 +203,11 @@ async function handleNewMessage(msg: IncidenceMessage) {
   const { data: sender } = await supabase
     .from('profiles')
     .select('full_name, role')
-    .eq('id', msg.sender_id)
+    .eq('id', senderId)
     .single()
 
   const senderRole = sender?.role
-  const recipients = await resolveMessageRecipients(supabase, inc, community.firm_id, msg.sender_id, senderRole)
+  const recipients = await resolveMessageRecipients(supabase, inc, community.firm_id, senderId, senderRole)
   if (recipients.length === 0) return
 
   const url = `${APP_URL}/incidencias/${inc.id}`
@@ -226,7 +235,7 @@ async function handleNewMessage(msg: IncidenceMessage) {
 
 async function resolveMessageRecipients(
   supabase: ReturnType<typeof createSupabaseServiceClient>,
-  inc: { reported_by: string; community_id: string },
+  inc: { reported_by: string | null; community_id: string },
   firmId: string,
   senderId: string,
   senderRole: string | undefined,
@@ -239,6 +248,7 @@ async function resolveMessageRecipients(
       .eq('role', 'admin')
     return data ?? []
   }
+  if (!inc.reported_by) return []
   const { data } = await supabase
     .from('profiles')
     .select('id, full_name')
@@ -256,11 +266,14 @@ async function handleNewAnnouncement(ann: Announcement) {
     .single()
   if (!community) return
 
-  const { data: recipients } = await supabase
+  const recipientQuery = supabase
     .from('profiles')
     .select('id, full_name')
     .eq('community_id', ann.community_id)
-    .neq('id', ann.author_id)
+  // Al autor no se le avisa de su propio comunicado, salvo que ya no exista.
+  const { data: recipients } = ann.author_id
+    ? await recipientQuery.neq('id', ann.author_id)
+    : await recipientQuery
 
   if (!recipients || recipients.length === 0) return
 

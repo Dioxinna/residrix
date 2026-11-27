@@ -16,7 +16,7 @@ export type Database = {
     Tables: {
       announcements: {
         Row: {
-          author_id: string
+          author_id: string | null
           body: string
           community_id: string
           created_at: string
@@ -26,7 +26,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          author_id: string
+          author_id: string | null
           body: string
           community_id: string
           created_at?: string
@@ -36,7 +36,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          author_id?: string
+          author_id?: string | null
           body?: string
           community_id?: string
           created_at?: string
@@ -125,7 +125,7 @@ export type Database = {
           is_public: boolean
           mime_type: string
           name: string
-          uploaded_by: string
+          uploaded_by: string | null
         }
         Insert: {
           category?: string
@@ -138,7 +138,7 @@ export type Database = {
           is_public?: boolean
           mime_type: string
           name: string
-          uploaded_by: string
+          uploaded_by: string | null
         }
         Update: {
           category?: string
@@ -151,7 +151,7 @@ export type Database = {
           is_public?: boolean
           mime_type?: string
           name?: string
-          uploaded_by?: string
+          uploaded_by?: string | null
         }
         Relationships: [
           {
@@ -292,7 +292,7 @@ export type Database = {
           id: string
           incidence_id: string
           is_internal: boolean
-          sender_id: string
+          sender_id: string | null
         }
         Insert: {
           content: string
@@ -300,7 +300,7 @@ export type Database = {
           id?: string
           incidence_id: string
           is_internal?: boolean
-          sender_id: string
+          sender_id: string | null
         }
         Update: {
           content?: string
@@ -308,7 +308,7 @@ export type Database = {
           id?: string
           incidence_id?: string
           is_internal?: boolean
-          sender_id?: string
+          sender_id?: string | null
         }
         Relationships: [
           {
@@ -341,7 +341,7 @@ export type Database = {
           description: string
           id: string
           photo_url: string | null
-          reported_by: string
+          reported_by: string | null
           resolved_at: string | null
           status: string
           title: string
@@ -361,7 +361,7 @@ export type Database = {
           description: string
           id?: string
           photo_url?: string | null
-          reported_by: string
+          reported_by: string | null
           resolved_at?: string | null
           status?: string
           title: string
@@ -381,7 +381,7 @@ export type Database = {
           description?: string
           id?: string
           photo_url?: string | null
-          reported_by?: string
+          reported_by?: string | null
           resolved_at?: string | null
           status?: string
           title?: string

@@ -28,7 +28,7 @@ function name(c: Announcement['communities']): string {
 
 function author(p: Announcement['profiles']): string {
   if (!p) return '—'
-  return Array.isArray(p) ? p[0]?.full_name ?? '—' : p.full_name
+  return Array.isArray(p) ? p[0]?.full_name ?? 'Usuario eliminado' : p.full_name
 }
 
 const SEVERITY_STYLES: Record<string, { label: string; tag: string; bar: string }> = {

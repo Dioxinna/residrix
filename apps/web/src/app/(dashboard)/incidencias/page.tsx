@@ -86,7 +86,7 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
                     {inc.title}
                   </Link>
                   <p className="text-ink-faint text-xs mt-0.5">
-                    {(inc.profiles as { full_name: string } | null)?.full_name ?? '—'}
+                    {(inc.profiles as { full_name: string } | null)?.full_name ?? 'Usuario eliminado'}
                   </p>
                 </td>
                 <td className="px-6 py-4 text-ink-soft hidden md:table-cell">

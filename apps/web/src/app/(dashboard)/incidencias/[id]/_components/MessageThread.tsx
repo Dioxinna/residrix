@@ -80,7 +80,7 @@ export function MessageThread({ incidenceId, initialMessages, aiResponse }: Prop
         {messages.map((msg) => (
           <div key={msg.id} className={cn('px-6 py-4', msg.is_internal && 'bg-amber-500/10')}>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-ink text-xs font-medium">{msg.profiles?.full_name ?? 'Sistema'}</span>
+              <span className="text-ink text-xs font-medium">{msg.profiles?.full_name ?? 'Usuario eliminado'}</span>
               {msg.is_internal && (
                 <span className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs px-1.5 py-0.5 rounded">
                   Nota interna
