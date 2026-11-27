@@ -49,7 +49,9 @@ interface IncidenceItem {
 }
 
 function since(date: string | null): string {
-  return formatDistanceToNow(new Date(date ?? Date.now()), { addSuffix: true, locale: es })
+  // Sin fecha no inventamos "hace unos segundos": la fila lo dice con un guion.
+  if (!date) return '—'
+  return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es })
 }
 
 function IncidenceCard({ incidence }: { incidence: IncidenceItem }) {

@@ -6,6 +6,12 @@ import { es } from 'date-fns/locale'
 import type { IncidenceUrgency, IncidenceStatus } from '@residrix/types'
 import { OnboardingChecklist } from './_components/OnboardingChecklist'
 
+// Sin fecha no inventamos "hace unos segundos": la fila lo dice con un guion.
+function since(date: string | null): string {
+  if (!date) return '—'
+  return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es })
+}
+
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient()
 
@@ -84,7 +90,7 @@ export default async function DashboardPage() {
                 <p className="text-ink text-sm font-medium truncate">{inc.title}</p>
                 <p className="text-ink-faint text-xs mt-0.5">
                   {(inc.communities as { name: string } | null)?.name ?? '—'} ·{' '}
-                  {formatDistanceToNow(new Date(inc.created_at ?? Date.now()), { addSuffix: true, locale: es })}
+                  {since(inc.created_at)}
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">

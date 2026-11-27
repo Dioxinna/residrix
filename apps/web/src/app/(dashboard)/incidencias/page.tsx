@@ -6,6 +6,12 @@ import { es } from 'date-fns/locale'
 import type { IncidenceStatus, IncidenceUrgency, IncidenceCategory } from '@residrix/types'
 import { IncidenciasFilters } from './_components/IncidenciasFilters'
 
+// Sin fecha no inventamos "hace unos segundos": la celda lo dice con un guion.
+function since(date: string | null): string {
+  if (!date) return '—'
+  return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es })
+}
+
 interface PageProps {
   searchParams: Promise<{
     status?: IncidenceStatus
@@ -96,7 +102,7 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
                   <StatusBadge status={inc.status as IncidenceStatus} />
                 </td>
                 <td className="px-6 py-4 text-ink-faint text-xs hidden md:table-cell">
-                  {formatDistanceToNow(new Date(inc.created_at ?? Date.now()), { addSuffix: true, locale: es })}
+                  {since(inc.created_at)}
                 </td>
               </tr>
             ))}

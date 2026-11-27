@@ -37,19 +37,18 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState<Category>('other')
-  const [photo, setPhoto] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  // Fichero y blob del preview van juntos: así cada revoke tiene su creación
+  // y no hace falta un efecto que los sincronice.
+  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const previewUrl = photo?.previewUrl ?? null
 
-  // Liberamos el blob del preview al cambiar o desmontar.
+  // El efecto solo libera: su limpieza corre al cambiar de foto y al
+  // desmontar, que son los dos momentos en que el blob deja de usarse.
   useEffect(() => {
-    if (!photo) {
-      setPreviewUrl(null)
-      return
-    }
-    const url = URL.createObjectURL(photo)
-    setPreviewUrl(url)
+    if (!photo) return
+    const { previewUrl: url } = photo
     return () => URL.revokeObjectURL(url)
   }, [photo])
 
@@ -61,7 +60,7 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
       e.target.value = ''
       return
     }
-    setPhoto(file)
+    setPhoto({ file, previewUrl: URL.createObjectURL(file) })
   }
 
   function removePhoto() {
@@ -83,11 +82,12 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
     let photoUrl: string | null = null
 
     if (photo) {
-      const ext = photo.name.split('.').pop()?.toLowerCase() || 'jpg'
+      const { file } = photo
+      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
       const path = `${userId}/${Date.now()}.${ext}`
       const { data: uploaded, error: uploadError } = await supabase.storage
         .from('incidence-photos')
-        .upload(path, photo, { contentType: photo.type || `image/${ext}` })
+        .upload(path, file, { contentType: file.type || `image/${ext}` })
 
       if (uploadError || !uploaded) {
         // La foto es opcional: no bloqueamos el parte por un fallo de subida.
@@ -213,16 +213,27 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
           Foto <span className="text-ink-faint font-normal">(opcional)</span>
         </label>
 
+        {/* El input nativo enseña "Ningún archivo seleccionado" y no acepta
+            estilos: lo ocultamos y usamos el label como zona de subida, igual
+            que en la app móvil. */}
         <input
           id="photo"
           ref={fileRef}
           type="file"
           accept="image/*"
           onChange={handlePick}
-          className={`${inputClass} file:mr-3 file:rounded-full file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white ${
-            previewUrl ? 'sr-only' : ''
-          }`}
+          className="sr-only"
         />
+
+        {!previewUrl && (
+          <label
+            htmlFor="photo"
+            className="flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-brand/30 bg-brand/5 text-ink-soft transition-colors hover:border-brand/60 hover:bg-brand/10 hover:text-ink focus-within:outline-2 focus-within:outline-[color:var(--c-violet)]"
+          >
+            <Camera className="h-7 w-7" strokeWidth={1.5} />
+            <span className="text-sm">Adjuntar foto</span>
+          </label>
+        )}
 
         {previewUrl && (
           <div className="relative inline-block">
@@ -244,8 +255,7 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
         )}
 
         {!previewUrl && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-faint">
-            <Camera className="h-3.5 w-3.5" />
+          <p className="mt-2 text-xs text-ink-faint">
             Una foto ayuda al administrador a entender la incidencia.
           </p>
         )}

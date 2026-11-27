@@ -76,7 +76,13 @@ export function ResidentShell({
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
 
-  useEffect(() => { setOpen(false) }, [pathname])
+  // Al navegar, el cajón se cierra. Ajustamos en render en vez de en un
+  // efecto: un efecto pintaría primero el cajón abierto sobre la página nueva.
+  const [renderedPath, setRenderedPath] = useState(pathname)
+  if (renderedPath !== pathname) {
+    setRenderedPath(pathname)
+    setOpen(false)
+  }
 
   useEffect(() => {
     if (!open) return

@@ -48,10 +48,14 @@ export function DashboardShell({
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
 
-  // Close the mobile drawer whenever the route changes.
-  useEffect(() => {
+  // Close the mobile drawer whenever the route changes. Adjusting during
+  // render rather than in an effect: an effect would paint the open drawer
+  // over the new page first.
+  const [renderedPath, setRenderedPath] = useState(pathname)
+  if (renderedPath !== pathname) {
+    setRenderedPath(pathname)
     setOpen(false)
-  }, [pathname])
+  }
 
   // Lock body scroll while the drawer is open.
   useEffect(() => {

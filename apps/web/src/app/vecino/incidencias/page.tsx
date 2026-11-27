@@ -8,6 +8,12 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { StatusBadge, UrgencyBadge } from '@/components/ui/badges'
 
+// Sin fecha no inventamos "hace unos segundos": la fila lo dice con un guion.
+function since(date: string | null): string {
+  if (!date) return '—'
+  return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es })
+}
+
 const categoryLabels: Record<IncidenceCategory, string> = {
   plumbing:    'Fontanería',
   electricity: 'Electricidad',
@@ -89,7 +95,7 @@ export default async function MisIncidenciasPage() {
                 <div className="flex items-center justify-between gap-3 mt-3">
                   <StatusBadge status={inc.status as IncidenceStatus} />
                   <span className="flex items-center gap-1 text-ink-faint text-xs">
-                    {formatDistanceToNow(new Date(inc.created_at ?? Date.now()), { addSuffix: true, locale: es })}
+                    {since(inc.created_at)}
                     <ChevronRight size={14} strokeWidth={1.75} />
                   </span>
                 </div>
