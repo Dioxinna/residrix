@@ -15,7 +15,11 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.residrix.app"
+      "bundleIdentifier": "com.residrix.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Residrix accede a tus fotos para que puedas adjuntar una imagen al reportar una incidencia de tu comunidad.",
+        "NSCameraUsageDescription": "Residrix usa la cámara para que puedas hacer una foto de la incidencia que vas a reportar."
+      }
     },
     "android": {
       "package": "com.residrix.app",
@@ -33,6 +37,13 @@
       "expo-router",
       "expo-secure-store",
       "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Residrix accede a tus fotos para que puedas adjuntar una imagen al reportar una incidencia.",
+          "cameraPermission": "Residrix usa la cámara para que puedas hacer una foto de la incidencia."
+        }
+      ],
       "expo-dev-client",
       [
         "expo-notifications",

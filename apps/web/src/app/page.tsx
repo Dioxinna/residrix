@@ -350,9 +350,12 @@ function Footer() {
             <Image src="/brand/icon.png" alt="" width={22} height={22} className="w-[22px] h-[22px] object-contain" />
             <span className="text-ink-faint text-sm">© {new Date().getFullYear()} Residrix</span>
           </div>
-          <div className="flex items-center gap-5 text-sm text-ink-faint">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-faint">
             <Link href="/login" className="hover:text-ink transition-colors">Iniciar sesión</Link>
             <Link href="/signup" className="hover:text-ink transition-colors">Empezar</Link>
+            <Link href="/legal/aviso-legal" className="hover:text-ink transition-colors">Aviso legal</Link>
+            <Link href="/legal/privacidad" className="hover:text-ink transition-colors">Privacidad</Link>
+            <Link href="/legal/terminos" className="hover:text-ink transition-colors">Condiciones</Link>
           </div>
         </div>
       </div>

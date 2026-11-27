@@ -41,6 +41,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/login') ||
     pathname.startsWith('/signup') ||
     pathname.startsWith('/unirme') ||
+    pathname.startsWith('/legal') ||
     pathname.startsWith('/auth')
 
   if (!user && !isPublic) {
@@ -81,7 +82,9 @@ export async function proxy(request: NextRequest) {
 
   // Rutas visibles para cualquier autenticado, sea cual sea su rol. Sin esta
   // excepción, /sin-comunidad rebotaría al portal y el portal volvería aquí.
-  if (pathname.startsWith('/sin-comunidad')) return supabaseResponse
+  if (pathname.startsWith('/sin-comunidad') || pathname.startsWith('/legal')) {
+    return supabaseResponse
+  }
 
   // Cada rol, en su zona.
   const inResidentArea = pathname === '/vecino' || pathname.startsWith('/vecino/')

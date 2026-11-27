@@ -169,6 +169,19 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
         </p>
       ) : null}
 
+      {/* Alta = aceptación: el enlace tiene que estar antes del botón. */}
+      <p className="text-center text-xs text-ink-faint">
+        Al crear la cuenta aceptas las{' '}
+        <Link href="/legal/terminos" className="text-brand hover:text-brand-soft">
+          condiciones de uso
+        </Link>{' '}
+        y la{' '}
+        <Link href="/legal/privacidad" className="text-brand hover:text-brand-soft">
+          política de privacidad
+        </Link>
+        .
+      </p>
+
       <button
         type="submit"
         disabled={!canSubmit || pending}
