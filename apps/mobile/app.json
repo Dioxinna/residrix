@@ -18,7 +18,8 @@
       "bundleIdentifier": "com.residrix.app",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Residrix accede a tus fotos para que puedas adjuntar una imagen al reportar una incidencia de tu comunidad.",
-        "NSCameraUsageDescription": "Residrix usa la cámara para que puedas hacer una foto de la incidencia que vas a reportar."
+        "NSCameraUsageDescription": "Residrix usa la cámara para que puedas hacer una foto de la incidencia que vas a reportar.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -32,6 +33,9 @@
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
