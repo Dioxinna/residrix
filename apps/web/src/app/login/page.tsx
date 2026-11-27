@@ -32,7 +32,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <Image src="/brand/logo.png" alt="Residrix" width={220} height={220} priority className="mx-auto h-28 w-auto object-contain mb-2" />
-          <p className="text-ink-soft text-sm">Panel de administración</p>
+          <p className="text-ink-soft text-sm">Entra a tu comunidad</p>
         </div>
 
         <form onSubmit={handleSubmit} className="glass rounded-2xl p-6 border border-[color:var(--glass-border)] space-y-4">
@@ -43,8 +43,8 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@despacho.es"
-              className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+              placeholder="tu@email.com"
+              className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
             />
           </div>
           <div>
@@ -55,23 +55,33 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+              className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-lg py-2.5 text-sm transition-colors"
+            className="w-full bg-brand hover:bg-brand-soft disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-lg py-2.5 text-sm transition-colors"
           >
             {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
           </button>
 
-          <p className="text-center text-xs text-ink-faint">
-            ¿Aún no tienes cuenta?{' '}
-            <Link href="/signup" className="text-violet-400 hover:text-violet-300">
-              Regístrate
-            </Link>
-          </p>
+          {/* Dos puertas distintas: el administrador abre despacho, el vecino
+              entra con el código que le ha llegado por email. */}
+          <div className="space-y-1 text-center text-xs text-ink-faint">
+            <p>
+              ¿Tienes un código de invitación?{' '}
+              <Link href="/unirme" className="text-brand hover:text-brand-soft">
+                Únete a tu comunidad
+              </Link>
+            </p>
+            <p>
+              ¿Administras fincas y aún no tienes cuenta?{' '}
+              <Link href="/signup" className="text-brand hover:text-brand-soft">
+                Regístrate
+              </Link>
+            </p>
+          </div>
         </form>
       </div>
     </div>
