@@ -10,6 +10,10 @@ const config = getDefaultConfig(__dirname)
 config.resolver.extraNodeModules = {
   ...config.resolver.extraNodeModules,
   'react-native-screens': path.resolve(__dirname, 'node_modules/react-native-screens'),
+  // El preset compila también los ficheros de react-native con
+  // jsxImportSource: 'nativewind', pero pnpm los aísla en su propio
+  // directorio, desde donde nativewind no se resuelve (lo rompe LogBox).
+  nativewind: path.resolve(__dirname, 'node_modules/nativewind'),
 }
 
 module.exports = withNativeWind(config, { input: './global.css' })
