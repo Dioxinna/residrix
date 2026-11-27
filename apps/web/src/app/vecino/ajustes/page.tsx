@@ -1,6 +1,7 @@
 import { requireResident } from '@/lib/auth/role'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { NotificationPreferencesForm } from '@/app/(dashboard)/ajustes/_components/NotificationPreferencesForm'
+import { DeleteAccountSection } from './_components/DeleteAccountSection'
 
 export default async function VecinoAjustesPage() {
   const { userId } = await requireResident()
@@ -39,6 +40,7 @@ export default async function VecinoAjustesPage() {
 
       <div className="max-w-3xl">
         <NotificationPreferencesForm initial={initial} />
+        <DeleteAccountSection />
       </div>
     </div>
   )

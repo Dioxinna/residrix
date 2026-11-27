@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { View, Text, Switch, ActivityIndicator, ScrollView, TouchableOpacity, Alert } from 'react-native'
+import { View, Text, Switch, ActivityIndicator, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native'
 import { useRouter } from 'expo-router'
-import { LogOut } from 'lucide-react-native'
+import { LogOut, Trash2 } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/auth'
 import { unregisterCurrentDevice } from '@/lib/push'
@@ -50,6 +50,7 @@ export default function AjustesScreen() {
   const userId = useAuthStore((s) => s.user?.id)
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS)
   const [loading, setLoading] = useState(true)
+  const [deleting, setDeleting] = useState(false)
   const prefsRef = useRef<Prefs>(DEFAULTS)
 
   useEffect(() => {
@@ -103,6 +104,59 @@ export default function AjustesScreen() {
     router.replace('/(auth)/login')
   }, [router])
 
+  // Borrado de cuenta: obligatorio para publicar en la App Store (5.1.1(v)).
+  // Aquí la barrera es la doble confirmación destructiva; la palabra escrita
+  // que pide la API es la barrera equivalente en web.
+  const deleteAccount = useCallback(async () => {
+    const apiUrl = process.env.EXPO_PUBLIC_API_URL
+    if (!apiUrl) {
+      Alert.alert('Error de configuración', 'Falta EXPO_PUBLIC_API_URL')
+      return
+    }
+
+    setDeleting(true)
+    const { data: { session } } = await supabase.auth.getSession()
+
+    const res = await fetch(`${apiUrl}/api/auth/delete-account`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session?.access_token ?? ''}`,
+      },
+      body: JSON.stringify({ confirmation: 'ELIMINAR' }),
+    }).catch(() => null)
+
+    if (!res?.ok) {
+      const message = res ? (await res.json().catch(() => null))?.error : null
+      setDeleting(false)
+      Alert.alert('No se pudo eliminar', message ?? 'Inténtalo de nuevo más tarde.')
+      return
+    }
+
+    await unregisterCurrentDevice().catch(() => {})
+    await supabase.auth.signOut()
+    router.replace('/(auth)/login')
+  }, [router])
+
+  const confirmDelete = useCallback(() => {
+    Alert.alert(
+      'Eliminar mi cuenta',
+      'Se borran tu perfil, tus datos de acceso y tus preferencias de aviso. Las incidencias y mensajes que escribiste se quedan en el historial de la comunidad, pero sin tu nombre.\n\nNo se puede deshacer.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: () =>
+            Alert.alert('¿Seguro?', 'Perderás el acceso a tu comunidad y necesitarás un código de invitación nuevo para volver a entrar.', [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Sí, eliminar mi cuenta', style: 'destructive', onPress: deleteAccount },
+            ]),
+        },
+      ],
+    )
+  }, [deleteAccount])
+
   if (loading) {
     return (
       <View className="flex-1 items-center justify-center">
@@ -150,6 +204,30 @@ export default function AjustesScreen() {
           >
             <LogOut color="#dc2626" size={16} strokeWidth={2} />
             <Text className="text-red-600 font-semibold">Cerrar sesión</Text>
+          </TouchableOpacity>
+
+          <View className="mt-8 flex-row items-center justify-center gap-4">
+            <TouchableOpacity onPress={() => Linking.openURL('https://residrix.com/legal/privacidad')}>
+              <Text className="text-ink-soft text-xs underline">Privacidad</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => Linking.openURL('https://residrix.com/legal/terminos')}>
+              <Text className="text-ink-soft text-xs underline">Condiciones de uso</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            className="mt-3 py-4 flex-row items-center justify-center gap-2"
+            onPress={confirmDelete}
+            disabled={deleting}
+            activeOpacity={0.8}
+            style={{ opacity: deleting ? 0.5 : 1 }}
+          >
+            {deleting
+              ? <ActivityIndicator color="#dc2626" size="small" />
+              : <Trash2 color="#dc2626" size={15} strokeWidth={2} />}
+            <Text className="text-red-600 text-sm">
+              {deleting ? 'Eliminando cuenta…' : 'Eliminar mi cuenta'}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
