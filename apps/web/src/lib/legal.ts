@@ -39,7 +39,7 @@ export const LEGAL = {
  */
 export const REPRESENTANTE_UE = {
   nombre: 'Jorge Delgado Mera',
-  domicilio: 'Avda. Viñagrande 25, 2C, Alcorcón, Madrid, España',
+  domicilio: 'Avda. Viñagrande 25, 2C, 28925 Alcorcón, Madrid, España',
   email: 'jorge@residrix.com',
 } as const
 
