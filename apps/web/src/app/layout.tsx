@@ -17,7 +17,7 @@ const display = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: 'Residrix',
-  description: 'Panel de administración de comunidades',
+  description: 'Gestión de comunidades de propietarios para administradores de fincas y vecinos',
 }
 
 export default function RootLayout({
