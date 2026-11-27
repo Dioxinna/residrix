@@ -82,7 +82,18 @@ export async function checkRateLimit(
 ): Promise<RateLimitResult> {
   const limiter = getLimiter(spec)
   if (!limiter) return ALLOWED
-  const res = await limiter.limit(identifier)
+
+  // Si Redis no responde —instancia borrada, caída, red cortada— el
+  // limitador deja pasar. Un contador de abusos que no funciona no puede
+  // llevarse por delante el registro de toda la aplicación.
+  let res
+  try {
+    res = await limiter.limit(identifier)
+  } catch (error) {
+    console.error('[ratelimit] Redis inalcanzable, se permite la petición:', error)
+    return ALLOWED
+  }
+
   return {
     success: res.success,
     limit: res.limit,
@@ -132,4 +143,5 @@ export const RATE_LIMITS = {
   signupFirm: { requests: 5, window: '15 m', prefix: 'signup-firm' } satisfies LimiterSpec,
   signupInvitation: { requests: 5, window: '15 m', prefix: 'signup-inv' } satisfies LimiterSpec,
   createInvitation: { requests: 30, window: '1 h', prefix: 'create-inv' } satisfies LimiterSpec,
+  deleteAccount: { requests: 3, window: '1 h', prefix: 'del-account' } satisfies LimiterSpec,
 } as const
