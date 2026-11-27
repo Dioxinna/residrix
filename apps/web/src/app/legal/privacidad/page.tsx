@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { LEGAL, SUBENCARGADOS } from '@/lib/legal'
+import { LEGAL, REPRESENTANTE_UE, SUBENCARGADOS } from '@/lib/legal'
 import { Titulo, Seccion, Lista, Dato } from '../_components/prose'
 
 export const metadata: Metadata = {
@@ -17,9 +17,27 @@ export default function PrivacidadPage() {
       <Seccion titulo="1. Quién trata tus datos">
         <dl className="space-y-1.5 rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--c-surface)] p-4">
           <Dato etiqueta="Responsable" valor={LEGAL.razonSocial} />
-          <Dato etiqueta="NIF" valor={LEGAL.nif} />
+          <Dato etiqueta="Identificación fiscal (EIN)" valor={LEGAL.ein} />
           <Dato etiqueta="Domicilio" valor={LEGAL.domicilio} />
+          <Dato etiqueta="Constituida en" valor={LEGAL.jurisdiccionConstitucion} />
           <Dato etiqueta="Contacto de privacidad" valor={LEGAL.emailPrivacidad} />
+        </dl>
+        <p>
+          {LEGAL.razonSocial} está establecida en Estados Unidos y dirige el
+          servicio a España y al resto de la Unión Europea. El Reglamento
+          General de Protección de Datos se le aplica igualmente, por su
+          artículo 3.2, y tus derechos son exactamente los mismos que si la
+          empresa estuviera domiciliada aquí.
+        </p>
+        <p className="font-medium text-ink">Representante en la Unión Europea (art. 27 RGPD)</p>
+        <p>
+          Puedes dirigirte a él, en lugar de a nosotros o además de a nosotros,
+          para cualquier cuestión relacionada con tus datos:
+        </p>
+        <dl className="space-y-1.5 rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--c-surface)] p-4">
+          <Dato etiqueta="Representante" valor={REPRESENTANTE_UE.nombre} />
+          <Dato etiqueta="Domicilio" valor={REPRESENTANTE_UE.domicilio} />
+          <Dato etiqueta="Correo" valor={REPRESENTANTE_UE.email} />
         </dl>
       </Seccion>
 
@@ -156,18 +174,34 @@ export default function PrivacidadPage() {
           </table>
         </div>
         <p>
-          Algunos de estos proveedores están en Estados Unidos. Esas
-          transferencias se amparan en las Cláusulas Contractuales Tipo aprobadas
-          por la Comisión Europea. Puedes pedirnos copia escribiendo a{' '}
-          {LEGAL.emailPrivacidad}.
-        </p>
-        <p>
           Además, cederemos datos a las administraciones públicas y a los
           tribunales cuando una norma nos obligue.
         </p>
       </Seccion>
 
-      <Seccion titulo="6. Cuánto tiempo los guardamos">
+      <Seccion titulo="6. Transferencias fuera de la Unión Europea">
+        <p>
+          Conviene decirlo sin rodeos: {LEGAL.razonSocial} es una sociedad
+          estadounidense, así que tus datos se tratan fuera del Espacio
+          Económico Europeo desde el momento en que usas el servicio. Varios de
+          los proveedores de la tabla anterior están también en Estados Unidos.
+        </p>
+        <p>
+          Esas transferencias se amparan en las Cláusulas Contractuales Tipo
+          aprobadas por la Comisión Europea, acompañadas de medidas adicionales
+          como el cifrado en tránsito y en reposo y la limitación del acceso al
+          personal que lo necesita. Puedes pedirnos copia de esas cláusulas
+          escribiendo a {LEGAL.emailPrivacidad} o a nuestro representante en la
+          Unión.
+        </p>
+        <p>
+          Estados Unidos no cuenta con una decisión de adecuación general: solo
+          la tienen las empresas adheridas al Marco de Privacidad de Datos
+          UE-EE. UU. Si en algún momento nos adherimos, lo indicaremos aquí.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="7. Cuánto tiempo los guardamos">
         <Lista>
           <li>
             Mientras tu cuenta esté activa. Si la eliminas, borramos tu perfil y
@@ -188,7 +222,7 @@ export default function PrivacidadPage() {
         </Lista>
       </Seccion>
 
-      <Seccion titulo="7. Cómo eliminar tu cuenta">
+      <Seccion titulo="8. Cómo eliminar tu cuenta">
         <p>
           Entra en <strong className="text-ink">Ajustes</strong> y pulsa{' '}
           <strong className="text-ink">Eliminar mi cuenta</strong>. Está
@@ -206,7 +240,7 @@ export default function PrivacidadPage() {
         </p>
       </Seccion>
 
-      <Seccion titulo="8. Tus derechos">
+      <Seccion titulo="9. Tus derechos">
         <p>
           Puedes pedirnos acceder a tus datos, rectificarlos, suprimirlos,
           limitar u oponerte a su tratamiento y recibirlos en un formato
@@ -220,13 +254,19 @@ export default function PrivacidadPage() {
           sobre ellos.
         </p>
         <p>
+          Puedes dirigir tu solicitud indistintamente a nosotros o a nuestro
+          representante en la Unión Europea, cuyos datos están en el apartado 1.
+          Que la empresa esté en Estados Unidos no te obliga a reclamar allí.
+        </p>
+        <p>
           Si crees que no hemos atendido bien tu solicitud, puedes reclamar ante
           la Agencia Española de Protección de Datos (C/ Jorge Juan 6, 28001
-          Madrid — www.aepd.es).
+          Madrid — www.aepd.es) o ante la autoridad de control de tu país de
+          residencia en la Unión Europea.
         </p>
       </Seccion>
 
-      <Seccion titulo="9. Seguridad">
+      <Seccion titulo="10. Seguridad">
         <p>
           El tráfico viaja cifrado, las contraseñas se guardan con funciones de
           derivación de clave y el acceso a los datos está restringido por
@@ -237,7 +277,7 @@ export default function PrivacidadPage() {
         </p>
       </Seccion>
 
-      <Seccion titulo="10. Menores">
+      <Seccion titulo="11. Menores">
         <p>
           El servicio está pensado para personas mayores de edad que participan
           en la gestión de una comunidad de propietarios. No recogemos datos de
@@ -245,7 +285,7 @@ export default function PrivacidadPage() {
         </p>
       </Seccion>
 
-      <Seccion titulo="11. Cambios">
+      <Seccion titulo="12. Cambios">
         <p>
           Si modificamos esta política publicaremos aquí la versión nueva con su
           fecha. Cuando el cambio sea relevante, además te avisaremos por correo

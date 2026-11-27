@@ -17,8 +17,10 @@ export default function TerminosPage() {
         <p>
           Estas condiciones regulan el acceso y el uso de Residrix, el servicio
           de gestión de comunidades de propietarios que presta{' '}
-          {LEGAL.razonSocial}. Al crear una cuenta las aceptas; si no estás de
-          acuerdo con alguna, no uses el servicio.
+          {LEGAL.razonSocial}, sociedad constituida en{' '}
+          {LEGAL.jurisdiccionConstitucion} y con domicilio en {LEGAL.domicilio}.
+          Al crear una cuenta las aceptas; si no estás de acuerdo con alguna, no
+          uses el servicio.
         </p>
       </Seccion>
 
@@ -159,10 +161,18 @@ export default function TerminosPage() {
 
       <Seccion titulo="11. Ley aplicable y resolución de conflictos">
         <p>
-          Se aplica la legislación española. Las partes se someten a los
-          juzgados del domicilio del titular, salvo que la ley imponga otro
-          fuero. Si eres consumidor, puedes acudir también a la plataforma
-          europea de resolución de litigios en línea.
+          Aunque {LEGAL.razonSocial} esté constituida en Estados Unidos, el
+          servicio se dirige a España y al resto de la Unión Europea, y estas
+          condiciones se rigen por la legislación española.
+        </p>
+        <p>
+          Si contratas como profesional, las partes se someten a los juzgados y
+          tribunales de la ciudad de Madrid. Si lo haces como consumidor
+          residente en la Unión Europea, conservas la protección de las normas
+          imperativas de tu país y puedes demandar ante los tribunales de tu
+          propio domicilio; también puedes acudir a la plataforma europea de
+          resolución de litigios en línea. En ningún caso estas condiciones te
+          obligan a litigar fuera de la Unión.
         </p>
         <p>Para cualquier duda: {LEGAL.emailContacto}.</p>
       </Seccion>

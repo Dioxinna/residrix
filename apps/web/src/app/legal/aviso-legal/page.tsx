@@ -15,17 +15,28 @@ export default function AvisoLegalPage() {
 
       <Seccion titulo="1. Quién está detrás de este servicio">
         <p>
-          En cumplimiento del artículo 10 de la Ley 34/2002 de Servicios de la
-          Sociedad de la Información y de Comercio Electrónico, estos son los
-          datos del titular de {LEGAL.sitioWeb}:
+          Estos son los datos del titular de {LEGAL.sitioWeb}, que se publican
+          con el mismo alcance que exige el artículo 10 de la Ley 34/2002 a los
+          prestadores de servicios de la sociedad de la información:
         </p>
         <dl className="space-y-1.5 rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--c-surface)] p-4">
           <Dato etiqueta="Titular" valor={LEGAL.razonSocial} />
-          <Dato etiqueta="NIF" valor={LEGAL.nif} />
+          <Dato etiqueta="Identificación fiscal (EIN)" valor={LEGAL.ein} />
           <Dato etiqueta="Domicilio" valor={LEGAL.domicilio} />
-          <Dato etiqueta="Registro" valor={LEGAL.registro} />
+          <Dato etiqueta="Constituida en" valor={LEGAL.jurisdiccionConstitucion} />
           <Dato etiqueta="Correo de contacto" valor={LEGAL.emailContacto} />
         </dl>
+        <p>
+          {LEGAL.razonSocial} es una sociedad estadounidense que dirige Residrix
+          al mercado español y europeo. Por eso le resulta aplicable el
+          Reglamento General de Protección de Datos, según su artículo 3.2, y
+          quien use el servicio desde la Unión conserva íntegros los derechos
+          que esa norma le reconoce. El detalle está en la{' '}
+          <Link href="/legal/privacidad" className="text-brand hover:text-brand-soft">
+            política de privacidad
+          </Link>
+          , incluidos los datos del representante en la Unión Europea.
+        </p>
       </Seccion>
 
       <Seccion titulo="2. Qué es Residrix">
@@ -95,10 +106,16 @@ export default function AvisoLegalPage() {
 
       <Seccion titulo="7. Ley aplicable">
         <p>
-          Esta relación se rige por la legislación española. Para cualquier
-          controversia, las partes se someten a los juzgados y tribunales del
-          domicilio del titular, salvo que una norma imperativa disponga otro
-          fuero, como ocurre con los consumidores.
+          El acceso y uso de este sitio se rige por la legislación española,
+          por ser el mercado al que se dirige el servicio.
+        </p>
+        <p>
+          Si usas Residrix como consumidor y resides en la Unión Europea,
+          conservas la protección de las normas imperativas de tu país y puedes
+          demandar ante los tribunales de tu propio domicilio: nada de este
+          aviso te obliga a litigar en Estados Unidos. Para el resto de casos,
+          las partes se someten a los juzgados y tribunales de la ciudad de
+          Madrid.
         </p>
       </Seccion>
     </article>
