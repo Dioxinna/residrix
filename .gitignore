@@ -23,6 +23,10 @@ build/
 *.p12
 *.key
 *.mobileprovision
+# Claves de cuenta de servicio (Firebase/GCP): nunca al repositorio
+*serviceaccount*.json
+*service-account*.json
+*adminsdk*.json
 *.orig.*
 web-build/
 ios/
