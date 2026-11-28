@@ -138,6 +138,7 @@ async function handleNewIncidence(inc: Incidence) {
           incidenceUrl: url,
           pushTitle: `Nueva incidencia en ${community.name}`,
           pushBody: `${reporterName}: ${inc.title}`,
+          pushPath: `/incidencias/${inc.id}`,
         },
       }),
     ),
@@ -172,6 +173,7 @@ async function handleStatusChange(inc: Incidence, oldStatus: string) {
       incidenceUrl: url,
       pushTitle: `Cambio de estado: ${newLabel}`,
       pushBody: inc.title,
+      pushPath: `/incidencias/${inc.id}`,
     },
   })
 }
@@ -227,6 +229,7 @@ async function handleNewMessage(msg: IncidenceMessage) {
           incidenceUrl: url,
           pushTitle: `${senderName} en "${inc.title}"`,
           pushBody: preview,
+          pushPath: `/incidencias/${inc.id}`,
         },
       }),
     ),
@@ -296,6 +299,9 @@ async function handleNewAnnouncement(ann: Announcement) {
           announcementUrl: url,
           pushTitle: `${sevTag}${community.name}`,
           pushBody: `${ann.title} — ${preview}`,
+          // Los comunicados no tienen pantalla propia en el móvil: van en el
+          // feed de inicio.
+          pushPath: '/(tabs)',
         },
       }),
     ),

@@ -11,11 +11,18 @@ import { NewMessageEmail, type NewMessageEmailProps } from './emails/NewMessage'
 import { NewAnnouncementEmail, type NewAnnouncementEmailProps } from './emails/NewAnnouncement'
 import { InviteCodeEmail, type InviteCodeEmailProps } from './emails/InviteCode'
 
+/**
+ * `pushPath` es la ruta de expo-router a la que lleva el aviso al pulsarlo.
+ * Sin ella la notificación abre la app por donde se quedara, que es justo lo
+ * que no quiere quien acaba de leer «te han respondido».
+ */
+type PushFields = { pushTitle: string; pushBody: string; pushPath: string }
+
 type DispatchInput =
-  | { event: 'new_incidence'; recipientUserId: string; payload: NewIncidenceEmailProps & { pushTitle: string; pushBody: string } }
-  | { event: 'status_change'; recipientUserId: string; payload: StatusChangeEmailProps & { pushTitle: string; pushBody: string } }
-  | { event: 'new_message'; recipientUserId: string; payload: NewMessageEmailProps & { pushTitle: string; pushBody: string } }
-  | { event: 'new_announcement'; recipientUserId: string; payload: NewAnnouncementEmailProps & { pushTitle: string; pushBody: string } }
+  | { event: 'new_incidence'; recipientUserId: string; payload: NewIncidenceEmailProps & PushFields }
+  | { event: 'status_change'; recipientUserId: string; payload: StatusChangeEmailProps & PushFields }
+  | { event: 'new_message'; recipientUserId: string; payload: NewMessageEmailProps & PushFields }
+  | { event: 'new_announcement'; recipientUserId: string; payload: NewAnnouncementEmailProps & PushFields }
   | { event: 'invite_code'; recipientEmail: string; payload: InviteCodeEmailProps }
 
 interface DispatchResult {
@@ -117,7 +124,7 @@ async function sendPush(
     to: t.token,
     title: input.payload.pushTitle,
     body: input.payload.pushBody,
-    data: { event: input.event },
+    data: { event: input.event, path: input.payload.pushPath },
   }))
 
   try {
