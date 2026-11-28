@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, Text, Switch, ActivityIndicator, ScrollView, TouchableOpacity, Alert, Linking } from 'react-native'
 import { useRouter } from 'expo-router'
-import { LogOut, Trash2 } from 'lucide-react-native'
+import { LogOut, Trash2, BellOff, BellRing } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/auth'
-import { unregisterCurrentDevice } from '@/lib/push'
+import { unregisterCurrentDevice, registerPushToken, getLastPushState, type PushState } from '@/lib/push'
 import { AuroraBackground } from '@/components/AuroraBackground'
 import { colors } from '@/constants/theme'
 
@@ -51,6 +51,8 @@ export default function AjustesScreen() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS)
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
+  const [pushState, setPushState] = useState<PushState | null>(null)
+  const [retrying, setRetrying] = useState(false)
   const prefsRef = useRef<Prefs>(DEFAULTS)
 
   useEffect(() => {
@@ -79,6 +81,17 @@ export default function AjustesScreen() {
         }
         setLoading(false)
       })
+  }, [userId])
+
+  useEffect(() => {
+    getLastPushState().then(setPushState)
+  }, [])
+
+  const retryPush = useCallback(async () => {
+    if (!userId) return
+    setRetrying(true)
+    setPushState(await registerPushToken(userId))
+    setRetrying(false)
   }, [userId])
 
   const toggle = useCallback(
@@ -175,6 +188,7 @@ export default function AjustesScreen() {
         </View>
 
       <Section title="Notificaciones push">
+        <PushStatus state={pushState} retrying={retrying} onRetry={retryPush} />
         {PUSH_ROWS.map((row) => (
           <Row
             key={row.key}
@@ -231,6 +245,54 @@ export default function AjustesScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+    </View>
+  )
+}
+
+// El motivo de que un dispositivo no reciba avisos casi nunca es el usuario:
+// falta configuración de FCM/APNs, o se denegó el permiso. Decirlo aquí evita
+// que los interruptores de abajo parezcan activos cuando no llega nada.
+const PUSH_MESSAGE: Record<string, string> = {
+  simulator: 'Los avisos solo llegan a un teléfono real, no al emulador.',
+  denied: 'Has desactivado los avisos de Residrix en el teléfono.',
+  'no-project-id': 'Esta versión de la app no puede registrar el dispositivo.',
+  'token-error': 'No se pudo registrar este dispositivo para recibir avisos.',
+  'save-error': 'El dispositivo se registró en el teléfono pero no se guardó.',
+}
+
+function PushStatus({
+  state, retrying, onRetry,
+}: { state: PushState | null; retrying: boolean; onRetry: () => void }) {
+  if (!state) return null
+
+  if (state.ok) {
+    return (
+      <View className="flex-row items-center gap-2 px-4 py-3 border-b border-glassline">
+        <BellRing color={colors.emerald} size={15} strokeWidth={2} />
+        <Text className="text-ink-soft text-xs flex-1">Este dispositivo recibe avisos.</Text>
+      </View>
+    )
+  }
+
+  return (
+    <View className="px-4 py-3 border-b border-glassline">
+      <View className="flex-row items-center gap-2">
+        <BellOff color="#dc2626" size={15} strokeWidth={2} />
+        <Text className="text-ink-soft text-xs flex-1">{PUSH_MESSAGE[state.reason]}</Text>
+      </View>
+      {state.reason !== 'simulator' && (
+        <TouchableOpacity
+          className="mt-2 flex-row items-center gap-2"
+          onPress={state.reason === 'denied' ? () => Linking.openSettings() : onRetry}
+          disabled={retrying}
+          activeOpacity={0.8}
+        >
+          {retrying && <ActivityIndicator color={colors.brand} size="small" />}
+          <Text className="text-brand text-xs font-semibold">
+            {state.reason === 'denied' ? 'Abrir ajustes del teléfono' : retrying ? 'Reintentando…' : 'Reintentar'}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   )
 }

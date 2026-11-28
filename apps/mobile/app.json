@@ -32,9 +32,6 @@
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.WRITE_EXTERNAL_STORAGE"
-      ],
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {

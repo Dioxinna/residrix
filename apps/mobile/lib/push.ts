@@ -6,6 +6,23 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { supabase } from './supabase'
 
 const CURRENT_TOKEN_KEY = 'residrix.push.currentToken'
+const LAST_STATE_KEY = 'residrix.push.lastState'
+
+/**
+ * Por qué este dispositivo no está registrado. Se guarda para poder decirlo en
+ * Ajustes: hasta ahora el registro fallaba en silencio y la única pista era un
+ * console.warn que nadie ve en una build de release.
+ */
+export type PushFailure =
+  | 'simulator'      // emulador: FCM/APNs no existen ahí
+  | 'denied'         // el usuario no dio permiso de notificaciones
+  | 'no-project-id'  // falta extra.eas.projectId
+  | 'token-error'    // exp.host/FCM rechazó la petición (p. ej. sin google-services.json)
+  | 'save-error'     // el token no llegó a device_tokens
+
+export type PushState =
+  | { ok: true; token: string }
+  | { ok: false; reason: PushFailure; detail?: string }
 
 let handlerConfigured = false
 
@@ -22,10 +39,27 @@ function configureHandler() {
   handlerConfigured = true
 }
 
-export async function registerPushToken(userId: string): Promise<string | null> {
-  if (!Device.isDevice) return null
+async function remember(state: PushState): Promise<PushState> {
+  await AsyncStorage.setItem(LAST_STATE_KEY, JSON.stringify(state))
+  return state
+}
+
+export async function getLastPushState(): Promise<PushState | null> {
+  const raw = await AsyncStorage.getItem(LAST_STATE_KEY)
+  if (!raw) return null
+  try {
+    return JSON.parse(raw) as PushState
+  } catch {
+    return null
+  }
+}
+
+export async function registerPushToken(userId: string): Promise<PushState> {
+  if (!Device.isDevice) return remember({ ok: false, reason: 'simulator' })
   configureHandler()
 
+  // En Android 13+ el canal tiene que existir antes de pedir el token, o el
+  // diálogo de permiso no aparece.
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'default',
@@ -40,25 +74,22 @@ export async function registerPushToken(userId: string): Promise<string | null> 
     const req = await Notifications.requestPermissionsAsync()
     status = req.status
   }
-  if (status !== 'granted') return null
+  if (status !== 'granted') return remember({ ok: false, reason: 'denied' })
 
   const projectId =
     Constants.expoConfig?.extra?.eas?.projectId ??
     Constants.easConfig?.projectId
 
-  if (!projectId) {
-    // Sin projectId no se puede obtener un Expo push token. En Expo Go (dev)
-    // esto es normal hasta configurar EAS. En producción debe estar siempre.
-    return null
-  }
+  if (!projectId) return remember({ ok: false, reason: 'no-project-id' })
 
   let token: string
   try {
     const result = await Notifications.getExpoPushTokenAsync({ projectId })
     token = result.data
   } catch (err) {
-    console.warn('Push token request failed:', err)
-    return null
+    const detail = err instanceof Error ? err.message : String(err)
+    console.warn('Push token request failed:', detail)
+    return remember({ ok: false, reason: 'token-error', detail })
   }
 
   const platform: 'ios' | 'android' | 'web' =
@@ -75,15 +106,16 @@ export async function registerPushToken(userId: string): Promise<string | null> 
   )
   if (error) {
     console.warn('Push token upsert failed:', error.message)
-    return null
+    return remember({ ok: false, reason: 'save-error', detail: error.message })
   }
 
   await AsyncStorage.setItem(CURRENT_TOKEN_KEY, token)
-  return token
+  return remember({ ok: true, token })
 }
 
 export async function unregisterCurrentDevice(): Promise<void> {
   const token = await AsyncStorage.getItem(CURRENT_TOKEN_KEY)
+  await AsyncStorage.removeItem(LAST_STATE_KEY)
   if (!token) return
   await supabase.from('device_tokens').delete().eq('token', token)
   await AsyncStorage.removeItem(CURRENT_TOKEN_KEY)
