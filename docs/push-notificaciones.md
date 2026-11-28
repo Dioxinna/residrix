@@ -71,6 +71,18 @@ dar quien tenga acceso.
 Los dos ficheros son distintos y hacen falta los dos: `google-services.json`
 registra al cliente en FCM, la clave de servicio autoriza a Expo a enviar.
 
+### Lo que ya está hecho
+
+Activar FCM convierte a Google en encargado del tratamiento: por sus servidores
+pasan el identificador del dispositivo y el título y el texto del aviso. Ya
+están añadidos a la lista de encargados de `apps/web/src/lib/legal.ts`, y por
+tanto a la página de privacidad, Google por FCM y Apple por APNs, los dos con
+Cláusulas Contractuales Tipo y el EU-US Data Privacy Framework.
+
+El cuerpo del aviso lleva los primeros 140 caracteres del mensaje. Si algún día
+se prefiere que el contenido no salga del servidor, basta recortar `pushBody`
+en `handleNewMessage()` a algo como «Tienes un mensaje nuevo en "<incidencia>"».
+
 En iOS esto no aplica: APNs lo gestiona EAS con la cuenta de Apple. Queda
 bloqueado por el alta en el Apple Developer Program.
 

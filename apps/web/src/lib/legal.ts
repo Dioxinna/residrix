@@ -81,6 +81,22 @@ export const SUBENCARGADOS = [
     garantia: 'Cláusulas Contractuales Tipo de la Comisión Europea',
   },
   {
+    nombre: 'Google (Firebase Cloud Messaging)',
+    finalidad:
+      'Entrega de las notificaciones push a los dispositivos Android. Recibe el identificador del dispositivo y el título y el texto del aviso.',
+    ubicacion: 'Estados Unidos',
+    garantia:
+      'Cláusulas Contractuales Tipo de la Comisión Europea y EU-US Data Privacy Framework',
+  },
+  {
+    nombre: 'Apple (Apple Push Notification service)',
+    finalidad:
+      'Entrega de las notificaciones push a los dispositivos iPhone y iPad. Recibe el identificador del dispositivo y el título y el texto del aviso.',
+    ubicacion: 'Estados Unidos',
+    garantia:
+      'Cláusulas Contractuales Tipo de la Comisión Europea y EU-US Data Privacy Framework',
+  },
+  {
     nombre: 'Upstash',
     finalidad:
       'Control de intentos por dirección IP en registro y borrado de cuenta, para frenar abusos',
