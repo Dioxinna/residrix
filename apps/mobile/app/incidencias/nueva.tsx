@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView,
   Alert, ActivityIndicator, Image, KeyboardAvoidingView, Platform, Linking,
+  InteractionManager,
 } from 'react-native'
 import { useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
@@ -10,6 +11,21 @@ import { useAuthStore } from '@/store/auth'
 import { Camera } from 'lucide-react-native'
 import { AuroraBackground } from '@/components/AuroraBackground'
 import { colors } from '@/constants/theme'
+
+// Sin recorte: la foto es una prueba de lo que pasa, no una ilustración, y
+// el editor solo añadía un paso que todo el mundo se saltaba.
+const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
+  mediaTypes: 'images',
+  quality: 0.7,
+}
+
+// Un fallo del selector dejaba la pantalla igual que si no hubieras pulsado,
+// porque la promesa se rechazaba sin que nadie la escuchara.
+function reportPickerError(message: string, err: unknown) {
+  const detail = err instanceof Error ? err.message : String(err)
+  console.warn(message, detail)
+  Alert.alert('No se pudo adjuntar', `${message} ${detail}`)
+}
 
 const CATEGORIES = [
   { value: 'plumbing',     label: 'Fontanería' },
@@ -33,25 +49,24 @@ export default function NuevaIncidenciaScreen() {
   const [photoUri, setPhotoUri] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
-    mediaTypes: 'images',
-    quality: 0.7,
-    allowsEditing: true,
-    aspect: [4, 3],
-  }
-
   // Abrir la galería no necesita permiso: el selector del sistema devuelve
   // solo lo que el usuario elige. Pedirlo era además un callejón sin salida,
   // porque requestMediaLibraryPermissionsAsync() pide lectura Y escritura, y
   // el manifiesto bloquea WRITE_EXTERNAL_STORAGE.
   async function pickFromLibrary() {
-    const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS)
-    if (!result.canceled) setPhotoUri(result.assets[0].uri)
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS)
+      if (!result.canceled) setPhotoUri(result.assets[0].uri)
+    } catch (err) {
+      reportPickerError('No se pudo abrir la galería.', err)
+    }
   }
 
   // La cámara sí lo necesita, siempre.
   async function takePhoto() {
-    const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync()
+    const { status, canAskAgain } = await ImagePicker.getCameraPermissionsAsync()
+      .then((p) => (p.granted ? p : ImagePicker.requestCameraPermissionsAsync()))
+
     if (status !== 'granted') {
       Alert.alert(
         'Permiso necesario',
@@ -65,14 +80,24 @@ export default function NuevaIncidenciaScreen() {
       )
       return
     }
-    const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
-    if (!result.canceled) setPhotoUri(result.assets[0].uri)
+
+    // En Android, lanzar la cámara en el mismo ciclo en que se cierra el
+    // diálogo del permiso no llega a abrir nada: la actividad todavía está
+    // volviendo a primer plano. Se espera a que terminen las transiciones.
+    await new Promise<void>((resolve) => InteractionManager.runAfterInteractions(() => resolve()))
+
+    try {
+      const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
+      if (!result.canceled) setPhotoUri(result.assets[0].uri)
+    } catch (err) {
+      reportPickerError('No se pudo abrir la cámara.', err)
+    }
   }
 
   function pickPhoto() {
     Alert.alert('Adjuntar foto', '¿De dónde quieres sacarla?', [
-      { text: 'Hacer una foto', onPress: takePhoto },
-      { text: 'Elegir de la galería', onPress: pickFromLibrary },
+      { text: 'Hacer una foto', onPress: () => { takePhoto().catch((e) => reportPickerError('No se pudo abrir la cámara.', e)) } },
+      { text: 'Elegir de la galería', onPress: () => { pickFromLibrary().catch((e) => reportPickerError('No se pudo abrir la galería.', e)) } },
       { text: 'Cancelar', style: 'cancel' },
     ])
   }
