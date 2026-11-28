@@ -1,5 +1,6 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { View, Text, FlatList, RefreshControl, ActivityIndicator } from 'react-native'
+import { useFocusEffect } from 'expo-router'
 import { ClipboardList } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/auth'
@@ -33,7 +34,9 @@ export default function MisIncidenciasScreen() {
     setLoading(false)
   }, [user])
 
-  useEffect(() => { fetch() }, [fetch])
+  // Al volver de crear una incidencia la lista estaba montada y no se
+  // recargaba: la nueva no aparecía hasta tirar para refrescar.
+  useFocusEffect(useCallback(() => { fetch() }, [fetch]))
 
   async function handleRefresh() {
     setRefreshing(true)

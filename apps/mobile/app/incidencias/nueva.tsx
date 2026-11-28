@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView,
-  Alert, ActivityIndicator, Image, KeyboardAvoidingView, Platform,
+  Alert, ActivityIndicator, Image, KeyboardAvoidingView, Platform, Linking,
 } from 'react-native'
 import { useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
@@ -33,19 +33,48 @@ export default function NuevaIncidenciaScreen() {
   const [photoUri, setPhotoUri] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  async function pickPhoto() {
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
+  const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
+    mediaTypes: 'images',
+    quality: 0.7,
+    allowsEditing: true,
+    aspect: [4, 3],
+  }
+
+  // Abrir la galería no necesita permiso: el selector del sistema devuelve
+  // solo lo que el usuario elige. Pedirlo era además un callejón sin salida,
+  // porque requestMediaLibraryPermissionsAsync() pide lectura Y escritura, y
+  // el manifiesto bloquea WRITE_EXTERNAL_STORAGE.
+  async function pickFromLibrary() {
+    const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS)
+    if (!result.canceled) setPhotoUri(result.assets[0].uri)
+  }
+
+  // La cámara sí lo necesita, siempre.
+  async function takePhoto() {
+    const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync()
     if (status !== 'granted') {
-      Alert.alert('Permiso necesario', 'Necesitamos acceso a tu galería para adjuntar una foto')
+      Alert.alert(
+        'Permiso necesario',
+        canAskAgain
+          ? 'Necesitamos acceso a la cámara para hacer la foto.'
+          : 'Has denegado el acceso a la cámara. Puedes activarlo en los ajustes del teléfono.',
+        canAskAgain ? undefined : [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Abrir ajustes', onPress: () => Linking.openSettings() },
+        ],
+      )
       return
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: 'images',
-      quality: 0.7,
-      allowsEditing: true,
-      aspect: [4, 3],
-    })
+    const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
     if (!result.canceled) setPhotoUri(result.assets[0].uri)
+  }
+
+  function pickPhoto() {
+    Alert.alert('Adjuntar foto', '¿De dónde quieres sacarla?', [
+      { text: 'Hacer una foto', onPress: takePhoto },
+      { text: 'Elegir de la galería', onPress: pickFromLibrary },
+      { text: 'Cancelar', style: 'cancel' },
+    ])
   }
 
   // El contador de caracteres ya comunica el mínimo, así que el CTA se

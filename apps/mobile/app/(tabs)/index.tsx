@@ -1,6 +1,6 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { View, Text, FlatList, RefreshControl, TouchableOpacity, ActivityIndicator } from 'react-native'
-import { useRouter } from 'expo-router'
+import { useRouter, useFocusEffect } from 'expo-router'
 import { Plus, CheckCircle2 } from 'lucide-react-native'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/auth'
@@ -65,7 +65,9 @@ export default function HomeScreen() {
     setLoading(false)
   }, [user])
 
-  useEffect(() => { fetchData() }, [fetchData])
+  // Igual que en Mis incidencias: el feed tiene que reflejar lo que acabas
+  // de crear al volver, no esperar a que tires para refrescar.
+  useFocusEffect(useCallback(() => { fetchData() }, [fetchData]))
 
   async function handleRefresh() {
     setRefreshing(true)
