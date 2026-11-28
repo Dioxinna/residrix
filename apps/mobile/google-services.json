@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "371746080421",
+    "project_id": "app-android-residrix",
+    "storage_bucket": "app-android-residrix.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:371746080421:android:fe5c33717a992a7d2eaf4c",
+        "android_client_info": {
+          "package_name": "com.residrix.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCm8cmR82cT8YE0k6HUgYAuDBF40hALqfI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
