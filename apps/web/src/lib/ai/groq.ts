@@ -8,7 +8,11 @@ import type {
 import { SYSTEM_PROMPT, MEETING_SUMMARY_SYSTEM } from './prompt'
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const GROQ_MODEL = 'llama-3.3-70b-versatile'
+// llama-3.3-70b-versatile quedó retirado de Groq y toda clasificación
+// empezó a fallar en silencio. Si este también desaparece, el síntoma es el
+// mismo: 404 del proveedor, 502 en la ruta y la incidencia sin respuesta.
+// La lista viva está en GET https://api.groq.com/openai/v1/models.
+const GROQ_MODEL = 'openai/gpt-oss-120b'
 
 export const groqProvider: AIProvider = {
   name: 'groq',

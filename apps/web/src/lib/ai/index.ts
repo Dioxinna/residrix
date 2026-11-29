@@ -13,7 +13,8 @@ export * from './types'
  *   3. null si ninguno está configurado
  */
 export function resolveAIProvider(): AIProvider | null {
-  const requested = (process.env.AI_PROVIDER ?? '').toLowerCase() as AIProviderName | ''
+  // trim: un espacio de más en el .env dejaba la elección en nada y caía al fallback.
+  const requested = (process.env.AI_PROVIDER ?? '').trim().toLowerCase() as AIProviderName | ''
   const hasAnthropic = !!process.env.ANTHROPIC_API_KEY
   const hasGroq = !!process.env.GROQ_API_KEY
 

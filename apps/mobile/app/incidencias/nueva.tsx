@@ -216,7 +216,13 @@ export default function NuevaIncidenciaScreen() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ incidenceId: incidence.id, description: description.trim() }),
-      }).catch(() => null)
+      })
+        .then((res) => {
+          // Si falla, la incidencia se queda sin respuesta automática y nadie
+          // se entera. Al menos queda el código en el log.
+          if (!res.ok) console.warn('[classify-incidence] respondió', res.status)
+        })
+        .catch(() => null)
     }
 
     setSubmitting(false)

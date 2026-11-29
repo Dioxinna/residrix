@@ -157,7 +157,9 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
       return
     }
 
-    // Clasificación IA en background: no bloqueamos al vecino.
+    // Clasificación IA en background: no bloqueamos al vecino. Si falla, la
+    // incidencia se queda sin respuesta automática y nadie se entera, así que
+    // al menos dejamos rastro del código en la consola.
     fetch('/api/ai/classify-incidence', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -165,7 +167,11 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
         incidenceId: incidence.id,
         description: trimmedDescription,
       }),
-    }).catch(() => null)
+    })
+      .then((res) => {
+        if (!res.ok) console.warn('[classify-incidence] respondió', res.status)
+      })
+      .catch(() => null)
 
     toast.success('Incidencia enviada. El administrador la revisará pronto.')
     router.push(`/vecino/incidencias/${incidence.id}`)
