@@ -37,7 +37,7 @@ export function MeetingsTable({ meetings }: { meetings: MeetingRow[] }) {
     return (
       <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-16 text-center">
         <p className="text-ink-soft text-sm mb-1">Aún no has subido ninguna junta.</p>
-        <p className="text-ink-faint text-xs">Pulsa "Subir audio" para empezar.</p>
+        <p className="text-ink-faint text-xs">Pulsa «Subir audio» para empezar.</p>
       </div>
     )
   }

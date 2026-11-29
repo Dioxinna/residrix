@@ -53,7 +53,7 @@ export function ExpensesTable({
     return (
       <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-16 text-center">
         <p className="text-ink-soft text-sm mb-2">No hay gastos registrados este mes.</p>
-        <p className="text-ink-faint text-xs">Pulsa "Nuevo gasto" para empezar.</p>
+        <p className="text-ink-faint text-xs">Pulsa «Nuevo gasto» para empezar.</p>
       </div>
     )
   }

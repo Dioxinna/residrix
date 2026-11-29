@@ -1,15 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
 import { Moon, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-
   const isDark = resolvedTheme === 'dark'
 
   return (
@@ -22,14 +18,10 @@ export function ThemeToggle({ className }: { className?: string }) {
         className,
       )}
     >
-      {/* Avoid hydration mismatch: render a neutral icon until mounted */}
-      {!mounted ? (
-        <Sun size={16} strokeWidth={1.75} />
-      ) : isDark ? (
-        <Sun size={16} strokeWidth={1.75} />
-      ) : (
-        <Moon size={16} strokeWidth={1.75} />
-      )}
+      {/* Los dos iconos van siempre en el HTML y el tema decide cuál se ve.
+          Así el servidor y el cliente pintan lo mismo sin esperar a montar. */}
+      <Sun size={16} strokeWidth={1.75} className="hidden dark:block" />
+      <Moon size={16} strokeWidth={1.75} className="dark:hidden" />
     </button>
   )
 }

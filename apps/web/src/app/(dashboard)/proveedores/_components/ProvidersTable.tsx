@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Mail, Phone, Trash2 } from 'lucide-react'
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
-import { PROVIDER_LABEL, type ProviderType } from '@/lib/ai/types'
+import { PROVIDER_LABEL } from '@/lib/ai/types'
 import { ProviderDialog, type ProviderRow } from './ProviderDialog'
 
 function typeLabel(t: string): string {

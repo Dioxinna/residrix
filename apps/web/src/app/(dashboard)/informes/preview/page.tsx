@@ -123,7 +123,6 @@ export default async function InformePreviewPage({ searchParams }: PageProps) {
   // ---------- KPIs incidencias ----------
   const incTotal = incidences.length
   const incResolved = incidences.filter((i) => TERMINAL_STATUS.has(i.status))
-  const incOpen = incTotal - incResolved.length
   const resolutionTimes = incResolved
     .filter((i) => i.resolved_at)
     .map((i) => {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LEGAL } from '@/lib/legal'
-import { Titulo, Seccion, Lista, Dato } from '../_components/prose'
+import { Titulo, Seccion, Dato } from '../_components/prose'
 
 export const metadata: Metadata = {
   title: 'Aviso legal | Residrix',

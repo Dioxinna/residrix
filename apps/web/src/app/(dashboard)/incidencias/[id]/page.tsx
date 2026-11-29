@@ -65,7 +65,8 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
           <div>
             <h1 className="text-2xl font-bold text-ink">{inc.title}</h1>
             <p className="text-ink-soft text-sm mt-1">
-              {community?.name} · {format(new Date(inc.created_at ?? Date.now()), "d MMM yyyy 'a las' HH:mm", { locale: es })}
+              {community?.name}
+              {inc.created_at && ` · ${format(new Date(inc.created_at), "d MMM yyyy 'a las' HH:mm", { locale: es })}`}
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">

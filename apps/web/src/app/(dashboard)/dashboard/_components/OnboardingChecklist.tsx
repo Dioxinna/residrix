@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { Check, Circle, X, type LucideIcon, Building2, Mail, Megaphone } from 'lucide-react'
 
@@ -22,16 +22,27 @@ interface Props {
 
 const STORAGE_KEY = 'residrix.onboarding.dismissed'
 
-export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnouncement }: Props) {
-  const [dismissed, setDismissed] = useState<boolean | null>(null)
+// localStorage solo existe en el cliente. Leerlo en un efecto y guardarlo en
+// estado provoca un render en cascada; useSyncExternalStore es la vía que
+// React ofrece para esto: en el servidor devuelve «cerrado» (no pintamos
+// nada) y al hidratar lee el valor real.
+const oyentes = new Set<() => void>()
 
-  useEffect(() => {
-    setDismissed(localStorage.getItem(STORAGE_KEY) === '1')
-  }, [])
+function suscribir(avisar: () => void) {
+  oyentes.add(avisar)
+  return () => { oyentes.delete(avisar) }
+}
+
+function leerDescartado() {
+  return localStorage.getItem(STORAGE_KEY) === '1'
+}
+
+export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnouncement }: Props) {
+  const dismissed = useSyncExternalStore(suscribir, leerDescartado, () => true)
 
   function dismiss() {
     localStorage.setItem(STORAGE_KEY, '1')
-    setDismissed(true)
+    oyentes.forEach((avisar) => avisar())
   }
 
   const steps: Step[] = [
@@ -65,7 +76,7 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
   ]
 
   const allDone = steps.every((s) => s.done)
-  if (allDone || dismissed === null || dismissed) return null
+  if (allDone || dismissed) return null
 
   const completed = steps.filter((s) => s.done).length
   const next = steps.find((s) => !s.done)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
@@ -25,7 +25,9 @@ export function MessageThread({ incidenceId, initialMessages, aiResponse }: Prop
   const [content, setContent] = useState('')
   const [sending, setSending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
-  const supabase = createSupabaseBrowserClient()
+  // Memoizado para poder declararlo como dependencia del efecto sin
+  // resuscribirse al canal en cada render.
+  const supabase = useMemo(() => createSupabaseBrowserClient(), [])
 
   useEffect(() => {
     const channel = supabase
@@ -46,7 +48,7 @@ export function MessageThread({ incidenceId, initialMessages, aiResponse }: Prop
       .subscribe()
 
     return () => { supabase.removeChannel(channel) }
-  }, [incidenceId])
+  }, [incidenceId, supabase])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
