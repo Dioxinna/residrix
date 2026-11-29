@@ -26,3 +26,13 @@ describe('incidencePhotoPath', () => {
     expect(incidencePhotoPath('https://ejemplo.com/otra/cosa.jpg')).toBeNull()
   })
 })
+
+describe('incidencePhotoPath con parámetros de consulta', () => {
+  it('ignora lo que vaya después de la ruta', () => {
+    expect(
+      incidencePhotoPath(
+        'https://proyecto.supabase.co/storage/v1/object/public/incidence-photos/abc-123/foto.jpg?t=1',
+      ),
+    ).toBe('abc-123/foto.jpg')
+  })
+})

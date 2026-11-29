@@ -35,7 +35,7 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
 
   if (error || !inc) notFound()
 
-  const photoUrl = await signIncidencePhoto(supabase, inc.photo_url)
+  const photoUrl = await signIncidencePhoto(inc.photo_url)
 
   return (
     <div className="p-8">

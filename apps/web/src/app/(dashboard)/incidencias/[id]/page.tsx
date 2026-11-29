@@ -39,7 +39,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
 
   if (incResult.error || !incResult.data) notFound()
   const inc = incResult.data
-  const photoUrl = await signIncidencePhoto(supabase, inc.photo_url)
+  const photoUrl = await signIncidencePhoto(inc.photo_url)
   const messages = messagesResult.data ?? []
 
   // Proveedores sugeridos: si la IA propuso un tipo, buscamos los de la firma
