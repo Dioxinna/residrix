@@ -9,6 +9,8 @@ import { useAuthStore } from '@/store/auth'
 import { formatDistanceToNow, format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { AuroraBackground } from '@/components/AuroraBackground'
+import { PhotoStrip } from '@/components/PhotoStrip'
+import { signIncidencePhotos } from '@/lib/incidence-photos'
 import { colors } from '@/constants/theme'
 
 interface Incidence {
@@ -18,6 +20,8 @@ interface Incidence {
   category: string
   urgency: string
   status: string
+  photo_url: string | null
+  photo_urls: string[] | null
   ai_response: string | null
   ai_summary: string | null
   created_at: string
@@ -44,6 +48,7 @@ export default function IncidenciaDetailScreen() {
   const user = useAuthStore((s) => s.user)
   const [incidence, setIncidence] = useState<Incidence | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
+  const [photoUrls, setPhotoUrls] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [messageText, setMessageText] = useState('')
   const [sending, setSending] = useState(false)
@@ -51,10 +56,14 @@ export default function IncidenciaDetailScreen() {
 
   const fetchData = useCallback(async () => {
     const [incResult, msgsResult] = await Promise.all([
-      supabase.from('incidences').select('id,title,description,category,urgency,status,ai_response,ai_summary,created_at').eq('id', id).single(),
+      supabase.from('incidences').select('id,title,description,category,urgency,status,photo_url,photo_urls,ai_response,ai_summary,created_at').eq('id', id).single(),
       supabase.from('incidence_messages').select('id,content,is_internal,created_at,sender_id,profiles!sender_id(full_name)').eq('incidence_id', id).eq('is_internal', false).order('created_at', { ascending: true }),
     ])
-    if (incResult.data) setIncidence(incResult.data)
+    if (incResult.data) {
+      setIncidence(incResult.data)
+      // El bucket es privado: hay que firmar cada ruta antes de pintarla.
+      setPhotoUrls(await signIncidencePhotos(incResult.data.photo_url, incResult.data.photo_urls))
+    }
     setMessages((msgsResult.data ?? []) as unknown as Message[])
     setLoading(false)
   }, [id])
@@ -123,6 +132,15 @@ export default function IncidenciaDetailScreen() {
           <Text className="text-ink-soft text-xs uppercase tracking-wide mb-2">Descripción</Text>
           <Text className="text-ink-soft text-sm leading-relaxed">{incidence.description}</Text>
         </View>
+
+        {photoUrls.length > 0 && (
+          <View className="px-5 py-5 border-b border-glassline">
+            <Text className="text-ink-soft text-xs uppercase tracking-wide mb-3">
+              {photoUrls.length === 1 ? 'Foto' : `Fotos (${photoUrls.length})`}
+            </Text>
+            <PhotoStrip urls={photoUrls} />
+          </View>
+        )}
 
         {incidence.ai_response && (
           <View className="mx-5 my-4 bg-brand/10 border border-brand/30 rounded-2xl p-4">
