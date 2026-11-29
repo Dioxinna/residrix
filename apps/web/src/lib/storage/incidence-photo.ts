@@ -1,4 +1,4 @@
-import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 export const INCIDENCE_PHOTOS_BUCKET = 'incidence-photos'
 
@@ -41,14 +41,10 @@ export function incidencePhotoPaths(
  * Las que no se puedan firmar se caen de la lista: mejor la pantalla con las
  * demás que un hueco roto.
  *
- * Firma con el rol de servicio a propósito. La política de lectura del bucket
- * resuelve el permiso por el `firm_id` de quien subió la foto, y los vecinos
- * no tienen `firm_id`: solo `community_id`. Resultado: un administrador no
- * podía firmar ninguna foto de sus propios vecinos.
- *
- * Quién puede ver las fotos lo decide la incidencia, que se consulta antes con
- * la sesión del usuario y bajo RLS: si esa fila no se puede leer, la pantalla
- * ya ha devuelto un 404 y aquí no se llega.
+ * Firma con la sesión del usuario: la policy del bucket decide. Hasta la
+ * migración 018 resolvía el permiso por el `firm_id` de quien subió la foto,
+ * y los vecinos no lo tienen, así que esto había que hacerlo con el rol de
+ * servicio para que un administrador viera las fotos de sus propios vecinos.
  */
 export async function signIncidencePhotos(
   photoUrl: string | null | undefined,
@@ -57,7 +53,8 @@ export async function signIncidencePhotos(
   const paths = incidencePhotoPaths(photoUrl, photoUrls)
   if (paths.length === 0) return []
 
-  const { data, error } = await createSupabaseServiceClient().storage
+  const supabase = await createSupabaseServerClient()
+  const { data, error } = await supabase.storage
     .from(INCIDENCE_PHOTOS_BUCKET)
     .createSignedUrls(paths, SIGNED_URL_TTL_SECONDS)
 
