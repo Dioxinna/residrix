@@ -18,6 +18,15 @@ const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   quality: 0.7,
 }
 
+/**
+ * Hasta Android 9 (API 28) la cámara de expo-image-picker exige permiso de
+ * almacenamiento además del de cámara, y `getCameraPermissionsAsync()` solo
+ * informa del segundo: con el de almacenamiento denegado, el fallo llega sin
+ * nada que lo explique. Desde Android 10 solo cuenta el de cámara.
+ */
+const CAMERA_NEEDS_STORAGE =
+  Platform.OS === 'android' && typeof Platform.Version === 'number' && Platform.Version <= 28
+
 // Un fallo del selector dejaba la pantalla igual que si no hubieras pulsado,
 // porque la promesa se rechazaba sin que nadie la escuchara.
 function reportPickerError(message: string, err: unknown, extra?: string) {
@@ -93,10 +102,19 @@ export default function NuevaIncidenciaScreen() {
       // denegado, o que Android lo niegue de plano porque CAMERA no está
       // declarado en el manifiesto y entonces ni pregunta.
       const after = await ImagePicker.getCameraPermissionsAsync().catch(() => null)
-      const estado = after
-        ? `permiso: ${after.status}, puede volver a pedirse: ${after.canAskAgain}`
-        : 'permiso: no se pudo consultar'
-      reportPickerError('No se pudo abrir la cámara.', err, estado)
+      const pistas = [
+        after
+          ? `permiso de cámara: ${after.status}, puede volver a pedirse: ${after.canAskAgain}`
+          : 'permiso de cámara: no se pudo consultar',
+        `Android API ${Platform.Version}`,
+      ]
+      if (CAMERA_NEEDS_STORAGE && after?.granted) {
+        // La cámara está concedida y aun así ha fallado: en estas versiones el
+        // que falta es el de almacenamiento, y no hay forma de consultarlo sin
+        // pedirlo, así que al menos se dice.
+        pistas.push('En esta versión de Android la cámara necesita además permiso de acceso a archivos.')
+      }
+      reportPickerError('No se pudo abrir la cámara.', err, pistas.join('\n'))
     }
   }
 
