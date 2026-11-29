@@ -58,7 +58,16 @@
           "defaultChannel": "default"
         }
       ],
-      "./plugins/withScopedWriteStorage"
+      "./plugins/withScopedWriteStorage",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {
