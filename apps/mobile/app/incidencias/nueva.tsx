@@ -18,6 +18,8 @@ const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   quality: 0.7,
 }
 
+const MAX_PHOTOS = 5
+
 /**
  * Hasta Android 9 (API 28) la cámara de expo-image-picker exige permiso de
  * almacenamiento además del de cámara, y `getCameraPermissionsAsync()` solo
@@ -54,17 +56,29 @@ export default function NuevaIncidenciaScreen() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState<Category>('other')
-  const [photoUri, setPhotoUri] = useState<string | null>(null)
+  const [photoUris, setPhotoUris] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
 
-  // Abrir la galería no necesita permiso: el selector del sistema devuelve
-  // solo lo que el usuario elige. Pedirlo era además un callejón sin salida,
-  // porque requestMediaLibraryPermissionsAsync() pide lectura Y escritura, y
-  // el manifiesto bloquea WRITE_EXTERNAL_STORAGE.
+  // Cuántas más caben. Se calcula antes de abrir el selector porque el límite
+  // se lo pasamos a él: así no deja elegir siete para descartarle cuatro.
+  const hueco = MAX_PHOTOS - photoUris.length
+
+  function addPhotos(uris: string[]) {
+    setPhotoUris((actuales) => [...actuales, ...uris].slice(0, MAX_PHOTOS))
+  }
+
+  // Abrir la galería no necesita permiso en ninguna versión de Android: el
+  // selector del sistema devuelve solo lo que el usuario elige, y el módulo no
+  // pide nada para esa ruta. Pedirlo sería además un callejón sin salida,
+  // porque requestMediaLibraryPermissionsAsync() pide lectura Y escritura.
   async function pickFromLibrary() {
     try {
-      const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS)
-      if (!result.canceled) setPhotoUri(result.assets[0].uri)
+      const result = await ImagePicker.launchImageLibraryAsync({
+        ...PICKER_OPTIONS,
+        allowsMultipleSelection: hueco > 1,
+        selectionLimit: hueco,
+      })
+      if (!result.canceled) addPhotos(result.assets.map((a) => a.uri))
     } catch (err) {
       reportPickerError('No se pudo abrir la galería.', err)
     }
@@ -95,7 +109,7 @@ export default function NuevaIncidenciaScreen() {
 
     try {
       const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
-      if (!result.canceled) setPhotoUri(result.assets[0].uri)
+      if (!result.canceled) addPhotos([result.assets[0].uri])
     } catch (err) {
       // El estado del permiso después del fallo distingue las dos causas que
       // dan el mismo «user rejected permissions»: que el usuario lo haya
@@ -119,6 +133,10 @@ export default function NuevaIncidenciaScreen() {
   }
 
   function pickPhoto() {
+    if (hueco <= 0) {
+      Alert.alert('Ya tienes el máximo', `Puedes adjuntar hasta ${MAX_PHOTOS} fotos.`)
+      return
+    }
     Alert.alert('Adjuntar foto', '¿De dónde quieres sacarla?', [
       { text: 'Hacer una foto', onPress: () => { takePhoto().catch((e) => reportPickerError('No se pudo abrir la cámara.', e)) } },
       { text: 'Elegir de la galería', onPress: () => { pickFromLibrary().catch((e) => reportPickerError('No se pudo abrir la galería.', e)) } },
@@ -146,24 +164,30 @@ export default function NuevaIncidenciaScreen() {
       return
     }
 
-    let photoUrl: string | undefined
+    // El bucket es privado: se guardan las rutas y se firman al mostrarlas.
+    const photoPaths: string[] = []
 
-    if (photoUri) {
-      const ext = photoUri.split('.').pop() ?? 'jpg'
-      const fileName = `${user.id}/${Date.now()}.${ext}`
+    for (const [index, uri] of photoUris.entries()) {
+      const ext = uri.split('.').pop() ?? 'jpg'
+      const fileName = `${user.id}/${Date.now()}-${index}.${ext}`
       const formData = new FormData()
-      formData.append('file', { uri: photoUri, type: `image/${ext}`, name: fileName } as unknown as Blob)
+      formData.append('file', { uri, type: `image/${ext}`, name: fileName } as unknown as Blob)
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('incidence-photos')
         .upload(fileName, formData, { contentType: `image/${ext}` })
-      if (uploadError || !uploadData) {
-        // La foto es opcional, pero callarse el fallo dejaba la incidencia sin
-        // ella sin que nadie se enterara.
-        Alert.alert('No se pudo subir la foto', 'La incidencia se envía sin la imagen.')
-      } else {
-        // El bucket es privado: se guarda la ruta y se firma al mostrarla.
-        photoUrl = uploadData.path
-      }
+      if (!uploadError && uploadData) photoPaths.push(uploadData.path)
+    }
+
+    const fallidas = photoUris.length - photoPaths.length
+    if (fallidas > 0) {
+      // Las fotos son opcionales, pero callarse el fallo dejaba la incidencia
+      // sin ellas sin que nadie se enterara.
+      Alert.alert(
+        'No se pudieron subir todas las fotos',
+        fallidas === photoUris.length
+          ? 'La incidencia se envía sin imágenes.'
+          : `${fallidas} de ${photoUris.length} se han quedado fuera.`,
+      )
     }
 
     const { data: incidence, error } = await supabase
@@ -174,7 +198,7 @@ export default function NuevaIncidenciaScreen() {
         title: title.trim(),
         description: description.trim(),
         category,
-        photo_url: photoUrl,
+        photo_urls: photoPaths,
       })
       .select('id')
       .single()
@@ -252,24 +276,38 @@ export default function NuevaIncidenciaScreen() {
         </View>
 
         <View className="mb-8">
-          <Text className="text-ink-soft text-sm font-medium mb-2">Foto <Text className="text-ink-faint font-normal">(opcional)</Text></Text>
-          {photoUri ? (
-            <View className="relative">
-              <Image source={{ uri: photoUri }} className="w-full h-48 rounded-xl" resizeMode="cover" />
-              <TouchableOpacity
-                onPress={() => setPhotoUri(null)}
-                className="absolute top-2 right-2 bg-base/60 rounded-full w-8 h-8 items-center justify-center"
-              >
-                <Text className="text-ink text-sm">✕</Text>
-              </TouchableOpacity>
+          <Text className="text-ink-soft text-sm font-medium mb-2">
+            Fotos <Text className="text-ink-faint font-normal">(opcional, hasta {MAX_PHOTOS})</Text>
+          </Text>
+
+          {photoUris.length > 0 && (
+            <View className="flex-row flex-wrap gap-2 mb-3">
+              {photoUris.map((uri, index) => (
+                <View key={`${uri}-${index}`} className="relative">
+                  <Image source={{ uri }} className="w-24 h-24 rounded-xl" resizeMode="cover" />
+                  <TouchableOpacity
+                    onPress={() => setPhotoUris((actuales) => actuales.filter((_, i) => i !== index))}
+                    accessibilityLabel={`Quitar la foto ${index + 1}`}
+                    className="absolute top-1 right-1 bg-base/60 rounded-full w-7 h-7 items-center justify-center"
+                  >
+                    <Text className="text-ink text-xs">✕</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
             </View>
-          ) : (
+          )}
+
+          {hueco > 0 && (
             <TouchableOpacity
               onPress={pickPhoto}
-              className="bg-surface border border-dashed border-glassline rounded-xl h-32 items-center justify-center gap-2"
+              className={`bg-surface border border-dashed border-glassline rounded-xl items-center justify-center gap-2 ${
+                photoUris.length === 0 ? 'h-32' : 'h-20'
+              }`}
             >
               <Camera size={28} strokeWidth={1.5} color={colors.inkFaint} />
-              <Text className="text-ink-faint text-sm">Adjuntar foto</Text>
+              <Text className="text-ink-faint text-sm">
+                {photoUris.length === 0 ? 'Adjuntar fotos' : 'Añadir otra foto'}
+              </Text>
             </TouchableOpacity>
           )}
         </View>

@@ -20,7 +20,15 @@ const CATEGORIES = [
 type Category = (typeof CATEGORIES)[number]['value']
 
 const MIN_DESCRIPTION = 20
-const MAX_BYTES = 10 * 1024 * 1024 // 10 MB
+const MAX_BYTES = 10 * 1024 * 1024 // 10 MB por foto
+const MAX_PHOTOS = 5
+
+interface Photo {
+  file: File
+  previewUrl: string
+  /** Para distinguir dos ficheros con el mismo nombre al quitar uno. */
+  id: string
+}
 
 const inputClass =
   'w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500'
@@ -39,33 +47,59 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
   const [category, setCategory] = useState<Category>('other')
   // Fichero y blob del preview van juntos: así cada revoke tiene su creación
   // y no hace falta un efecto que los sincronice.
-  const [photo, setPhoto] = useState<{ file: File; previewUrl: string } | null>(null)
+  const [photos, setPhotos] = useState<Photo[]>([])
   const [submitting, setSubmitting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
-  const previewUrl = photo?.previewUrl ?? null
 
-  // El efecto solo libera: su limpieza corre al cambiar de foto y al
-  // desmontar, que son los dos momentos en que el blob deja de usarse.
+  // Quitar una foto revoca su blob en el propio manejador, que es donde se
+  // sabe cuál deja de usarse. Esto solo cubre el desmontaje, que es el otro
+  // momento: la lista viva se lleva en un ref porque la limpieza no puede
+  // depender de ella sin correr en cada cambio.
+  const photosRef = useRef(photos)
   useEffect(() => {
-    if (!photo) return
-    const { previewUrl: url } = photo
-    return () => URL.revokeObjectURL(url)
-  }, [photo])
+    photosRef.current = photos
+  }, [photos])
+  useEffect(() => () => {
+    photosRef.current.forEach((p) => URL.revokeObjectURL(p.previewUrl))
+  }, [])
 
   function handlePick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (file.size > MAX_BYTES) {
-      toast.error('La foto supera el límite de 10 MB')
-      e.target.value = ''
-      return
+    const elegidas = Array.from(e.target.files ?? [])
+    // El input se limpia siempre: si no, volver a elegir el mismo fichero no
+    // dispara el change y parece que la pantalla no responde.
+    e.target.value = ''
+    if (elegidas.length === 0) return
+
+    const grandes = elegidas.filter((f) => f.size > MAX_BYTES)
+    const validas = elegidas.filter((f) => f.size <= MAX_BYTES)
+    if (grandes.length > 0) {
+      toast.error(
+        grandes.length === 1
+          ? 'Una foto supera el límite de 10 MB y no se ha añadido'
+          : `${grandes.length} fotos superan el límite de 10 MB y no se han añadido`,
+      )
     }
-    setPhoto({ file, previewUrl: URL.createObjectURL(file) })
+
+    setPhotos((actuales) => {
+      const hueco = MAX_PHOTOS - actuales.length
+      if (validas.length > hueco) {
+        toast.error(`Puedes adjuntar como máximo ${MAX_PHOTOS} fotos`)
+      }
+      const nuevas = validas.slice(0, hueco).map((file) => ({
+        file,
+        previewUrl: URL.createObjectURL(file),
+        id: `${file.name}-${file.lastModified}-${crypto.randomUUID()}`,
+      }))
+      return [...actuales, ...nuevas]
+    })
   }
 
-  function removePhoto() {
-    setPhoto(null)
-    if (fileRef.current) fileRef.current.value = ''
+  function removePhoto(id: string) {
+    setPhotos((actuales) => {
+      const fuera = actuales.find((p) => p.id === id)
+      if (fuera) URL.revokeObjectURL(fuera.previewUrl)
+      return actuales.filter((p) => p.id !== id)
+    })
   }
 
   // El contador de caracteres ya comunica el mínimo, así que el CTA se
@@ -79,23 +113,27 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
 
     setSubmitting(true)
 
-    let photoUrl: string | null = null
+    // El bucket es privado: se guardan las rutas y se firman al mostrarlas.
+    const photoPaths: string[] = []
 
-    if (photo) {
-      const { file } = photo
+    for (const [index, { file }] of photos.entries()) {
       const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
-      const path = `${userId}/${Date.now()}.${ext}`
+      const path = `${userId}/${Date.now()}-${index}.${ext}`
       const { data: uploaded, error: uploadError } = await supabase.storage
         .from('incidence-photos')
         .upload(path, file, { contentType: file.type || `image/${ext}` })
 
-      if (uploadError || !uploaded) {
-        // La foto es opcional: no bloqueamos el parte por un fallo de subida.
-        toast.error('No se pudo subir la foto. Enviamos la incidencia sin ella.')
-      } else {
-        // El bucket es privado: se guarda la ruta y se firma al mostrarla.
-        photoUrl = uploaded.path
-      }
+      if (!uploadError && uploaded) photoPaths.push(uploaded.path)
+    }
+
+    const fallidas = photos.length - photoPaths.length
+    if (fallidas > 0) {
+      // Las fotos son opcionales: no bloqueamos el parte por un fallo de subida.
+      toast.error(
+        fallidas === photos.length
+          ? 'No se pudieron subir las fotos. Enviamos la incidencia sin ellas.'
+          : `No se pudieron subir ${fallidas} de las ${photos.length} fotos.`,
+      )
     }
 
     const trimmedDescription = description.trim()
@@ -108,7 +146,7 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
         title: title.trim(),
         description: trimmedDescription,
         category,
-        photo_url: photoUrl,
+        photo_urls: photoPaths,
       })
       .select('id')
       .single()
@@ -208,7 +246,10 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
 
       <div className="mb-8">
         <label htmlFor="photo" className="block text-ink-soft text-sm font-medium mb-2">
-          Foto <span className="text-ink-faint font-normal">(opcional)</span>
+          Fotos{' '}
+          <span className="text-ink-faint font-normal">
+            (opcional, hasta {MAX_PHOTOS})
+          </span>
         </label>
 
         {/* El input nativo enseña "Ningún archivo seleccionado" y no acepta
@@ -219,42 +260,51 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
           ref={fileRef}
           type="file"
           accept="image/*"
+          multiple
           onChange={handlePick}
           className="sr-only"
         />
 
-        {!previewUrl && (
+        {photos.length > 0 && (
+          <ul className="mb-3 flex flex-wrap gap-2 p-0">
+            {photos.map(({ id, previewUrl, file }, index) => (
+              <li key={id} className="relative list-none">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewUrl}
+                  alt={`Previsualización de la foto ${index + 1}: ${file.name}`}
+                  className="h-28 w-28 rounded-lg border border-[color:var(--glass-border)] object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removePhoto(id)}
+                  aria-label={`Quitar la foto ${index + 1}`}
+                  className="absolute top-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {photos.length < MAX_PHOTOS && (
           <label
             htmlFor="photo"
-            className="flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-brand/30 bg-brand/5 text-ink-soft transition-colors hover:border-brand/60 hover:bg-brand/10 hover:text-ink focus-within:outline-2 focus-within:outline-[color:var(--c-violet)]"
+            className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-brand/30 bg-brand/5 text-ink-soft transition-colors hover:border-brand/60 hover:bg-brand/10 hover:text-ink focus-within:outline-2 focus-within:outline-[color:var(--c-violet)] ${
+              photos.length === 0 ? 'h-32' : 'h-20'
+            }`}
           >
             <Camera className="h-7 w-7" strokeWidth={1.5} />
-            <span className="text-sm">Adjuntar foto</span>
+            <span className="text-sm">
+              {photos.length === 0 ? 'Adjuntar fotos' : 'Añadir otra foto'}
+            </span>
           </label>
         )}
 
-        {previewUrl && (
-          <div className="relative inline-block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={previewUrl}
-              alt="Previsualización de la foto adjunta"
-              className="max-h-56 rounded-lg border border-[color:var(--glass-border)] object-cover"
-            />
-            <button
-              type="button"
-              onClick={removePhoto}
-              aria-label="Quitar foto"
-              className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] text-ink-soft hover:text-ink"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-
-        {!previewUrl && (
+        {photos.length === 0 && (
           <p className="mt-2 text-xs text-ink-faint">
-            Una foto ayuda al administrador a entender la incidencia.
+            Las fotos ayudan al administrador a entender la incidencia.
           </p>
         )}
       </div>

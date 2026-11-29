@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { incidencePhotoPath } from './incidence-photo'
+import { incidencePhotoPath, incidencePhotoPaths } from './incidence-photo'
 
 describe('incidencePhotoPath', () => {
   it('deja pasar una ruta tal cual', () => {
@@ -34,5 +34,36 @@ describe('incidencePhotoPath con parámetros de consulta', () => {
         'https://proyecto.supabase.co/storage/v1/object/public/incidence-photos/abc-123/foto.jpg?t=1',
       ),
     ).toBe('abc-123/foto.jpg')
+  })
+})
+
+describe('incidencePhotoPaths', () => {
+  it('junta la columna vieja con la nueva, en ese orden', () => {
+    expect(incidencePhotoPaths('abc/1.jpg', ['abc/2.jpg', 'abc/3.jpg']))
+      .toEqual(['abc/1.jpg', 'abc/2.jpg', 'abc/3.jpg'])
+  })
+
+  it('no repite una ruta que esté en las dos', () => {
+    expect(incidencePhotoPaths('abc/1.jpg', ['abc/1.jpg', 'abc/2.jpg']))
+      .toEqual(['abc/1.jpg', 'abc/2.jpg'])
+  })
+
+  it('normaliza la URL pública antigua antes de comparar', () => {
+    expect(
+      incidencePhotoPaths(
+        'https://proyecto.supabase.co/storage/v1/object/public/incidence-photos/abc/1.jpg',
+        ['abc/1.jpg'],
+      ),
+    ).toEqual(['abc/1.jpg'])
+  })
+
+  it('devuelve lista vacía sin fotos', () => {
+    expect(incidencePhotoPaths(null, null)).toEqual([])
+    expect(incidencePhotoPaths(null, [])).toEqual([])
+  })
+
+  it('descarta lo que no es una ruta nuestra', () => {
+    expect(incidencePhotoPaths('https://ejemplo.com/x.jpg', ['abc/1.jpg']))
+      .toEqual(['abc/1.jpg'])
   })
 })

@@ -7,7 +7,8 @@ import { requireResident } from '@/lib/auth/role'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { StatusBadge, UrgencyBadge } from '@/components/ui/badges'
 import type { IncidenceCategory, IncidenceStatus, IncidenceUrgency } from '@residrix/types'
-import { signIncidencePhoto } from '@/lib/storage/incidence-photo'
+import { signIncidencePhotos } from '@/lib/storage/incidence-photo'
+import { PhotoGallery } from '@/components/ui/PhotoGallery'
 import { ResidentMessageThread } from './_components/ResidentMessageThread'
 
 const categoryLabels: Record<IncidenceCategory, string> = {
@@ -29,13 +30,13 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
   // existe o no es suya. En ambos casos 404.
   const { data: inc, error } = await supabase
     .from('incidences')
-    .select('id,title,description,category,urgency,status,photo_url,ai_response,ai_summary,created_at')
+    .select('id,title,description,category,urgency,status,photo_url,photo_urls,ai_response,ai_summary,created_at')
     .eq('id', id)
     .single()
 
   if (error || !inc) notFound()
 
-  const photoUrl = await signIncidencePhoto(inc.photo_url)
+  const photoUrls = await signIncidencePhotos(inc.photo_url, inc.photo_urls)
 
   return (
     <div className="p-8">
@@ -66,14 +67,7 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
         <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6">
           <h2 className="text-ink-soft text-xs font-semibold uppercase tracking-wide mb-3">Descripción</h2>
           <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-wrap">{inc.description}</p>
-          {photoUrl && (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={photoUrl}
-              alt="Foto adjunta a la incidencia"
-              className="mt-4 rounded-lg border border-[color:var(--glass-border)] w-full max-w-md max-h-80 object-cover"
-            />
-          )}
+          <PhotoGallery urls={photoUrls} subject="la incidencia" />
         </section>
 
         {inc.ai_response && (

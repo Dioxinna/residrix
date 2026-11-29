@@ -8,7 +8,8 @@ import { MessageThread } from './_components/MessageThread'
 import { StatusSelector } from './_components/StatusSelector'
 import { AcceptAIResponseButton } from './_components/AcceptAIResponseButton'
 import { PROVIDER_LABEL, type ProviderType } from '@/lib/ai/types'
-import { signIncidencePhoto } from '@/lib/storage/incidence-photo'
+import { signIncidencePhotos } from '@/lib/storage/incidence-photo'
+import { PhotoGallery } from '@/components/ui/PhotoGallery'
 
 const categoryLabels: Record<IncidenceCategory, string> = {
   plumbing: 'Fontanería', electricity: 'Electricidad', cleaning: 'Limpieza',
@@ -39,7 +40,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
 
   if (incResult.error || !incResult.data) notFound()
   const inc = incResult.data
-  const photoUrl = await signIncidencePhoto(inc.photo_url)
+  const photoUrls = await signIncidencePhotos(inc.photo_url, inc.photo_urls)
   const messages = messagesResult.data ?? []
 
   // Proveedores sugeridos: si la IA propuso un tipo, buscamos los de la firma
@@ -79,12 +80,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
           <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6">
             <h2 className="text-ink font-semibold text-sm mb-3">Descripción</h2>
             <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-wrap">{inc.description}</p>
-            {photoUrl && (
-              <div className="mt-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoUrl} alt="Foto de la incidencia" className="rounded-lg max-h-64 object-cover" />
-              </div>
-            )}
+            <PhotoGallery urls={photoUrls} subject="la incidencia" />
           </section>
 
           {inc.ai_response && (

@@ -341,6 +341,7 @@ export type Database = {
           description: string
           id: string
           photo_url: string | null
+          photo_urls: string[]
           reported_by: string | null
           resolved_at: string | null
           status: string
@@ -361,6 +362,7 @@ export type Database = {
           description: string
           id?: string
           photo_url?: string | null
+          photo_urls?: string[]
           reported_by: string | null
           resolved_at?: string | null
           status?: string
@@ -381,6 +383,7 @@ export type Database = {
           description?: string
           id?: string
           photo_url?: string | null
+          photo_urls?: string[]
           reported_by?: string | null
           resolved_at?: string | null
           status?: string

@@ -128,7 +128,10 @@ export interface Incidence {
   category: IncidenceCategory
   urgency: IncidenceUrgency
   status: IncidenceStatus
+  /** @deprecated una sola foto; se sigue leyendo, ya no se escribe */
   photo_url?: string
+  /** rutas dentro del bucket incidence-photos */
+  photo_urls?: string[]
   ai_summary?: string      // resumen generado por IA
   ai_response?: string     // respuesta inicial generada por IA
   admin_notes?: string     // notas internas del administrador
@@ -180,7 +183,7 @@ export interface CreateIncidencePayload {
   title: string
   description: string
   category: IncidenceCategory
-  photo_url?: string
+  photo_urls?: string[]
 }
 
 export interface UpdateIncidencePayload {
