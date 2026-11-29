@@ -20,10 +20,10 @@ const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
 
 // Un fallo del selector dejaba la pantalla igual que si no hubieras pulsado,
 // porque la promesa se rechazaba sin que nadie la escuchara.
-function reportPickerError(message: string, err: unknown) {
+function reportPickerError(message: string, err: unknown, extra?: string) {
   const detail = err instanceof Error ? err.message : String(err)
-  console.warn(message, detail)
-  Alert.alert('No se pudo adjuntar', `${message} ${detail}`)
+  console.warn(message, detail, extra)
+  Alert.alert('No se pudo adjuntar', [message, detail, extra].filter(Boolean).join('\n\n'))
 }
 
 const CATEGORIES = [
@@ -88,7 +88,15 @@ export default function NuevaIncidenciaScreen() {
       const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
       if (!result.canceled) setPhotoUri(result.assets[0].uri)
     } catch (err) {
-      reportPickerError('No se pudo abrir la cámara.', err)
+      // El estado del permiso después del fallo distingue las dos causas que
+      // dan el mismo «user rejected permissions»: que el usuario lo haya
+      // denegado, o que Android lo niegue de plano porque CAMERA no está
+      // declarado en el manifiesto y entonces ni pregunta.
+      const after = await ImagePicker.getCameraPermissionsAsync().catch(() => null)
+      const estado = after
+        ? `permiso: ${after.status}, puede volver a pedirse: ${after.canAskAgain}`
+        : 'permiso: no se pudo consultar'
+      reportPickerError('No se pudo abrir la cámara.', err, estado)
     }
   }
 
