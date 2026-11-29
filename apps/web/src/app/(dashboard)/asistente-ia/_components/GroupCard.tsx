@@ -43,17 +43,23 @@ export function GroupCard({
   const providerType = firstProvider(incidences)
   const summary = first?.ai_summary ?? first?.title ?? ''
   const visible = expanded ? incidences : incidences.slice(0, 2)
+  // ai_group_key es una clave interna que el modelo escribe en inglés
+  // («water-leak-lobby»): no se enseña. La cabecera lleva la categoría en
+  // castellano, y si el grupo es una sola incidencia, enlaza a ella.
+  const categoria = sharedCategory(incidences)
+  const sola = incidences.length === 1 ? first : null
 
   return (
     <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-hidden">
       <header className="px-6 py-4 border-b border-[color:var(--glass-border)] flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            {groupKey ? (
+            {categoria && (
               <span className="text-[10px] uppercase tracking-wide font-bold text-brand-soft bg-violet-500/10 border border-violet-500/30 px-1.5 py-0.5 rounded">
-                {groupKey}
+                {CATEGORY_LABEL[categoria] ?? categoria}
               </span>
-            ) : (
+            )}
+            {groupKey === null && (
               <span className="text-[10px] uppercase tracking-wide font-bold text-ink-soft bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] px-1.5 py-0.5 rounded">
                 Sin agrupar
               </span>
@@ -67,7 +73,17 @@ export function GroupCard({
               </span>
             )}
           </div>
-          <p className="text-ink text-sm font-medium truncate">{summary}</p>
+          {sola ? (
+            <Link
+              href={`/incidencias/${sola.id}`}
+              className="text-ink text-sm font-medium hover:text-brand-soft inline-flex items-center gap-1 max-w-full"
+            >
+              <span className="truncate">{summary}</span>
+              <ExternalLink size={12} className="text-ink-faint shrink-0" />
+            </Link>
+          ) : (
+            <p className="text-ink text-sm font-medium truncate">{summary}</p>
+          )}
         </div>
       </header>
 
@@ -161,6 +177,13 @@ function IncidenceRow({ inc }: { inc: GroupedIncidence }) {
       )}
     </li>
   )
+}
+
+/** La categoría solo encabeza el grupo si todas la comparten. */
+function sharedCategory(items: GroupedIncidence[]): string | null {
+  const primera = items[0]?.category
+  if (!primera) return null
+  return items.every((i) => i.category === primera) ? primera : null
 }
 
 function firstProvider(items: GroupedIncidence[]): ProviderType | null {
