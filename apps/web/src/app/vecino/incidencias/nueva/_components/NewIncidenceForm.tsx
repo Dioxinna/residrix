@@ -93,10 +93,8 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
         // La foto es opcional: no bloqueamos el parte por un fallo de subida.
         toast.error('No se pudo subir la foto. Enviamos la incidencia sin ella.')
       } else {
-        const { data } = supabase.storage
-          .from('incidence-photos')
-          .getPublicUrl(uploaded.path)
-        photoUrl = data.publicUrl
+        // El bucket es privado: se guarda la ruta y se firma al mostrarla.
+        photoUrl = uploaded.path
       }
     }
 

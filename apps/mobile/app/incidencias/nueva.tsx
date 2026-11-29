@@ -130,9 +130,13 @@ export default function NuevaIncidenciaScreen() {
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('incidence-photos')
         .upload(fileName, formData, { contentType: `image/${ext}` })
-      if (!uploadError && uploadData) {
-        const { data: { publicUrl } } = supabase.storage.from('incidence-photos').getPublicUrl(uploadData.path)
-        photoUrl = publicUrl
+      if (uploadError || !uploadData) {
+        // La foto es opcional, pero callarse el fallo dejaba la incidencia sin
+        // ella sin que nadie se enterara.
+        Alert.alert('No se pudo subir la foto', 'La incidencia se envía sin la imagen.')
+      } else {
+        // El bucket es privado: se guarda la ruta y se firma al mostrarla.
+        photoUrl = uploadData.path
       }
     }
 
