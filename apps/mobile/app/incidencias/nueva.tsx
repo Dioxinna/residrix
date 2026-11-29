@@ -2,7 +2,6 @@ import { useState } from 'react'
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView,
   Alert, ActivityIndicator, Image, KeyboardAvoidingView, Platform, Linking,
-  InteractionManager,
 } from 'react-native'
 import { useRouter } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
@@ -62,29 +61,28 @@ export default function NuevaIncidenciaScreen() {
     }
   }
 
-  // La cámara sí lo necesita, siempre.
+  /**
+   * `launchCameraAsync` pide el permiso de cámara por su cuenta. Pedirlo
+   * también desde aquí lanzaba dos peticiones seguidas, y en Android la
+   * segunda se encola y se resuelve como denegada aunque acabes de aceptar:
+   * de ahí el «user rejected permissions» con el permiso ya concedido. Así
+   * que aquí solo se *consulta* el estado, para poder mandar a los ajustes
+   * cuando Android ya no va a volver a preguntar.
+   */
   async function takePhoto() {
-    const { status, canAskAgain } = await ImagePicker.getCameraPermissionsAsync()
-      .then((p) => (p.granted ? p : ImagePicker.requestCameraPermissionsAsync()))
+    const permission = await ImagePicker.getCameraPermissionsAsync()
 
-    if (status !== 'granted') {
+    if (!permission.granted && !permission.canAskAgain) {
       Alert.alert(
         'Permiso necesario',
-        canAskAgain
-          ? 'Necesitamos acceso a la cámara para hacer la foto.'
-          : 'Has denegado el acceso a la cámara. Puedes activarlo en los ajustes del teléfono.',
-        canAskAgain ? undefined : [
+        'Has denegado el acceso a la cámara. Puedes activarlo en los ajustes del teléfono.',
+        [
           { text: 'Cancelar', style: 'cancel' },
           { text: 'Abrir ajustes', onPress: () => Linking.openSettings() },
         ],
       )
       return
     }
-
-    // En Android, lanzar la cámara en el mismo ciclo en que se cierra el
-    // diálogo del permiso no llega a abrir nada: la actividad todavía está
-    // volviendo a primer plano. Se espera a que terminen las transiciones.
-    await new Promise<void>((resolve) => InteractionManager.runAfterInteractions(() => resolve()))
 
     try {
       const result = await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
