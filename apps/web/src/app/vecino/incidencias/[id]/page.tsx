@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Sparkles } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { requireResident } from '@/lib/auth/role'
@@ -30,7 +30,10 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
   // existe o no es suya. En ambos casos 404.
   const { data: inc, error } = await supabase
     .from('incidences')
-    .select('id,title,description,category,urgency,status,photo_url,photo_urls,ai_response,ai_summary,created_at')
+    // ai_response y ai_summary son material del administrador: un borrador que
+    // todavía tiene que revisar y aceptar. Al vecino le llega, si acaso, como
+    // mensaje en el hilo, no desde aquí.
+    .select('id,title,description,category,urgency,status,photo_url,photo_urls,created_at')
     .eq('id', id)
     .single()
 
@@ -69,19 +72,6 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
           <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-wrap">{inc.description}</p>
           <PhotoGallery urls={photoUrls} subject="la incidencia" />
         </section>
-
-        {inc.ai_response && (
-          <section className="bg-brand/10 border border-brand/30 rounded-xl p-4">
-            <h2 className="flex items-center gap-1.5 text-brand text-xs font-semibold uppercase tracking-wide mb-2">
-              <Sparkles size={13} strokeWidth={2} />
-              Respuesta automática
-            </h2>
-            {inc.ai_summary && (
-              <p className="text-ink-soft text-xs italic mb-2">{inc.ai_summary}</p>
-            )}
-            <p className="text-ink text-sm leading-relaxed whitespace-pre-wrap">{inc.ai_response}</p>
-          </section>
-        )}
 
         <ResidentMessageThread incidenceId={id} userId={userId} />
       </div>

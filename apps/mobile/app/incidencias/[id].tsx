@@ -22,8 +22,6 @@ interface Incidence {
   status: string
   photo_url: string | null
   photo_urls: string[] | null
-  ai_response: string | null
-  ai_summary: string | null
   created_at: string
 }
 
@@ -56,7 +54,7 @@ export default function IncidenciaDetailScreen() {
 
   const fetchData = useCallback(async () => {
     const [incResult, msgsResult] = await Promise.all([
-      supabase.from('incidences').select('id,title,description,category,urgency,status,photo_url,photo_urls,ai_response,ai_summary,created_at').eq('id', id).single(),
+      supabase.from('incidences').select('id,title,description,category,urgency,status,photo_url,photo_urls,created_at').eq('id', id).single(),
       supabase.from('incidence_messages').select('id,content,is_internal,created_at,sender_id,profiles!sender_id(full_name)').eq('incidence_id', id).eq('is_internal', false).order('created_at', { ascending: true }),
     ])
     if (incResult.data) {
@@ -139,21 +137,6 @@ export default function IncidenciaDetailScreen() {
               {photoUrls.length === 1 ? 'Foto' : `Fotos (${photoUrls.length})`}
             </Text>
             <PhotoStrip urls={photoUrls} />
-          </View>
-        )}
-
-        {incidence.ai_response && (
-          <View className="mx-5 my-4 bg-brand/10 border border-brand/30 rounded-2xl p-4">
-            <Text className="text-brand text-xs font-semibold uppercase tracking-wide mb-2">✦ Respuesta automática</Text>
-            {incidence.ai_summary && (
-              <Text className="text-ink-soft text-xs italic mb-2">{incidence.ai_summary}</Text>
-            )}
-            <Text className="text-ink text-sm leading-relaxed">{incidence.ai_response}</Text>
-            {!messageText && (
-              <TouchableOpacity onPress={() => setMessageText(incidence.ai_response!)} className="mt-3">
-                <Text className="text-brand text-xs">Usar como respuesta →</Text>
-              </TouchableOpacity>
-            )}
           </View>
         )}
 
