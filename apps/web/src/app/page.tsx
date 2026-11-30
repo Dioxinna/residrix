@@ -1,13 +1,18 @@
-import Link from 'next/link'
-import Image from 'next/image'
+import { Eyebrow, GlassButton, GlassCard } from '@/components/ui/glass'
+import { BrowserMockup, PhoneMockup } from '@/components/ui/mockups'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
+import { TIERS, TIER_ORDER } from '@/lib/stripe'
 import {
-  AlertTriangle, Megaphone, FileText, Smartphone, Bell, ShieldCheck,
+  AlertTriangle,
+  Bell,
+  FileText,
+  Megaphone,
+  ShieldCheck,
+  Smartphone,
   Sparkles, type LucideIcon,
 } from 'lucide-react'
-import { TIERS, TIER_ORDER } from '@/lib/stripe'
-import { GlassCard, GlassButton, Eyebrow } from '@/components/ui/glass'
-import { ThemeToggle } from '@/components/ui/ThemeToggle'
-import { BrowserMockup, PhoneMockup } from '@/components/ui/mockups'
+import Image from 'next/image'
+import Link from 'next/link'
 
 export const metadata = {
   title: 'Residrix — Software para administradores de fincas',
@@ -23,7 +28,7 @@ export default function LandingPage() {
       <MobileShowcase />
       <HowItWorks />
       <Features />
-      <Pricing />
+      {/* <Pricing /> */}
       <CTA />
       <Footer />
     </div>
@@ -306,11 +311,10 @@ function Pricing() {
                 </ul>
                 <Link
                   href="/signup"
-                  className={`w-full text-center text-sm font-medium px-4 py-2.5 rounded-full lift hover:-translate-y-0.5 ${
-                    isPro
+                  className={`w-full text-center text-sm font-medium px-4 py-2.5 rounded-full lift hover:-translate-y-0.5 ${isPro
                       ? 'bg-brand text-white depth hover:glow-brand'
                       : 'glass text-ink hover:glass-strong'
-                  }`}
+                    }`}
                 >
                   Empezar
                 </Link>

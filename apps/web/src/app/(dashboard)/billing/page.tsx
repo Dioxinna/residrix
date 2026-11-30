@@ -1,8 +1,7 @@
-import { redirect } from 'next/navigation'
-import { createSupabaseServerClient } from '@/lib/supabase/server'
-import { TIERS, TIER_ORDER, type TierKey } from '@/lib/stripe'
 import { FEATURE_LABEL, FEATURE_MIN_TIER, TIER_NAME, type FeatureKey } from '@/lib/features'
-import { TierCards } from './_components/TierCards'
+import { TIERS, type TierKey } from '@/lib/stripe'
+import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
 import { PortalButton } from './_components/PortalButton'
 
 function isFeatureKey(value: string | undefined): value is FeatureKey {
@@ -130,7 +129,7 @@ export default async function BillingPage({ searchParams }: PageProps) {
         </div>
       </section>
 
-      <h2 className="text-ink font-semibold text-lg mb-1">
+      {/* <h2 className="text-ink font-semibold text-lg mb-1">
         {isActive ? 'Cambia de plan' : 'Elige un plan'}
       </h2>
       <p className="text-sm text-ink-faint mb-4">
@@ -141,11 +140,11 @@ export default async function BillingPage({ searchParams }: PageProps) {
         tiers={TIER_ORDER.map((k) => TIERS[k])}
         currentTier={isActive ? currentTier : null}
         suggestedQuantity={suggestedQuantity}
-      />
+      /> 
 
       <p className="mt-8 text-xs text-ink-faint">
         Pagos seguros con Stripe. Puedes cancelar o cambiar de plan en cualquier momento desde el portal de cliente.
-      </p>
+      </p>*/}
     </div>
   )
 }
