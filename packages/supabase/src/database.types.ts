@@ -69,6 +69,7 @@ export type Database = {
           created_at: string | null
           firm_id: string
           id: string
+          join_code: string
           name: string
           postal_code: string
           president_id: string | null
@@ -80,6 +81,7 @@ export type Database = {
           created_at?: string | null
           firm_id: string
           id?: string
+          join_code?: string
           name: string
           postal_code: string
           president_id?: string | null
@@ -91,6 +93,7 @@ export type Database = {
           created_at?: string | null
           firm_id?: string
           id?: string
+          join_code?: string
           name?: string
           postal_code?: string
           president_id?: string | null

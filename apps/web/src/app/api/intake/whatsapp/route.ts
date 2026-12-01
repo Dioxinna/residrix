@@ -10,20 +10,34 @@ import {
   askWhichCommunity,
   flushAwaitingAsAppend,
   appendToIncidence,
+  processPendingFor,
   BOTON_CANAL,
   type ChannelOption,
   type PendingMessage,
 } from '@/lib/intake/process'
 import { storeIntakeMedia } from '@/lib/intake/media'
+import {
+  extractJoinCode,
+  findChannelByPhone,
+  findCommunityByCode,
+  ensureChannel,
+} from '@/lib/intake/attribution'
 import { triageIfPossible } from '@/lib/intake/triage'
 import { transcribeVoiceNotes } from '@/lib/intake/voice'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const ACUSE_DESCONOCIDO =
-  'Hemos recibido tu mensaje. Todavía no tenemos este número asociado a ninguna ' +
-  'comunidad, así que lo revisará una persona. Si es urgente, llama a tu administrador de fincas.'
+// Deliberadamente genérico: no confirma ni desmiente que el número esté
+// dado de alta en ningún sitio, y no nombra ninguna comunidad.
+const PIDE_CODIGO =
+  'Hemos recibido tu mensaje. Para poder atenderlo necesitamos saber de qué ' +
+  'comunidad escribes: contéstanos solo con el código de seis caracteres que te ' +
+  'ha facilitado tu administrador de fincas. Si es urgente, llámale directamente.'
+
+const CODIGO_NO_VALE =
+  'Ese código no nos consta. Comprueba con tu administrador de fincas que es el ' +
+  'de tu comunidad y vuelve a enviárnoslo.'
 
 /**
  * Alta del webhook en Meta: responde al reto con el mismo token que
@@ -229,25 +243,82 @@ async function handleBoton(
 }
 
 /**
- * Remitente que todavía no está vinculado a ninguna comunidad. Se tría
- * igual —es justo lo que pedía el producto: que la bandeja llegue ya
- * ordenada— aunque aquí no haya despacho al que cobrarle la llamada. El
- * tope diario por número está en `triageIfPossible`.
+ * Un teléfono que no está vinculado a ninguna comunidad. Con un único
+ * número para todos los despachos, el mensaje no trae nada que diga de
+ * quién es, así que se intenta averiguar en dos pasos antes de rendirse:
  *
- * El acuse solo sale si parece una incidencia: contestar a un «gracias»
- * con un aviso de que nadie le conoce es ruido.
+ *   1. El código de comunidad, si es lo que acaba de mandar.
+ *   2. Su teléfono en una cuenta del producto, que resuelve a quien ya usa
+ *      la app sin que tenga que hacer nada.
+ *
+ * Si ninguno cuadra, se le pide el código. El mensaje se queda pendiente,
+ * pero ya no lo ve ningún despacho hasta que haya atribución.
  */
 async function handleDesconocido(
   mensaje: PendingMessage,
   supabase: SupabaseClient<Database>,
 ): Promise<void> {
+  const cuerpo = (mensaje.body ?? '').trim()
+
+  // ---- 1. ¿Es un código? ----
+  const codigo = extractJoinCode(cuerpo)
+  if (codigo) {
+    const comunidad = await findCommunityByCode(codigo, supabase)
+
+    // El propio código no es una incidencia, venga bien o mal.
+    await supabase
+      .from('intake_messages')
+      .update({
+        status: 'discarded',
+        is_incidence: false,
+        triage_reason: comunidad ? 'Código de alta.' : 'Código de alta que no existe.',
+      })
+      .eq('id', mensaje.id)
+
+    if (!comunidad) {
+      await sendWhatsAppText(mensaje.from_identifier, CODIGO_NO_VALE)
+      return
+    }
+
+    const canal = await ensureChannel(
+      mensaje.from_identifier,
+      { communityId: comunidad.communityId, firmId: comunidad.firmId },
+      supabase,
+    )
+    if (!canal) return
+
+    await sendWhatsAppText(
+      mensaje.from_identifier,
+      `Listo, te hemos asociado a ${comunidad.name}. Cuéntanos qué ocurre y lo ` +
+        'registramos como aviso.',
+    )
+
+    // Lo que hubiera escrito antes de dar el código se procesa ahora.
+    await processPendingFor(mensaje.from_identifier, 'whatsapp', canal, supabase)
+    return
+  }
+
+  // ---- 2. ¿Reconocemos su teléfono? ----
+  const porTelefono = await findChannelByPhone(mensaje.from_identifier, supabase)
+  if (porTelefono) {
+    const canal = await ensureChannel(
+      mensaje.from_identifier,
+      {
+        communityId: porTelefono.communityId,
+        firmId: porTelefono.firmId,
+        profileId: porTelefono.profileId,
+      },
+      supabase,
+    )
+    if (canal) {
+      await processIntakeMessage(mensaje, canal, supabase)
+      return
+    }
+  }
+
+  // ---- 3. A pedirle el código ----
   const triage = await triageIfPossible(
-    {
-      identifier: mensaje.from_identifier,
-      text: (mensaje.body ?? '').trim(),
-      abiertas: [],
-      firmId: null,
-    },
+    { identifier: mensaje.from_identifier, text: cuerpo, abiertas: [], firmId: null },
     supabase,
   )
 
@@ -258,10 +329,8 @@ async function handleDesconocido(
       .eq('id', mensaje.id)
   }
 
+  // Contestar a un «gracias» pidiéndole un código es ruido.
   if (triage?.is_incidence === false) return
 
-  // Sin vínculo no sabemos de qué comunidad habla. Se queda pendiente y el
-  // acuse es deliberadamente genérico: no confirma ni desmiente que el
-  // número esté dado de alta en ningún sitio.
-  await sendWhatsAppText(mensaje.from_identifier, ACUSE_DESCONOCIDO)
+  await sendWhatsAppText(mensaje.from_identifier, PIDE_CODIGO)
 }

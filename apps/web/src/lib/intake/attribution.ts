@@ -1,0 +1,122 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@residrix/supabase'
+import { normalizePhone } from '@/lib/whatsapp/client'
+import type { ChannelOption } from './process'
+
+type Service = SupabaseClient<Database>
+
+/**
+ * De quién es un mensaje que llega de un teléfono desconocido.
+ *
+ * Con un único número de WhatsApp para todos los despachos, el mensaje no
+ * trae nada que lo diga: el remitente es, literalmente, de nadie. Y una
+ * bandeja común donde cada despacho ve lo que llega de los vecinos de los
+ * demás no es una opción.
+ *
+ * Dos mecanismos, en este orden: el teléfono, que resuelve a quien ya usa
+ * la app sin que tenga que hacer nada, y el código de comunidad para el
+ * resto.
+ */
+
+/** Seis caracteres hexadecimales, como los genera la migración 023. */
+const CODIGO = /^[0-9A-F]{6}$/
+
+/**
+ * Saca un código de comunidad del cuerpo de un mensaje. Acepta que venga
+ * suelto o precedido de una palabra («alta 4F2A1C»), con minúsculas o con
+ * espacios de más, porque nadie copia un código con cuidado.
+ *
+ * Devuelve null si el mensaje es otra cosa: no vale ponerse a buscar
+ * códigos dentro de la descripción de una avería.
+ */
+export function extractJoinCode(body: string | null | undefined): string | null {
+  const limpio = (body ?? '').trim().toUpperCase()
+  if (!limpio) return null
+
+  const palabras = limpio.split(/\s+/)
+  if (palabras.length > 2) return null
+
+  const candidato = palabras[palabras.length - 1].replace(/[^0-9A-F]/g, '')
+  return CODIGO.test(candidato) ? candidato : null
+}
+
+/**
+ * Busca el teléfono en TODO el producto, no en una firma concreta: en este
+ * punto no sabemos cuál es, que es justo el problema.
+ *
+ * Solo vale si aparece en una única cuenta. Dos personas con el mismo
+ * teléfono —una pareja que comparte móvil, o un dato copiado mal— es
+ * ambiguo, y antes que atribuirlo a quien no es, se le pide el código.
+ */
+export async function findChannelByPhone(
+  identifier: string,
+  supabase: Service,
+): Promise<{ communityId: string; firmId: string; profileId: string } | null> {
+  const { data } = await supabase
+    .from('profiles')
+    .select('id, phone, community_id, communities(firm_id)')
+    .not('phone', 'is', null)
+    .not('community_id', 'is', null)
+
+  const coinciden = (data ?? []).filter((p) => normalizePhone(p.phone ?? '') === identifier)
+  if (coinciden.length !== 1) return null
+
+  const p = coinciden[0]
+  const firmId = (p.communities as { firm_id: string } | null)?.firm_id
+  if (!p.community_id || !firmId) return null
+
+  return { communityId: p.community_id, firmId, profileId: p.id }
+}
+
+/** La comunidad a la que pertenece un código, si existe. */
+export async function findCommunityByCode(
+  codigo: string,
+  supabase: Service,
+): Promise<{ communityId: string; firmId: string; name: string } | null> {
+  const { data } = await supabase
+    .from('communities')
+    .select('id, name, firm_id')
+    .eq('join_code', codigo)
+    .maybeSingle()
+
+  return data ? { communityId: data.id, firmId: data.firm_id, name: data.name } : null
+}
+
+/**
+ * Crea el vínculo, o devuelve el que ya hubiera. A partir de aquí ese
+ * número entra solo, sin pasar por la bandeja.
+ */
+export async function ensureChannel(
+  identifier: string,
+  destino: { communityId: string; firmId: string; profileId?: string | null },
+  supabase: Service,
+): Promise<ChannelOption | null> {
+  const { data, error } = await supabase
+    .from('contact_channels')
+    .upsert(
+      {
+        firm_id: destino.firmId,
+        kind: 'whatsapp',
+        identifier,
+        community_id: destino.communityId,
+        profile_id: destino.profileId ?? null,
+      },
+      { onConflict: 'kind,identifier,community_id' },
+    )
+    .select('id, firm_id, community_id, profile_id, display_name, communities(name)')
+    .single()
+
+  if (error || !data) {
+    console.error('[intake/attribution] no se pudo crear el vínculo:', error?.message)
+    return null
+  }
+
+  return {
+    id: data.id,
+    firm_id: data.firm_id,
+    community_id: data.community_id,
+    profile_id: data.profile_id,
+    display_name: data.display_name,
+    community_name: (data.communities as { name: string } | null)?.name ?? 'Su comunidad',
+  }
+}

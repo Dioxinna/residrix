@@ -41,6 +41,19 @@ export async function POST(request: Request) {
 
   const service = createSupabaseServiceClient()
 
+  // El identificador llega del cliente y los pendientes se leen con rol de
+  // servicio, así que aquí hay que comprobar que ese remitente es suyo.
+  // Sin esto, con un único número de WhatsApp para todos los despachos,
+  // cualquier administrador podría quedarse —o descartar— los avisos de
+  // los vecinos de otro.
+  const normalizadoPrevio =
+    source === 'whatsapp' ? normalizePhone(identifier) : identifier.toLowerCase()
+  const suyo = await identifierBelongsToFirm(service, profile.firm_id, normalizadoPrevio)
+
+  if (body.action === 'discard' && !suyo) {
+    return Response.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
   if (body.action === 'discard') {
     const { error } = await service
       .from('intake_messages')
@@ -69,7 +82,27 @@ export async function POST(request: Request) {
 
   // El identificador se guarda igual que llega por el webhook, para que las
   // dos formas del mismo teléfono no abran dos canales distintos.
-  const normalizado = source === 'whatsapp' ? normalizePhone(identifier) : identifier.toLowerCase()
+  const normalizado = normalizadoPrevio
+
+  // Vincular a mano un número que no es suyo solo se permite si no lo
+  // tiene ya otro despacho. Si lo tiene, que lo resuelva el vecino con el
+  // código de su comunidad.
+  if (!suyo) {
+    const { data: ajeno } = await service
+      .from('contact_channels')
+      .select('id')
+      .eq('kind', source)
+      .eq('identifier', normalizado)
+      .neq('firm_id', profile.firm_id)
+      .limit(1)
+
+    if (ajeno && ajeno.length > 0) {
+      return Response.json(
+        { error: 'Ese contacto ya está vinculado a otro despacho' },
+        { status: 409 },
+      )
+    }
+  }
 
   // Si quien escribe ya tiene cuenta en esa comunidad, el canal se ata a
   // ella: así la incidencia nace con `reported_by` y el vecino la ve en su
@@ -133,4 +166,31 @@ async function findProfileByPhone(
 
   const coinciden = (data ?? []).filter((p) => normalizePhone(p.phone ?? '') === identifier)
   return coinciden.length === 1 ? coinciden[0].id : null
+}
+
+/**
+ * Si ese teléfono consta en la ficha de alguna cuenta de sus comunidades.
+ * Es el mismo criterio con el que la bandeja decide qué enseñarle, para
+ * que lo que ve y lo que puede tocar sean la misma cosa.
+ */
+async function identifierBelongsToFirm(
+  service: ReturnType<typeof createSupabaseServiceClient>,
+  firmId: string,
+  identifier: string,
+): Promise<boolean> {
+  const { data: comunidades } = await service
+    .from('communities')
+    .select('id')
+    .eq('firm_id', firmId)
+
+  const ids = (comunidades ?? []).map((c) => c.id)
+  if (ids.length === 0) return false
+
+  const { data } = await service
+    .from('profiles')
+    .select('phone')
+    .in('community_id', ids)
+    .not('phone', 'is', null)
+
+  return (data ?? []).some((p) => normalizePhone(p.phone ?? '') === identifier)
 }

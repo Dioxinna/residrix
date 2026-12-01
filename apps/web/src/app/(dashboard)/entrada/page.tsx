@@ -4,9 +4,15 @@ import { createSupabaseServerClient, createSupabaseServiceClient } from '@/lib/s
 import { firmHasFeature } from '@/lib/auth/feature-gate'
 import { FeatureLock } from '@/components/feature-gate/FeatureLock'
 import { signIntakeMedia } from '@/lib/intake/media'
+import { normalizePhone } from '@/lib/whatsapp/client'
 import { PendingList, type PendingRow } from './_components/PendingList'
+import { JoinCodes } from './_components/JoinCodes'
 
 export const metadata = { title: 'Entrada · Residrix' }
+
+// El número que se le enseña al administrador para que lo reparta. No es
+// un secreto, pero tampoco conviene tenerlo escrito en cinco sitios.
+const WHATSAPP_VISIBLE = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '+34 711 22 67 37'
 
 export default async function EntradaPage() {
   const allowed = await firmHasFeature('intake')
@@ -36,26 +42,36 @@ export default async function EntradaPage() {
     )
   }
 
+  // RLS ya limita estas a las comunidades de su firma.
   const { data: communities } = await supabase
     .from('communities')
-    .select('id, name')
+    .select('id, name, join_code')
     .order('name')
 
+  const comunidades = communities ?? []
+
   // Los mensajes sin vincular no pertenecen todavía a ninguna firma, así que
-  // RLS no los deja ver: se leen con rol de servicio. Es deliberado — pueden
-  // venir de cualquiera, y hasta que alguien los vincule no hay dueño.
+  // RLS no los deja ver y hay que leerlos con rol de servicio. Eso obliga a
+  // filtrar aquí: con un único número de WhatsApp para todos los despachos,
+  // una bandeja común enseñaría a cada uno los avisos de los vecinos de los
+  // demás. Solo se muestra lo que viene de un teléfono que consta en una
+  // cuenta de sus comunidades.
   const service = createSupabaseServiceClient()
+  const telefonos = await phonesOfCommunities(service, comunidades.map((c) => c.id))
+
   const { data: pendientes } = await service
     .from('intake_messages')
     .select('id, source, from_identifier, body, received_at, is_incidence, triage_reason, media_paths')
     .eq('status', 'pending')
     .order('received_at', { ascending: false })
-    .limit(100)
+    .limit(200)
+
+  const mios = (pendientes ?? []).filter((m) => telefonos.has(m.from_identifier))
 
   // Las fotos se firman aquí, con rol de servicio: un mensaje sin vincular
   // no lo ve ninguna policy, así que el cliente no podría firmarlas.
   const filas: PendingRow[] = await Promise.all(
-    (pendientes ?? []).map(async (m) => ({
+    mios.map(async (m) => ({
       ...m,
       photos: await signIntakeMedia(m.media_paths ?? [], service),
     })),
@@ -71,9 +87,9 @@ export default async function EntradaPage() {
         <h1 className="text-2xl font-semibold text-ink">Entrada</h1>
       </div>
       <p className="text-sm text-ink-soft mb-8">
-        Mensajes de teléfonos o correos que todavía no están asociados a ninguna comunidad.
-        Al vincular uno se procesan de golpe todos los suyos, y a partir de ahí los siguientes
-        entran solos.
+        Casi todo entra solo: si el teléfono consta en la ficha de un vecino, o si quien
+        escribe manda el código de su comunidad, el aviso se registra sin pasar por aquí.
+        Lo que queda en esta lista es lo que no se ha podido atribuir con certeza.
         {filas.length > 0 && (
           <span className="text-brand-soft">
             {' '}· {filas.length} mensaje{filas.length === 1 ? '' : 's'} de {remitentes} remitente
@@ -82,7 +98,29 @@ export default async function EntradaPage() {
         )}
       </p>
 
-      <PendingList rows={filas} communities={communities ?? []} />
+      <JoinCodes communities={comunidades} phone={WHATSAPP_VISIBLE} />
+
+      <PendingList rows={filas} communities={comunidades} />
     </div>
   )
+}
+
+/**
+ * Teléfonos, normalizados, de las cuentas de esas comunidades. Es el
+ * criterio con el que se decide qué pendientes puede ver un despacho: sin
+ * esto, con un número compartido, vería los de todos.
+ */
+async function phonesOfCommunities(
+  service: ReturnType<typeof createSupabaseServiceClient>,
+  communityIds: string[],
+): Promise<Set<string>> {
+  if (communityIds.length === 0) return new Set()
+
+  const { data } = await service
+    .from('profiles')
+    .select('phone')
+    .in('community_id', communityIds)
+    .not('phone', 'is', null)
+
+  return new Set((data ?? []).map((p) => normalizePhone(p.phone ?? '')).filter(Boolean))
 }
