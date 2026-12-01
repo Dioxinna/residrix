@@ -2,6 +2,7 @@ import type { TierKey } from './stripe'
 
 export type FeatureKey =
   | 'incidents'
+  | 'intake'
   | 'documents'
   | 'announcements'
   | 'mobile_app'
@@ -15,6 +16,7 @@ export type FeatureKey =
 
 export const FEATURE_MIN_TIER: Record<FeatureKey, TierKey> = {
   incidents: 'base',
+  intake: 'base',
   documents: 'base',
   announcements: 'base',
   mobile_app: 'base',
@@ -29,6 +31,7 @@ export const FEATURE_MIN_TIER: Record<FeatureKey, TierKey> = {
 
 export const FEATURE_LABEL: Record<FeatureKey, string> = {
   incidents: 'Gestión de incidencias',
+  intake: 'Incidencias por WhatsApp y correo',
   documents: 'Documentación compartida',
   announcements: 'Comunicados',
   mobile_app: 'App para vecinos',

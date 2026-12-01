@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto'
 import type { Database } from '@residrix/supabase'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { dispatch } from '@/lib/notifications/dispatch'
+import { notifyExternalReporter } from '@/lib/intake/reply'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -146,11 +147,21 @@ async function handleNewIncidence(inc: Incidence) {
 }
 
 async function handleStatusChange(inc: Incidence, oldStatus: string) {
-  // Si quien la reportó borró su cuenta no queda a quién notificar.
-  const reporterId = inc.reported_by
-  if (!reporterId) return
-
   const supabase = createSupabaseServiceClient()
+  const reporterId = inc.reported_by
+
+  // Sin perfil no hay push ni correo. Puede ser una cuenta borrada, o una
+  // incidencia que entró por WhatsApp de alguien que no tiene cuenta: en ese
+  // caso la respuesta sale por el mismo canal por el que llegó.
+  if (!reporterId) {
+    const newLabel = STATUS_LABEL[inc.status] ?? inc.status
+    await notifyExternalReporter(
+      inc,
+      `Tu incidencia «${inc.title}» ha pasado a: ${newLabel}.`,
+      supabase,
+    )
+    return
+  }
 
   const { data: reporter } = await supabase
     .from('profiles')
@@ -180,15 +191,13 @@ async function handleStatusChange(inc: Incidence, oldStatus: string) {
 
 async function handleNewMessage(msg: IncidenceMessage) {
   if (msg.is_internal) return
-  // sender_id solo es nulo si el autor borró su cuenta, nunca al insertarlo.
-  const senderId = msg.sender_id
-  if (!senderId) return
 
   const supabase = createSupabaseServiceClient()
+  const senderId = msg.sender_id
 
   const { data: inc } = await supabase
     .from('incidences')
-    .select('id, title, community_id, reported_by')
+    .select('id, title, community_id, reported_by, external_contact_id')
     .eq('id', msg.incidence_id)
     .single()
 
@@ -202,18 +211,30 @@ async function handleNewMessage(msg: IncidenceMessage) {
 
   if (!community) return
 
-  const { data: sender } = await supabase
-    .from('profiles')
-    .select('full_name, role')
-    .eq('id', senderId)
-    .single()
+  // sender_id es nulo cuando el mensaje llegó por WhatsApp de alguien sin
+  // cuenta. A efectos de a quién avisar cuenta como vecino: va al despacho.
+  const { data: sender } = senderId
+    ? await supabase.from('profiles').select('full_name, role').eq('id', senderId).single()
+    : { data: null }
 
-  const senderRole = sender?.role
+  const senderRole = sender?.role ?? (senderId ? undefined : 'neighbor')
+
+  // Respuesta del despacho a quien no tiene cuenta: sale por el canal de
+  // origen, porque no hay perfil al que mandarle push ni correo.
+  if (senderId && senderRole === 'admin' && !inc.reported_by) {
+    await notifyExternalReporter(
+      inc,
+      `${sender?.full_name ?? 'Tu administrador'}: ${msg.content}`,
+      supabase,
+    )
+    return
+  }
+
   const recipients = await resolveMessageRecipients(supabase, inc, community.firm_id, senderId, senderRole)
   if (recipients.length === 0) return
 
   const url = `${APP_URL}/incidencias/${inc.id}`
-  const senderName = sender?.full_name ?? 'Alguien'
+  const senderName = sender?.full_name ?? (senderId ? 'Alguien' : 'Un vecino por WhatsApp')
   const preview = msg.content.length > 140 ? msg.content.slice(0, 140) + '…' : msg.content
 
   await Promise.allSettled(
@@ -240,7 +261,7 @@ async function resolveMessageRecipients(
   supabase: ReturnType<typeof createSupabaseServiceClient>,
   inc: { reported_by: string | null; community_id: string },
   firmId: string,
-  senderId: string,
+  senderId: string | null,
   senderRole: string | undefined,
 ): Promise<{ id: string; full_name: string }[]> {
   if (senderRole === 'neighbor' || senderRole === 'tenant' || senderRole === 'president') {
