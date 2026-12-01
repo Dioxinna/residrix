@@ -10,6 +10,7 @@ import { colors } from '@/constants/theme'
 
 interface Incidence {
   id: string
+  reference: number
   title: string
   category: string
   urgency: string
@@ -27,7 +28,7 @@ export default function MisIncidenciasScreen() {
     if (!user) return
     const { data } = await supabase
       .from('incidences')
-      .select('id, title, category, urgency, status, created_at')
+      .select('id, reference, title, category, urgency, status, created_at')
       .eq('reported_by', user.id)
       .order('created_at', { ascending: false })
     setIncidences(data ?? [])
@@ -75,7 +76,7 @@ export default function MisIncidenciasScreen() {
         }
         renderItem={({ item }) => (
           <IncidenceCard
-            id={item.id} title={item.title} category={item.category}
+            id={item.id} reference={item.reference} title={item.title} category={item.category}
             urgency={item.urgency} status={item.status} createdAt={item.created_at}
           />
         )}

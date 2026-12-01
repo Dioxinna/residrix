@@ -30,6 +30,55 @@ export function normalizePhone(value: string): string {
  * accesorio y no debe tumbar el flujo que lo invoca.
  */
 export async function sendWhatsAppText(to: string, body: string): Promise<boolean> {
+  return send(to, { type: 'text', text: { preview_url: false, body } })
+}
+
+/** Título de botón, tal como lo exige Meta: 20 caracteres como mucho. */
+export const BUTTON_TITLE_MAX = 20
+
+export interface WhatsAppButton {
+  id: string
+  title: string
+}
+
+/**
+ * Pregunta con botones de respuesta rápida. Meta admite tres como máximo y
+ * recorta sin avisar los títulos de más de 20 caracteres, así que se
+ * recortan aquí para que lo que se ve sea lo que se mandó.
+ *
+ * Sigue siendo mensaje libre: fuera de la ventana de 24 h Meta lo rechaza
+ * igual que un texto.
+ */
+export async function sendWhatsAppButtons(
+  to: string,
+  body: string,
+  buttons: WhatsAppButton[],
+): Promise<boolean> {
+  if (buttons.length === 0 || buttons.length > 3) {
+    console.error('[whatsapp] botones: hacen falta entre 1 y 3, llegaron', buttons.length)
+    return false
+  }
+
+  return send(to, {
+    type: 'interactive',
+    interactive: {
+      type: 'button',
+      body: { text: body },
+      action: {
+        buttons: buttons.map((b) => ({
+          type: 'reply',
+          reply: { id: b.id, title: b.title.slice(0, BUTTON_TITLE_MAX) },
+        })),
+      },
+    },
+  })
+}
+
+/**
+ * El envío en sí. Devuelve false en vez de lanzar: el aviso es accesorio y
+ * no debe tumbar el flujo que lo invoca.
+ */
+async function send(to: string, payload: Record<string, unknown>): Promise<boolean> {
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID
   const token = process.env.WHATSAPP_ACCESS_TOKEN
   if (!phoneNumberId || !token) {
@@ -50,8 +99,7 @@ export async function sendWhatsAppText(to: string, body: string): Promise<boolea
           messaging_product: 'whatsapp',
           recipient_type: 'individual',
           to: normalizePhone(to),
-          type: 'text',
-          text: { preview_url: false, body },
+          ...payload,
         }),
       },
     )

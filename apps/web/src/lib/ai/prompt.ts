@@ -1,3 +1,5 @@
+import type { TriageInput } from './types'
+
 export const SYSTEM_PROMPT = `Eres el asistente de un administrador de fincas en España. Recibes la descripción de una incidencia reportada por un vecino y devuelves SOLO un objeto JSON válido, sin texto adicional ni markdown.
 
 Formato exacto:
@@ -25,6 +27,46 @@ Reglas de group_key:
 - Bueno: "elevator-stuck", "lobby-light-out", "leak-roof", "noise-neighbor".
 - Malo: "ascensor", "incidencia-001", "problema-vecino-juan", "elevator-stuck-floor-3".
 - Si dos vecinos reportan el mismo problema deben coincidir en group_key.`
+
+export const TRIAGE_SYSTEM = `Eres el filtro de entrada de un administrador de fincas en España. Recibes un mensaje suelto que ha llegado por WhatsApp o correo y devuelves SOLO un objeto JSON válido, sin texto adicional ni markdown.
+
+Formato exacto:
+{
+  "is_incidence": true | false,
+  "reason": "Una frase explicando por qué, en español, para que la lea el administrador",
+  "continues_reference": número | null
+}
+
+Reglas de is_incidence:
+- true: describe un problema, desperfecto, avería, molestia o petición que el administrador tenga que atender. Aunque esté mal escrito o sea muy escueto ("no va el ascensor").
+- false: saludos, agradecimientos, confirmaciones ("ok", "gracias", "buenos días"), publicidad, mensajes enviados por error, o preguntas que no piden ninguna actuación.
+- Ante la duda, true. Perder el aviso de un vecino es mucho peor que colar un "gracias" en la bandeja.
+
+Reglas de continues_reference:
+- Si el mensaje habla de uno de los avisos abiertos que se te enumeran, devuelve SU número.
+- Si es un asunto distinto, devuelve null aunque haya avisos abiertos.
+- Devuelve null también cuando no se te enumere ninguno.
+- No inventes números: solo valen los de la lista.
+- Añadir un detalle, una foto o una queja sobre algo ya reportado NO es un aviso nuevo.`
+
+/**
+ * El mensaje de usuario del triaje lo construyen los dos proveedores, así
+ * que vive aquí: si cambia la forma de enumerar los avisos abiertos, cambia
+ * para ambos a la vez.
+ */
+export function triageUserMessage(input: TriageInput): string {
+  const lista = input.abiertas.length
+    ? input.abiertas.map((a) => `#${a.reference}: ${a.title}`).join('\n')
+    : '(ninguno)'
+
+  return [
+    'Avisos abiertos de este remitente:',
+    lista,
+    '',
+    'Mensaje recibido:',
+    input.text,
+  ].join('\n')
+}
 
 export const MEETING_SUMMARY_SYSTEM = `Eres un asistente para administradores de fincas en España. Recibes la transcripción literal del audio de una junta de propietarios y devuelves un acta resumida en MARKDOWN, en español, lista para enviar a los vecinos.
 

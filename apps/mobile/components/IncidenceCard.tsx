@@ -27,6 +27,7 @@ const categoryLabel: Record<IncidenceCategory, string> = {
 
 interface Props {
   id: string
+  reference: number
   title: string
   category: string
   urgency: string
@@ -34,7 +35,7 @@ interface Props {
   createdAt: string
 }
 
-export function IncidenceCard({ id, title, category, urgency, status, createdAt }: Props) {
+export function IncidenceCard({ id, reference, title, category, urgency, status, createdAt }: Props) {
   const router = useRouter()
   const color = urgencyColor[urgency] ?? colors.inkFaint
 
@@ -43,7 +44,10 @@ export function IncidenceCard({ id, title, category, urgency, status, createdAt 
       <GlassCard style={{ padding: 16 }}>
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <Text className="text-ink font-semibold text-sm leading-snug" numberOfLines={2}>{title}</Text>
+            <Text className="text-ink font-semibold text-sm leading-snug" numberOfLines={2}>
+              <Text className="text-ink-faint">#{reference} </Text>
+              {title}
+            </Text>
             <Text className="text-ink-faint text-xs mt-1">{categoryLabel[category as IncidenceCategory] ?? category}</Text>
           </View>
           <View style={{ backgroundColor: `${color}22`, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>

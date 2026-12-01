@@ -9,6 +9,8 @@ import { StatusSelector } from './_components/StatusSelector'
 import { AcceptAIResponseButton } from './_components/AcceptAIResponseButton'
 import { PROVIDER_LABEL, type ProviderType } from '@/lib/ai/types'
 import { signIncidencePhotos } from '@/lib/storage/incidence-photo'
+import { signIntakeMedia } from '@/lib/intake/media'
+import { formatReference } from '@/lib/intake/format'
 import { PhotoGallery } from '@/components/ui/PhotoGallery'
 
 const categoryLabels: Record<IncidenceCategory, string> = {
@@ -40,7 +42,13 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
 
   if (incResult.error || !incResult.data) notFound()
   const inc = incResult.data
-  const photoUrls = await signIncidencePhotos(inc.photo_url, inc.photo_urls)
+  // Dos buckets: las fotos subidas desde la app y las que llegaron por
+  // WhatsApp, que van aparte porque su policy no puede exigir un UUID de
+  // usuario en la ruta. La galería solo ve una lista de URLs.
+  const [photoUrls, externalUrls] = await Promise.all([
+    signIncidencePhotos(inc.photo_url, inc.photo_urls),
+    signIntakeMedia(inc.external_photo_paths ?? [], supabase),
+  ])
   const messages = messagesResult.data ?? []
 
   // Proveedores sugeridos: si la IA propuso un tipo, buscamos los de la firma
@@ -63,7 +71,12 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
       <div className="mb-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold text-ink">{inc.title}</h1>
+            <h1 className="text-2xl font-bold text-ink">
+              <span className="text-ink-faint font-semibold tabular-nums">
+                {formatReference(inc.reference)}
+              </span>{' '}
+              {inc.title}
+            </h1>
             <p className="text-ink-soft text-sm mt-1">
               {community?.name}
               {inc.created_at && ` · ${format(new Date(inc.created_at), "d MMM yyyy 'a las' HH:mm", { locale: es })}`}
@@ -81,7 +94,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
           <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6">
             <h2 className="text-ink font-semibold text-sm mb-3">Descripción</h2>
             <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-wrap">{inc.description}</p>
-            <PhotoGallery urls={photoUrls} subject="la incidencia" />
+            <PhotoGallery urls={[...photoUrls, ...externalUrls]} subject="la incidencia" />
           </section>
 
           {inc.ai_response && (

@@ -7,6 +7,7 @@ import { requireResident } from '@/lib/auth/role'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { StatusBadge, UrgencyBadge } from '@/components/ui/badges'
+import { formatReference } from '@/lib/intake/format'
 
 // Sin fecha no inventamos "hace unos segundos": la fila lo dice con un guion.
 function since(date: string | null): string {
@@ -27,6 +28,7 @@ const categoryLabels: Record<IncidenceCategory, string> = {
 
 interface IncidenceItem {
   id: string
+  reference: number
   title: string
   category: string
   urgency: string
@@ -40,7 +42,7 @@ export default async function MisIncidenciasPage() {
 
   const { data } = await supabase
     .from('incidences')
-    .select('id,title,category,urgency,status,created_at')
+    .select('id,reference,title,category,urgency,status,created_at')
     .eq('reported_by', userId)
     .order('created_at', { ascending: false })
 
@@ -83,6 +85,9 @@ export default async function MisIncidenciasPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="text-ink font-semibold text-sm leading-snug line-clamp-2 transition-colors group-hover:text-brand">
+                      <span className="text-ink-faint font-normal tabular-nums">
+                        {formatReference(inc.reference)}
+                      </span>{' '}
                       {inc.title}
                     </h3>
                     <p className="text-ink-faint text-xs mt-1">

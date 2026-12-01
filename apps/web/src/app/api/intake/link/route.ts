@@ -92,12 +92,12 @@ export async function POST(request: Request) {
     return Response.json({ error: 'No se pudo vincular' }, { status: 500 })
   }
 
-  const { procesados, fallidos } = await processPendingFor(
+  const { procesados, fallidos, descartados } = await processPendingFor(
     normalizado,
     source,
     canal as Channel,
     service,
   )
 
-  return Response.json({ ok: true, procesados, fallidos })
+  return Response.json({ ok: true, procesados, fallidos, descartados })
 }

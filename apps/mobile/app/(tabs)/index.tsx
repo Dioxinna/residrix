@@ -11,6 +11,7 @@ import { colors } from '@/constants/theme'
 
 interface Incidence {
   id: string
+  reference: number
   title: string
   category: string
   urgency: string
@@ -49,7 +50,7 @@ export default function HomeScreen() {
     const [incRes, annRes] = await Promise.all([
       supabase
         .from('incidences')
-        .select('id, title, category, urgency, status, created_at')
+        .select('id, reference, title, category, urgency, status, created_at')
         .eq('community_id', profile.community_id)
         .order('created_at', { ascending: false }),
       supabase
@@ -142,6 +143,7 @@ export default function HomeScreen() {
           return (
             <IncidenceCard
               id={item.data.id}
+              reference={item.data.reference}
               title={item.data.title}
               category={item.data.category}
               urgency={item.data.urgency}

@@ -17,3 +17,23 @@ export function formatPhone(raw: string): string {
 export function formatSender(source: string, identifier: string): string {
   return source === 'whatsapp' ? formatPhone(identifier) : identifier
 }
+
+/**
+ * La referencia tal y como se le dice al vecino y como se enseña en
+ * pantalla. Una sola función para que las dos cosas no se separen nunca.
+ */
+export function formatReference(reference: number | null | undefined): string {
+  return typeof reference === 'number' ? `#${reference}` : ''
+}
+
+/**
+ * El buscador del listado acepta «#1041», «1041» o texto. Devuelve el
+ * número solo cuando la consulta entera es ese número: «portal 3» es una
+ * búsqueda por texto, no la incidencia 3.
+ */
+export function referenceFromQuery(q: string): number | null {
+  const limpio = q.trim().replace(/^#/, '')
+  if (!/^\d{1,15}$/.test(limpio)) return null
+  const n = Number(limpio)
+  return Number.isSafeInteger(n) && n > 0 ? n : null
+}

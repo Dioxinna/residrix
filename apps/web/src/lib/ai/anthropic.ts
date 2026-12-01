@@ -5,8 +5,19 @@ import type {
   AIProvider,
   MeetingSummaryInput,
   MeetingSummaryOutput,
+  TriageInput,
+  TriageOutput,
 } from './types'
-import { SYSTEM_PROMPT, MEETING_SUMMARY_SYSTEM } from './prompt'
+import {
+  SYSTEM_PROMPT,
+  MEETING_SUMMARY_SYSTEM,
+  TRIAGE_SYSTEM,
+  triageUserMessage,
+} from './prompt'
+
+// El mismo modelo barato que ya clasifica. El triaje es una decisión más
+// sencilla todavía, así que no hay razón para estrenar uno aquí.
+const FAST_MODEL = 'claude-haiku-4-5-20251001'
 
 let _client: Anthropic | null = null
 function getClient() {
@@ -22,14 +33,28 @@ export const anthropicProvider: AIProvider = {
     if (!client) throw new Error('ANTHROPIC_API_KEY not configured')
 
     const response = await client.messages.create({
-      model: 'claude-haiku-4-5-20251001',
+      model: FAST_MODEL,
       max_tokens: 600,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: input.description }],
     })
 
     const text = (response.content[0] as Anthropic.TextBlock).text
-    return parseJsonOutput(text)
+    return parseJsonOutput<AIClassifyOutput>(text)
+  },
+  async triageMessage(input: TriageInput): Promise<TriageOutput> {
+    const client = getClient()
+    if (!client) throw new Error('ANTHROPIC_API_KEY not configured')
+
+    const response = await client.messages.create({
+      model: FAST_MODEL,
+      max_tokens: 200,
+      system: TRIAGE_SYSTEM,
+      messages: [{ role: 'user', content: triageUserMessage(input) }],
+    })
+
+    const text = (response.content[0] as Anthropic.TextBlock).text
+    return parseJsonOutput<TriageOutput>(text)
   },
   async summarizeMeeting(input: MeetingSummaryInput): Promise<MeetingSummaryOutput> {
     const client = getClient()
@@ -61,10 +86,10 @@ function stripCodeFence(text: string): string {
   return fenceMatch ? fenceMatch[1].trim() : text
 }
 
-function parseJsonOutput(text: string): AIClassifyOutput {
+function parseJsonOutput<T>(text: string): T {
   // El modelo puede envolver el JSON en ```json```; intentamos extraer
   const trimmed = text.trim()
   const jsonMatch = trimmed.match(/```json\s*([\s\S]*?)```/) ?? trimmed.match(/\{[\s\S]*\}/)
   const raw = jsonMatch ? (jsonMatch[1] ?? jsonMatch[0]) : trimmed
-  return JSON.parse(raw) as AIClassifyOutput
+  return JSON.parse(raw) as T
 }

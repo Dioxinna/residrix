@@ -106,6 +106,30 @@ describe('parseIncomingMessages', () => {
     expect(out[0].mediaIds).toEqual(['media-10'])
   })
 
+  it('recoge el botón pulsado y usa su título como cuerpo', () => {
+    const out = parseIncomingMessages(
+      sobre([
+        {
+          id: 'wamid.4',
+          from: '34600112233',
+          type: 'interactive',
+          interactive: {
+            type: 'button_reply',
+            button_reply: { id: 'intake_nueva', title: 'Es algo nuevo' },
+          },
+        },
+      ]),
+    )
+    expect(out[0]).toMatchObject({ buttonId: 'intake_nueva', body: 'Es algo nuevo' })
+  })
+
+  it('un mensaje normal no trae botón', () => {
+    const out = parseIncomingMessages(
+      sobre([{ id: 'wamid.5', from: '34600112233', type: 'text', text: { body: 'Hola' } }]),
+    )
+    expect(out[0].buttonId).toBeNull()
+  })
+
   it('aplana varias entradas y varios mensajes por entrega', () => {
     const payload = {
       entry: [

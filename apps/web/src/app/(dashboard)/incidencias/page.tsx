@@ -4,6 +4,7 @@ import { StatusBadge, UrgencyBadge } from '@/components/ui/badges'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import type { IncidenceStatus, IncidenceUrgency, IncidenceCategory } from '@residrix/types'
+import { formatReference, referenceFromQuery } from '@/lib/intake/format'
 import { IncidenciasFilters } from './_components/IncidenciasFilters'
 
 // Sin fecha no inventamos "hace unos segundos": la celda lo dice con un guion.
@@ -38,13 +39,19 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
 
   let query = supabase
     .from('incidences')
-    .select('id, title, status, urgency, category, created_at, communities(name), profiles!reported_by(full_name)')
+    .select('id, reference, title, status, urgency, category, created_at, communities(name), profiles!reported_by(full_name)')
     .order('created_at', { ascending: false })
 
   if (filters.status)   query = query.eq('status', filters.status)
   if (filters.urgency)  query = query.eq('urgency', filters.urgency)
   if (filters.category) query = query.eq('category', filters.category)
-  if (filters.q)        query = query.ilike('title', `%${filters.q}%`)
+  if (filters.q) {
+    // «#1041» o «1041» busca esa incidencia; cualquier otra cosa es texto.
+    const referencia = referenceFromQuery(filters.q)
+    query = referencia
+      ? query.eq('reference', referencia)
+      : query.ilike('title', `%${filters.q}%`)
+  }
 
   const { data: incidences } = await query
 
@@ -83,6 +90,9 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
               <tr key={inc.id} className="hover:bg-[color:var(--glass-border)] transition-colors">
                 <td className="px-6 py-4">
                   <Link href={`/incidencias/${inc.id}`} className="text-ink hover:text-brand font-medium transition-colors line-clamp-1">
+                    <span className="text-ink-faint font-normal tabular-nums">
+                      {formatReference(inc.reference)}
+                    </span>{' '}
                     {inc.title}
                   </Link>
                   <p className="text-ink-faint text-xs mt-0.5">

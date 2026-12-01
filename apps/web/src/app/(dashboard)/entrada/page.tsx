@@ -3,6 +3,7 @@ import { Inbox } from 'lucide-react'
 import { createSupabaseServerClient, createSupabaseServiceClient } from '@/lib/supabase/server'
 import { firmHasFeature } from '@/lib/auth/feature-gate'
 import { FeatureLock } from '@/components/feature-gate/FeatureLock'
+import { signIntakeMedia } from '@/lib/intake/media'
 import { PendingList, type PendingRow } from './_components/PendingList'
 
 export const metadata = { title: 'Entrada · Residrix' }
@@ -46,12 +47,19 @@ export default async function EntradaPage() {
   const service = createSupabaseServiceClient()
   const { data: pendientes } = await service
     .from('intake_messages')
-    .select('id, source, from_identifier, body, received_at')
+    .select('id, source, from_identifier, body, received_at, is_incidence, triage_reason, media_paths')
     .eq('status', 'pending')
     .order('received_at', { ascending: false })
     .limit(100)
 
-  const filas = (pendientes ?? []) as PendingRow[]
+  // Las fotos se firman aquí, con rol de servicio: un mensaje sin vincular
+  // no lo ve ninguna policy, así que el cliente no podría firmarlas.
+  const filas: PendingRow[] = await Promise.all(
+    (pendientes ?? []).map(async (m) => ({
+      ...m,
+      photos: await signIntakeMedia(m.media_paths ?? [], service),
+    })),
+  )
   const remitentes = new Set(filas.map((f) => f.from_identifier)).size
 
   return (

@@ -10,11 +10,13 @@ import { formatDistanceToNow, format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { AuroraBackground } from '@/components/AuroraBackground'
 import { PhotoStrip } from '@/components/PhotoStrip'
+import { signIntakeMedia } from '@/lib/intake-media'
 import { signIncidencePhotos } from '@/lib/incidence-photos'
 import { colors } from '@/constants/theme'
 
 interface Incidence {
   id: string
+  reference: number
   title: string
   description: string
   category: string
@@ -22,6 +24,7 @@ interface Incidence {
   status: string
   photo_url: string | null
   photo_urls: string[] | null
+  external_photo_paths: string[] | null
   created_at: string
 }
 
@@ -54,13 +57,18 @@ export default function IncidenciaDetailScreen() {
 
   const fetchData = useCallback(async () => {
     const [incResult, msgsResult] = await Promise.all([
-      supabase.from('incidences').select('id,title,description,category,urgency,status,photo_url,photo_urls,created_at').eq('id', id).single(),
+      supabase.from('incidences').select('id,reference,title,description,category,urgency,status,photo_url,photo_urls,external_photo_paths,created_at').eq('id', id).single(),
       supabase.from('incidence_messages').select('id,content,is_internal,created_at,sender_id,profiles!sender_id(full_name)').eq('incidence_id', id).eq('is_internal', false).order('created_at', { ascending: true }),
     ])
     if (incResult.data) {
       setIncidence(incResult.data)
-      // El bucket es privado: hay que firmar cada ruta antes de pintarla.
-      setPhotoUrls(await signIncidencePhotos(incResult.data.photo_url, incResult.data.photo_urls))
+      // Los dos buckets son privados: hay que firmar cada ruta antes de
+      // pintarla. Las de WhatsApp van aparte y se muestran juntas.
+      const [propias, externas] = await Promise.all([
+        signIncidencePhotos(incResult.data.photo_url, incResult.data.photo_urls),
+        signIntakeMedia(incResult.data.external_photo_paths),
+      ])
+      setPhotoUrls([...propias, ...externas])
     }
     setMessages((msgsResult.data ?? []) as unknown as Message[])
     setLoading(false)
@@ -120,7 +128,10 @@ export default function IncidenciaDetailScreen() {
               <Text className="text-ink-soft text-xs">{statusLabel[incidence.status]}</Text>
             </View>
           </View>
-          <Text className="text-ink text-lg font-bold leading-snug">{incidence.title}</Text>
+          <Text className="text-ink text-lg font-bold leading-snug">
+            <Text className="text-ink-faint">#{incidence.reference} </Text>
+            {incidence.title}
+          </Text>
           <Text className="text-ink-faint text-xs mt-1">
             {format(new Date(incidence.created_at), "d 'de' MMMM yyyy", { locale: es })}
           </Text>

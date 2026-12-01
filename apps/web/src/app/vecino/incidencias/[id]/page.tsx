@@ -8,6 +8,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { StatusBadge, UrgencyBadge } from '@/components/ui/badges'
 import type { IncidenceCategory, IncidenceStatus, IncidenceUrgency } from '@residrix/types'
 import { signIncidencePhotos } from '@/lib/storage/incidence-photo'
+import { signIntakeMedia } from '@/lib/intake/media'
+import { formatReference } from '@/lib/intake/format'
 import { PhotoGallery } from '@/components/ui/PhotoGallery'
 import { ResidentMessageThread } from './_components/ResidentMessageThread'
 
@@ -33,13 +35,16 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
     // ai_response y ai_summary son material del administrador: un borrador que
     // todavía tiene que revisar y aceptar. Al vecino le llega, si acaso, como
     // mensaje en el hilo, no desde aquí.
-    .select('id,title,description,category,urgency,status,photo_url,photo_urls,created_at')
+    .select('id,reference,title,description,category,urgency,status,photo_url,photo_urls,external_photo_paths,created_at')
     .eq('id', id)
     .single()
 
   if (error || !inc) notFound()
 
-  const photoUrls = await signIncidencePhotos(inc.photo_url, inc.photo_urls)
+  const [photoUrls, externalUrls] = await Promise.all([
+    signIncidencePhotos(inc.photo_url, inc.photo_urls),
+    signIntakeMedia(inc.external_photo_paths ?? [], supabase),
+  ])
 
   return (
     <div className="p-8">
@@ -53,7 +58,12 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
         </Link>
 
         <header className="space-y-3">
-          <h1 className="text-2xl font-bold text-ink leading-tight">{inc.title}</h1>
+          <h1 className="text-2xl font-bold text-ink leading-tight">
+            <span className="text-ink-faint font-semibold tabular-nums">
+              {formatReference(inc.reference)}
+            </span>{' '}
+            {inc.title}
+          </h1>
           <div className="flex items-center gap-2 flex-wrap">
             <UrgencyBadge urgency={inc.urgency as IncidenceUrgency} />
             <StatusBadge status={inc.status as IncidenceStatus} />
@@ -70,7 +80,7 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
         <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6">
           <h2 className="text-ink-soft text-xs font-semibold uppercase tracking-wide mb-3">Descripción</h2>
           <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-wrap">{inc.description}</p>
-          <PhotoGallery urls={photoUrls} subject="la incidencia" />
+          <PhotoGallery urls={[...photoUrls, ...externalUrls]} subject="la incidencia" />
         </section>
 
         <ResidentMessageThread incidenceId={id} userId={userId} />

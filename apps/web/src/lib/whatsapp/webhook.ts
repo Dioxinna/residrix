@@ -30,6 +30,8 @@ export interface IncomingWhatsAppMessage {
   body: string
   mediaIds: string[]
   senderName: string | null
+  /** Id del botón pulsado, cuando el vecino responde a una pregunta nuestra. */
+  buttonId: string | null
 }
 
 interface WhatsAppValue {
@@ -43,6 +45,11 @@ interface WhatsAppValue {
     image?: { id?: string; caption?: string }
     document?: { id?: string; caption?: string; filename?: string }
     audio?: { id?: string }
+    interactive?: {
+      type?: string
+      button_reply?: { id?: string; title?: string }
+      list_reply?: { id?: string; title?: string }
+    }
   }>
 }
 
@@ -80,15 +87,27 @@ export function parseIncomingMessages(payload: unknown): IncomingWhatsAppMessage
           (v): v is string => typeof v === 'string',
         )
 
+        // Respuesta a una pregunta nuestra. El id lo pusimos nosotros al
+        // mandar los botones; el título es lo que vio el vecino y sirve
+        // como texto del mensaje.
+        const respuesta = msg.interactive?.button_reply ?? msg.interactive?.list_reply
+        const buttonId = typeof respuesta?.id === 'string' ? respuesta.id : null
+
         salida.push({
           externalId: msg.id,
           from,
           to,
           // Una foto sin pie deja el cuerpo vacío: lo resolvemos al
           // construir la incidencia, no aquí.
-          body: msg.text?.body ?? msg.image?.caption ?? msg.document?.caption ?? '',
+          body:
+            msg.text?.body ??
+            msg.image?.caption ??
+            msg.document?.caption ??
+            respuesta?.title ??
+            '',
           mediaIds,
           senderName: contacto?.profile?.name ?? null,
+          buttonId,
         })
       }
     }

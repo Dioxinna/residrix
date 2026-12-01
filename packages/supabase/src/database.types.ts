@@ -344,6 +344,8 @@ export type Database = {
           photo_urls: string[]
           source: string
           external_contact_id: string | null
+          reference: number
+          external_photo_paths: string[]
           reported_by: string | null
           resolved_at: string | null
           status: string
@@ -367,6 +369,8 @@ export type Database = {
           photo_urls?: string[]
           source?: string
           external_contact_id?: string | null
+          reference?: number
+          external_photo_paths?: string[]
           reported_by: string | null
           resolved_at?: string | null
           status?: string
@@ -390,6 +394,8 @@ export type Database = {
           photo_urls?: string[]
           source?: string
           external_contact_id?: string | null
+          reference?: number
+          external_photo_paths?: string[]
           reported_by?: string | null
           resolved_at?: string | null
           status?: string
@@ -668,6 +674,10 @@ export type Database = {
         Row: {
           body: string | null
           contact_channel_id: string | null
+          is_incidence: boolean | null
+          triage_reason: string | null
+          media_paths: string[]
+          awaiting_for: string | null
           error: string | null
           external_id: string
           from_identifier: string
@@ -682,6 +692,10 @@ export type Database = {
         Insert: {
           body?: string | null
           contact_channel_id?: string | null
+          is_incidence?: boolean | null
+          triage_reason?: string | null
+          media_paths?: string[]
+          awaiting_for?: string | null
           error?: string | null
           external_id: string
           from_identifier: string
@@ -696,6 +710,10 @@ export type Database = {
         Update: {
           body?: string | null
           contact_channel_id?: string | null
+          is_incidence?: boolean | null
+          triage_reason?: string | null
+          media_paths?: string[]
+          awaiting_for?: string | null
           error?: string | null
           external_id?: string
           from_identifier?: string

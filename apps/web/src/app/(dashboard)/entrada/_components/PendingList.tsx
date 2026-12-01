@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { MessageCircle, Mail, Trash2 } from 'lucide-react'
+import { MessageCircle, Mail, Trash2, AlertTriangle } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { formatSender } from '@/lib/intake/format'
@@ -14,6 +14,11 @@ export interface PendingRow {
   from_identifier: string
   body: string | null
   received_at: string
+  /** Veredicto de la IA. null = no se llegó a evaluar. */
+  is_incidence: boolean | null
+  triage_reason: string | null
+  /** URLs ya firmadas en el servidor: aquí no se puede firmar nada. */
+  photos: string[]
 }
 
 interface Community {
@@ -111,6 +116,15 @@ function SenderCard({ grupo, communities }: { grupo: Grupo; communities: Communi
         toast.success(
           n === 1 ? 'Vinculado. 1 mensaje convertido.' : `Vinculado. ${n} mensajes convertidos.`,
         )
+        // Los que la IA no vio como incidencia no se convierten y siguen
+        // en la bandeja: conviene decirlo o parece que se han perdido.
+        if (body.descartados > 0) {
+          toast.info(
+            body.descartados === 1
+              ? '1 mensaje no parecía una incidencia y sigue aquí.'
+              : `${body.descartados} mensajes no parecían incidencias y siguen aquí.`,
+          )
+        }
         if (body.fallidos > 0) toast.error(`${body.fallidos} no se pudieron convertir`)
       }
       router.refresh()
@@ -136,6 +150,31 @@ function SenderCard({ grupo, communities }: { grupo: Grupo; communities: Communi
             <p className="text-ink text-sm leading-relaxed whitespace-pre-wrap">
               {m.body?.trim() || <span className="text-ink-faint italic">Mensaje sin texto</span>}
             </p>
+
+            {m.photos.length > 0 && (
+              <div className="flex gap-2 mt-2 flex-wrap">
+                {m.photos.map((url, i) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={url}
+                    src={url}
+                    alt={`Foto ${i + 1} de ${quien}`}
+                    className="w-20 h-20 object-cover rounded-lg border border-[color:var(--glass-border)]"
+                  />
+                ))}
+              </div>
+            )}
+
+            {m.is_incidence === false && (
+              <p className="inline-flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-2 py-1 mt-2">
+                <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+                <span>
+                  No parece una incidencia
+                  {m.triage_reason ? `: ${m.triage_reason}` : '.'}
+                </span>
+              </p>
+            )}
+
             <p className="text-xs text-ink-faint mt-1">
               {formatDistanceToNow(new Date(m.received_at), { addSuffix: true, locale: es })}
             </p>

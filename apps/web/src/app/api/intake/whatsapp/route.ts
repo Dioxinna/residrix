@@ -1,7 +1,18 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@residrix/supabase'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { verifyMetaSignature, parseIncomingMessages } from '@/lib/whatsapp/webhook'
 import { sendWhatsAppText } from '@/lib/whatsapp/client'
-import { processIntakeMessage, type Channel } from '@/lib/intake/process'
+import {
+  processIntakeMessage,
+  resolveAwaitingChoice,
+  flushAwaitingAsAppend,
+  appendToIncidence,
+  type Channel,
+  type PendingMessage,
+} from '@/lib/intake/process'
+import { storeIntakeMedia } from '@/lib/intake/media'
+import { triageIfPossible } from '@/lib/intake/triage'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -82,6 +93,16 @@ export async function POST(request: Request) {
         continue
       }
 
+      // Las fotos se bajan antes de decidir nada: pertenecen al mensaje,
+      // tanto si acaba en incidencia como si se queda en la bandeja.
+      const mediaPaths = await storeIntakeMedia(fila.id, msg.mediaIds, supabase)
+      if (mediaPaths.length > 0) {
+        await supabase
+          .from('intake_messages')
+          .update({ media_paths: mediaPaths })
+          .eq('id', fila.id)
+      }
+
       const { data: canal } = await supabase
         .from('contact_channels')
         .select('id, firm_id, community_id, profile_id, display_name')
@@ -89,19 +110,49 @@ export async function POST(request: Request) {
         .eq('identifier', msg.from)
         .maybeSingle()
 
+      const entrante: PendingMessage = {
+        id: fila.id,
+        source: 'whatsapp',
+        from_identifier: msg.from,
+        body: msg.body,
+        media_paths: mediaPaths,
+      }
+
       if (!canal) {
-        // Sin vínculo no sabemos de qué comunidad habla. Se queda pendiente
-        // y el acuse es deliberadamente genérico: no confirma ni desmiente
-        // que el número esté dado de alta en ningún sitio.
-        await sendWhatsAppText(msg.from, ACUSE_DESCONOCIDO)
+        await handleDesconocido(entrante, supabase)
         continue
       }
 
-      const resultado = await processIntakeMessage(
-        { id: fila.id, source: 'whatsapp', from_identifier: msg.from, body: msg.body },
-        canal as Channel,
-        supabase,
-      )
+      // Pulsó uno de los dos botones de una pregunta anterior.
+      if (msg.buttonId) {
+        const resuelto = await resolveAwaitingChoice(
+          msg.buttonId,
+          msg.from,
+          canal as Channel,
+          supabase,
+        )
+        // El propio botón no es una incidencia: se marca y se sale.
+        await supabase
+          .from('intake_messages')
+          .update({
+            status: 'discarded',
+            contact_channel_id: canal.id,
+            is_incidence: false,
+            triage_reason: 'Respuesta a la pregunta de los botones.',
+          })
+          .eq('id', fila.id)
+        if (!resuelto) {
+          console.warn('[intake/whatsapp] botón sin nada esperando:', msg.buttonId)
+        }
+        continue
+      }
+
+      // Escribió en vez de pulsar: lo que estaba en espera se añade a la
+      // incidencia por la que le preguntamos, y este mensaje con ello.
+      const destino = await flushAwaitingAsAppend(msg.from, canal as Channel, supabase)
+      const resultado = destino
+        ? await appendToIncidence(entrante, canal as Channel, destino, supabase, true)
+        : await processIntakeMessage(entrante, canal as Channel, supabase)
 
       if (resultado.kind === 'failed') {
         console.error('[intake/whatsapp] conversión falló:', resultado.error)
@@ -118,4 +169,42 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ ok: true, handled: mensajes.length })
+}
+
+/**
+ * Remitente que todavía no está vinculado a ninguna comunidad. Se tría
+ * igual —es justo lo que pedía el producto: que la bandeja llegue ya
+ * ordenada— aunque aquí no haya despacho al que cobrarle la llamada. El
+ * tope diario por número está en `triageIfPossible`.
+ *
+ * El acuse solo sale si parece una incidencia: contestar a un «gracias»
+ * con un aviso de que nadie le conoce es ruido.
+ */
+async function handleDesconocido(
+  mensaje: PendingMessage,
+  supabase: SupabaseClient<Database>,
+): Promise<void> {
+  const triage = await triageIfPossible(
+    {
+      identifier: mensaje.from_identifier,
+      text: (mensaje.body ?? '').trim(),
+      abiertas: [],
+      firmId: null,
+    },
+    supabase,
+  )
+
+  if (triage) {
+    await supabase
+      .from('intake_messages')
+      .update({ is_incidence: triage.is_incidence, triage_reason: triage.reason ?? null })
+      .eq('id', mensaje.id)
+  }
+
+  if (triage?.is_incidence === false) return
+
+  // Sin vínculo no sabemos de qué comunidad habla. Se queda pendiente y el
+  // acuse es deliberadamente genérico: no confirma ni desmiente que el
+  // número esté dado de alta en ningún sitio.
+  await sendWhatsAppText(mensaje.from_identifier, ACUSE_DESCONOCIDO)
 }

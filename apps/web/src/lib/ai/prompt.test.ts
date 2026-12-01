@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SYSTEM_PROMPT, MEETING_SUMMARY_SYSTEM } from './prompt'
+import { SYSTEM_PROMPT, MEETING_SUMMARY_SYSTEM, TRIAGE_SYSTEM, triageUserMessage } from './prompt'
 
 describe('SYSTEM_PROMPT (incidence classification)', () => {
   it('asks for strict JSON output', () => {
@@ -17,6 +17,39 @@ describe('SYSTEM_PROMPT (incidence classification)', () => {
   })
   it('explains the group_key convention', () => {
     expect(SYSTEM_PROMPT).toMatch(/group_key/)
+  })
+})
+
+describe('TRIAGE_SYSTEM', () => {
+  it('pide los tres campos del veredicto', () => {
+    for (const campo of ['is_incidence', 'reason', 'continues_reference']) {
+      expect(TRIAGE_SYSTEM).toContain(campo)
+    }
+  })
+
+  // La regla que evita el error caro: perder el aviso de un vecino.
+  it('manda decidir que sí ante la duda', () => {
+    expect(TRIAGE_SYSTEM).toMatch(/Ante la duda, true/i)
+  })
+
+  it('prohíbe inventarse números de aviso', () => {
+    expect(TRIAGE_SYSTEM).toMatch(/No inventes/i)
+  })
+})
+
+describe('triageUserMessage', () => {
+  it('enumera los avisos abiertos con su número', () => {
+    const salida = triageUserMessage({
+      text: 'Sigue goteando',
+      abiertas: [{ reference: 7, title: 'Gotera en el 2A' }],
+    })
+    expect(salida).toContain('#7: Gotera en el 2A')
+    expect(salida).toContain('Sigue goteando')
+  })
+
+  it('dice explícitamente que no hay ninguno, en vez de callarse', () => {
+    const salida = triageUserMessage({ text: 'No va el ascensor', abiertas: [] })
+    expect(salida).toContain('(ninguno)')
   })
 })
 

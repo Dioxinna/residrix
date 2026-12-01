@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatPhone, formatSender } from './format'
+import { formatPhone, formatSender, formatReference, referenceFromQuery } from './format'
 
 describe('formatPhone', () => {
   it('parte un móvil español con prefijo', () => {
@@ -26,5 +26,36 @@ describe('formatSender', () => {
   it('formatea los teléfonos y deja el correo intacto', () => {
     expect(formatSender('whatsapp', '34600112233')).toBe('+34 600 112 233')
     expect(formatSender('email', 'Vecina@Example.com')).toBe('Vecina@Example.com')
+  })
+})
+
+describe('formatReference', () => {
+  it('antepone la almohadilla', () => {
+    expect(formatReference(1041)).toBe('#1041')
+  })
+
+  // Las filas se leen antes de que la migración las numere en algún entorno
+  // viejo: mejor nada que «#null».
+  it('sin número no pinta nada', () => {
+    expect(formatReference(null)).toBe('')
+    expect(formatReference(undefined)).toBe('')
+  })
+})
+
+describe('referenceFromQuery', () => {
+  it('acepta el número con y sin almohadilla', () => {
+    expect(referenceFromQuery('#1041')).toBe(1041)
+    expect(referenceFromQuery(' 1041 ')).toBe(1041)
+  })
+
+  it('una búsqueda con texto no es una referencia', () => {
+    expect(referenceFromQuery('portal 3')).toBeNull()
+    expect(referenceFromQuery('gotera')).toBeNull()
+    expect(referenceFromQuery('')).toBeNull()
+  })
+
+  it('el cero y los negativos no son referencias', () => {
+    expect(referenceFromQuery('0')).toBeNull()
+    expect(referenceFromQuery('-4')).toBeNull()
   })
 })

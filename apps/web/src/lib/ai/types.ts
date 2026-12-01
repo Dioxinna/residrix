@@ -38,6 +38,31 @@ export interface AIClassifyOutput {
   group_key: string
 }
 
+/** Una incidencia abierta del mismo remitente, como contexto del triaje. */
+export interface OpenForTriage {
+  reference: number
+  title: string
+}
+
+export interface TriageInput {
+  text: string
+  /** Vacío si el remitente no tiene ninguna abierta, o si aún no se sabe quién es. */
+  abiertas: OpenForTriage[]
+}
+
+export interface TriageOutput {
+  /** false para un «gracias», un saludo o publicidad. */
+  is_incidence: boolean
+  /** Una frase explicando el veredicto. Se enseña en la bandeja. */
+  reason: string
+  /**
+   * Referencia de la incidencia abierta que este mensaje continúa, o null
+   * si abre una nueva. Se valida contra `abiertas`: un número inventado se
+   * descarta y manda la regla de respaldo.
+   */
+  continues_reference: number | null
+}
+
 export interface MeetingSummaryInput {
   transcript: string
   communityName: string
@@ -55,5 +80,11 @@ export type AIProviderName = 'anthropic' | 'groq'
 export interface AIProvider {
   name: AIProviderName
   classifyIncidence(input: AIClassifyInput): Promise<AIClassifyOutput>
+  /**
+   * Primera criba de lo que entra por WhatsApp o correo, antes de que
+   * exista ninguna incidencia. Decide dos cosas en una sola llamada para no
+   * pagar dos por cada mensaje.
+   */
+  triageMessage(input: TriageInput): Promise<TriageOutput>
   summarizeMeeting(input: MeetingSummaryInput): Promise<MeetingSummaryOutput>
 }

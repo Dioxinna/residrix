@@ -157,7 +157,7 @@ async function handleStatusChange(inc: Incidence, oldStatus: string) {
     const newLabel = STATUS_LABEL[inc.status] ?? inc.status
     await notifyExternalReporter(
       inc,
-      `Tu incidencia «${inc.title}» ha pasado a: ${newLabel}.`,
+      `Tu aviso #${inc.reference} («${inc.title}») ha pasado a: ${newLabel}.`,
       supabase,
     )
     return
@@ -197,7 +197,7 @@ async function handleNewMessage(msg: IncidenceMessage) {
 
   const { data: inc } = await supabase
     .from('incidences')
-    .select('id, title, community_id, reported_by, external_contact_id')
+    .select('id, reference, title, community_id, reported_by, external_contact_id')
     .eq('id', msg.incidence_id)
     .single()
 
@@ -224,7 +224,7 @@ async function handleNewMessage(msg: IncidenceMessage) {
   if (senderId && senderRole === 'admin' && !inc.reported_by) {
     await notifyExternalReporter(
       inc,
-      `${sender?.full_name ?? 'Tu administrador'}: ${msg.content}`,
+      `Sobre tu aviso #${inc.reference} — ${sender?.full_name ?? 'Tu administrador'}: ${msg.content}`,
       supabase,
     )
     return

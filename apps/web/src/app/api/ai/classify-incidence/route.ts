@@ -1,8 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { createSupabaseServiceClient, createSupabaseServerClient } from '@/lib/supabase/server'
 import { resolveAIProvider, type AIClassifyOutput } from '@/lib/ai'
-import { tierIncludes } from '@/lib/features'
-import type { TierKey } from '@/lib/stripe'
+import { aiEnabledForFirm } from '@/lib/ai/gate'
 
 export const runtime = 'nodejs'
 
@@ -61,22 +60,9 @@ export async function POST(request: Request) {
   }
   const firmId = (incidence.communities as { firm_id: string }).firm_id
 
-  const { data: firm } = await supabase
-    .from('firms')
-    .select('plan, subscription_status, ai_assistant_enabled')
-    .eq('id', firmId)
-    .single()
-
-  const status = firm?.subscription_status
-  const isActive = status === 'active' || status === 'trialing'
-  const tier = (isActive ? (firm?.plan ?? 'base') : 'base') as TierKey
-  const aiEnabled = tierIncludes(tier, 'ai_assistant') && firm?.ai_assistant_enabled !== false
-
-  if (!aiEnabled) {
-    return Response.json({
-      skipped: true,
-      reason: tierIncludes(tier, 'ai_assistant') ? 'toggle_off' : 'tier_insufficient',
-    })
+  const puerta = await aiEnabledForFirm(firmId, supabase)
+  if (!puerta.enabled) {
+    return Response.json({ skipped: true, reason: puerta.reason })
   }
 
   const provider = resolveAIProvider()
