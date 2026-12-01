@@ -342,6 +342,8 @@ export type Database = {
           id: string
           photo_url: string | null
           photo_urls: string[]
+          source: string
+          external_contact_id: string | null
           reported_by: string | null
           resolved_at: string | null
           status: string
@@ -363,6 +365,8 @@ export type Database = {
           id?: string
           photo_url?: string | null
           photo_urls?: string[]
+          source?: string
+          external_contact_id?: string | null
           reported_by: string | null
           resolved_at?: string | null
           status?: string
@@ -384,6 +388,8 @@ export type Database = {
           id?: string
           photo_url?: string | null
           photo_urls?: string[]
+          source?: string
+          external_contact_id?: string | null
           reported_by?: string | null
           resolved_at?: string | null
           status?: string
@@ -606,6 +612,117 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      contact_channels: {
+        Row: {
+          community_id: string
+          created_at: string
+          created_by: string | null
+          display_name: string | null
+          firm_id: string
+          id: string
+          identifier: string
+          kind: string
+          profile_id: string | null
+        }
+        Insert: {
+          community_id: string
+          created_at?: string
+          created_by?: string | null
+          display_name?: string | null
+          firm_id: string
+          id?: string
+          identifier: string
+          kind: string
+          profile_id?: string | null
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          created_by?: string | null
+          display_name?: string | null
+          firm_id?: string
+          id?: string
+          identifier?: string
+          kind?: string
+          profile_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_channels_firm_id_fkey"
+            columns: ["firm_id"]
+            isOneToOne: false
+            referencedRelation: "firms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_channels_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      intake_messages: {
+        Row: {
+          body: string | null
+          contact_channel_id: string | null
+          error: string | null
+          external_id: string
+          from_identifier: string
+          id: string
+          incidence_id: string | null
+          raw: Json
+          received_at: string
+          source: string
+          status: string
+          to_identifier: string | null
+        }
+        Insert: {
+          body?: string | null
+          contact_channel_id?: string | null
+          error?: string | null
+          external_id: string
+          from_identifier: string
+          id?: string
+          incidence_id?: string | null
+          raw: Json
+          received_at?: string
+          source: string
+          status?: string
+          to_identifier?: string | null
+        }
+        Update: {
+          body?: string | null
+          contact_channel_id?: string | null
+          error?: string | null
+          external_id?: string
+          from_identifier?: string
+          id?: string
+          incidence_id?: string | null
+          raw?: Json
+          received_at?: string
+          source?: string
+          status?: string
+          to_identifier?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intake_messages_contact_channel_id_fkey"
+            columns: ["contact_channel_id"]
+            isOneToOne: false
+            referencedRelation: "contact_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intake_messages_incidence_id_fkey"
+            columns: ["incidence_id"]
+            isOneToOne: false
+            referencedRelation: "incidences"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       providers: {
         Row: {

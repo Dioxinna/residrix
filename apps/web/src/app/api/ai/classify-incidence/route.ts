@@ -1,11 +1,39 @@
-import { createSupabaseServiceClient } from '@/lib/supabase/server'
+import { timingSafeEqual } from 'node:crypto'
+import { createSupabaseServiceClient, createSupabaseServerClient } from '@/lib/supabase/server'
 import { resolveAIProvider, type AIClassifyOutput } from '@/lib/ai'
 import { tierIncludes } from '@/lib/features'
 import type { TierKey } from '@/lib/stripe'
 
 export const runtime = 'nodejs'
 
+/**
+ * Dos llamantes legítimos, y ninguno era comprobado hasta ahora: cualquiera
+ * que adivinara un UUID disparaba una llamada de pago al proveedor de IA y
+ * sobrescribía urgencia, categoría y estado de una incidencia ajena.
+ *
+ *   - El formulario del vecino, web o móvil: vale su sesión.
+ *   - La captura entrante, que no tiene sesión: vale el secreto compartido,
+ *     igual que /api/cron/monthly-reports con CRON_SECRET.
+ */
+async function callerIsAllowed(request: Request): Promise<boolean> {
+  const secret = process.env.INTERNAL_API_SECRET
+  const auth = request.headers.get('authorization') ?? ''
+  if (secret && auth) {
+    const a = Buffer.from(auth)
+    const b = Buffer.from(`Bearer ${secret}`)
+    if (a.length === b.length && timingSafeEqual(a, b)) return true
+  }
+
+  const supabase = await createSupabaseServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  return !!user
+}
+
 export async function POST(request: Request) {
+  if (!(await callerIsAllowed(request))) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   let body: { incidenceId: string; description: string; photoUrl?: string }
   try {
     body = await request.json()
