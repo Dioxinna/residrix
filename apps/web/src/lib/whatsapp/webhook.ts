@@ -29,6 +29,11 @@ export interface IncomingWhatsAppMessage {
   to: string | null
   body: string
   mediaIds: string[]
+  /**
+   * Notas de voz. Aparte de mediaIds porque no se guardan como foto: se
+   * transcriben y lo que queda es el texto.
+   */
+  audioIds: string[]
   senderName: string | null
   /** Id del botón pulsado, cuando el vecino responde a una pregunta nuestra. */
   buttonId: string | null
@@ -44,7 +49,8 @@ interface WhatsAppValue {
     text?: { body?: string }
     image?: { id?: string; caption?: string }
     document?: { id?: string; caption?: string; filename?: string }
-    audio?: { id?: string }
+    audio?: { id?: string; voice?: boolean }
+    voice?: { id?: string }
     interactive?: {
       type?: string
       button_reply?: { id?: string; title?: string }
@@ -86,6 +92,11 @@ export function parseIncomingMessages(payload: unknown): IncomingWhatsAppMessage
         const mediaIds = [msg.image?.id, msg.document?.id].filter(
           (v): v is string => typeof v === 'string',
         )
+        // WhatsApp manda las notas de voz como `audio`, y los audios
+        // reenviados desde otra app también.
+        const audioIds = [msg.audio?.id, msg.voice?.id].filter(
+          (v): v is string => typeof v === 'string',
+        )
 
         // Respuesta a una pregunta nuestra. El id lo pusimos nosotros al
         // mandar los botones; el título es lo que vio el vecino y sirve
@@ -106,6 +117,7 @@ export function parseIncomingMessages(payload: unknown): IncomingWhatsAppMessage
             respuesta?.title ??
             '',
           mediaIds,
+          audioIds,
           senderName: contacto?.profile?.name ?? null,
           buttonId,
         })

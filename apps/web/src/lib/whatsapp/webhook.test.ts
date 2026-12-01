@@ -123,6 +123,16 @@ describe('parseIncomingMessages', () => {
     expect(out[0]).toMatchObject({ buttonId: 'intake_nueva', body: 'Es algo nuevo' })
   })
 
+  it('recoge la nota de voz aparte de las fotos', () => {
+    const out = parseIncomingMessages(
+      sobre([{ id: 'wamid.6', from: '34600112233', type: 'audio', audio: { id: 'audio-3', voice: true } }]),
+    )
+    expect(out[0].audioIds).toEqual(['audio-3'])
+    expect(out[0].mediaIds).toEqual([])
+    // El cuerpo lo rellena la transcripción, no el parser.
+    expect(out[0].body).toBe('')
+  })
+
   it('un mensaje normal no trae botón', () => {
     const out = parseIncomingMessages(
       sobre([{ id: 'wamid.5', from: '34600112233', type: 'text', text: { body: 'Hola' } }]),

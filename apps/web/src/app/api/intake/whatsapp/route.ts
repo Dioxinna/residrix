@@ -13,6 +13,7 @@ import {
 } from '@/lib/intake/process'
 import { storeIntakeMedia } from '@/lib/intake/media'
 import { triageIfPossible } from '@/lib/intake/triage'
+import { transcribeVoiceNotes } from '@/lib/intake/voice'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -93,13 +94,24 @@ export async function POST(request: Request) {
         continue
       }
 
-      // Las fotos se bajan antes de decidir nada: pertenecen al mensaje,
-      // tanto si acaba en incidencia como si se queda en la bandeja.
-      const mediaPaths = await storeIntakeMedia(fila.id, msg.mediaIds, supabase)
-      if (mediaPaths.length > 0) {
+      // Fotos y notas de voz se resuelven antes de decidir nada:
+      // pertenecen al mensaje, acabe en incidencia o en la bandeja. La
+      // transcripción pasa a ser el cuerpo, así que todo lo de después
+      // funciona igual que si lo hubiera escrito.
+      const [mediaPaths, transcripcion] = await Promise.all([
+        storeIntakeMedia(fila.id, msg.mediaIds, supabase),
+        transcribeVoiceNotes(msg.audioIds, msg.from),
+      ])
+
+      const cuerpo = msg.body.trim() || transcripcion || ''
+
+      if (mediaPaths.length > 0 || transcripcion) {
         await supabase
           .from('intake_messages')
-          .update({ media_paths: mediaPaths })
+          .update({
+            ...(mediaPaths.length > 0 ? { media_paths: mediaPaths } : {}),
+            ...(transcripcion ? { body: cuerpo } : {}),
+          })
           .eq('id', fila.id)
       }
 
@@ -114,7 +126,7 @@ export async function POST(request: Request) {
         id: fila.id,
         source: 'whatsapp',
         from_identifier: msg.from,
-        body: msg.body,
+        body: cuerpo,
         media_paths: mediaPaths,
       }
 
