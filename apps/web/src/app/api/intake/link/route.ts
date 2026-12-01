@@ -71,6 +71,12 @@ export async function POST(request: Request) {
   // dos formas del mismo teléfono no abran dos canales distintos.
   const normalizado = source === 'whatsapp' ? normalizePhone(identifier) : identifier.toLowerCase()
 
+  // Si quien escribe ya tiene cuenta en esa comunidad, el canal se ata a
+  // ella: así la incidencia nace con `reported_by` y el vecino la ve en su
+  // app, y los avisos le llegan por push en vez de gastar cuota de Meta.
+  const profileId =
+    source === 'whatsapp' ? await findProfileByPhone(service, community.id, normalizado) : null
+
   const { data: canal, error: canalError } = await service
     .from('contact_channels')
     .upsert(
@@ -79,10 +85,13 @@ export async function POST(request: Request) {
         kind: source,
         identifier: normalizado,
         community_id: community.id,
+        profile_id: profileId,
         display_name: body.displayName ?? null,
         created_by: user.id,
       },
-      { onConflict: 'kind,identifier' },
+      // Por comunidad, no global: vincular aquí no puede tocar el vínculo
+      // que ese mismo número tenga con otro despacho.
+      { onConflict: 'kind,identifier,community_id' },
     )
     .select('id, firm_id, community_id, profile_id, display_name')
     .single()
@@ -100,4 +109,28 @@ export async function POST(request: Request) {
   )
 
   return Response.json({ ok: true, procesados, fallidos, descartados })
+}
+
+/**
+ * Busca al vecino por su teléfono dentro de la comunidad. Se compara
+ * normalizado porque en `profiles.phone` cada uno lo ha escrito a su
+ * manera: con prefijo, sin él, con espacios o con guiones.
+ *
+ * Solo vale si hay exactamente uno. Dos cuentas con el mismo teléfono —una
+ * pareja que comparte móvil— es ambiguo, y preferimos no atarlo a nadie
+ * antes que atarlo a quien no es.
+ */
+async function findProfileByPhone(
+  service: ReturnType<typeof createSupabaseServiceClient>,
+  communityId: string,
+  identifier: string,
+): Promise<string | null> {
+  const { data } = await service
+    .from('profiles')
+    .select('id, phone')
+    .eq('community_id', communityId)
+    .not('phone', 'is', null)
+
+  const coinciden = (data ?? []).filter((p) => normalizePhone(p.phone ?? '') === identifier)
+  return coinciden.length === 1 ? coinciden[0].id : null
 }

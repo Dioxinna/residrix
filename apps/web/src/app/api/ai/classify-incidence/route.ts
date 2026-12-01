@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { createSupabaseServiceClient, createSupabaseServerClient } from '@/lib/supabase/server'
 import { resolveAIProvider, type AIClassifyOutput } from '@/lib/ai'
 import { aiEnabledForFirm } from '@/lib/ai/gate'
+import { recordAIUsage } from '@/lib/ai/usage'
 
 export const runtime = 'nodejs'
 
@@ -74,8 +75,13 @@ export async function POST(request: Request) {
   let result: AIClassifyOutput
   try {
     result = await provider.classifyIncidence({ description })
+    await recordAIUsage({ firmId, kind: 'classify', provider: provider.name }, supabase)
   } catch (err) {
     console.error(`[classify-incidence] ${provider.name} failed:`, err)
+    await recordAIUsage(
+      { firmId, kind: 'classify', provider: provider.name, ok: false },
+      supabase,
+    )
     return Response.json({ error: 'AI classification failed' }, { status: 502 })
   }
 

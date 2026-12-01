@@ -1,6 +1,11 @@
 import { fetchWhatsAppMedia } from '@/lib/whatsapp/client'
 import { transcribeAudio } from '@/lib/ai/transcribe'
 import { checkRateLimit } from '@/lib/ratelimit'
+import { recordAIUsage } from '@/lib/ai/usage'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '@residrix/supabase'
+
+type Service = SupabaseClient<Database>
 
 /**
  * Mucha gente de la que escribe a un administrador de fincas prefiere
@@ -39,6 +44,8 @@ const EXTENSION: Record<string, string> = {
 export async function transcribeVoiceNotes(
   audioIds: string[],
   identifier: string,
+  firmId: string | null,
+  supabase: Service,
 ): Promise<string | null> {
   if (audioIds.length === 0) return null
 
@@ -67,9 +74,17 @@ export async function transcribeVoiceNotes(
       const blob = new Blob([media.bytes], { type: tipo })
 
       const { text } = await transcribeAudio(blob, `${audioId}.${ext}`)
+      await recordAIUsage(
+        { firmId, kind: 'transcribe', provider: 'groq', model: 'whisper-large-v3-turbo' },
+        supabase,
+      )
       if (text.trim()) trozos.push(text.trim())
     } catch (err) {
       console.error(`[intake/voice] ${audioId} no se pudo transcribir:`, err)
+      await recordAIUsage(
+        { firmId, kind: 'transcribe', provider: 'groq', ok: false },
+        supabase,
+      )
     }
   }
 

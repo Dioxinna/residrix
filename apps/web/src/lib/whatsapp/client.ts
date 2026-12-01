@@ -74,6 +74,55 @@ export async function sendWhatsAppButtons(
   })
 }
 
+/** Fila de lista: Meta corta el título a 24 y la descripción a 72. */
+export const ROW_TITLE_MAX = 24
+export const ROW_DESCRIPTION_MAX = 72
+
+export interface WhatsAppRow {
+  id: string
+  title: string
+  description?: string
+}
+
+/**
+ * Lista desplegable, para cuando las opciones no caben en tres botones.
+ * Admite hasta diez filas; de ahí no pasa Meta.
+ */
+export async function sendWhatsAppList(
+  to: string,
+  body: string,
+  botonTexto: string,
+  rows: WhatsAppRow[],
+): Promise<boolean> {
+  if (rows.length === 0 || rows.length > 10) {
+    console.error('[whatsapp] lista: hacen falta entre 1 y 10 filas, llegaron', rows.length)
+    return false
+  }
+
+  return send(to, {
+    type: 'interactive',
+    interactive: {
+      type: 'list',
+      body: { text: body },
+      action: {
+        button: botonTexto.slice(0, BUTTON_TITLE_MAX),
+        sections: [
+          {
+            title: 'Opciones',
+            rows: rows.map((r) => ({
+              id: r.id,
+              title: r.title.slice(0, ROW_TITLE_MAX),
+              ...(r.description
+                ? { description: r.description.slice(0, ROW_DESCRIPTION_MAX) }
+                : {}),
+            })),
+          },
+        ],
+      },
+    },
+  })
+}
+
 /**
  * El envío en sí. Devuelve false en vez de lanzar: el aviso es accesorio y
  * no debe tumbar el flujo que lo invoca.

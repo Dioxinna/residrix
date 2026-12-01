@@ -4,6 +4,7 @@ import { resolveAIProvider } from '@/lib/ai'
 import { aiEnabledForFirm } from '@/lib/ai/gate'
 import type { TriageOutput, OpenForTriage } from '@/lib/ai/types'
 import { checkRateLimit } from '@/lib/ratelimit'
+import { recordAIUsage } from '@/lib/ai/usage'
 
 type Service = SupabaseClient<Database>
 
@@ -54,9 +55,20 @@ export async function triageIfPossible(
   if (!provider) return null
 
   try {
-    return await provider.triageMessage({ text: ctx.text, abiertas: ctx.abiertas })
+    const salida = await provider.triageMessage({ text: ctx.text, abiertas: ctx.abiertas })
+    await recordAIUsage(
+      { firmId: ctx.firmId, kind: 'triage', provider: provider.name },
+      supabase,
+    )
+    return salida
   } catch (err) {
     console.error(`[intake/triage] ${provider.name} falló:`, err)
+    // También se apunta lo que falla: una racha de errores es justo lo que
+    // uno quiere ver en el contador, no que desaparezca.
+    await recordAIUsage(
+      { firmId: ctx.firmId, kind: 'triage', provider: provider.name, ok: false },
+      supabase,
+    )
     return null
   }
 }

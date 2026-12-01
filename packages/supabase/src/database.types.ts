@@ -327,6 +327,44 @@ export type Database = {
           },
         ]
       }
+      ai_usage: {
+        Row: {
+          created_at: string
+          firm_id: string | null
+          id: string
+          kind: string
+          model: string | null
+          ok: boolean
+          provider: string
+        }
+        Insert: {
+          created_at?: string
+          firm_id?: string | null
+          id?: string
+          kind: string
+          model?: string | null
+          ok?: boolean
+          provider: string
+        }
+        Update: {
+          created_at?: string
+          firm_id?: string | null
+          id?: string
+          kind?: string
+          model?: string | null
+          ok?: boolean
+          provider?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_firm_id_fkey"
+            columns: ["firm_id"]
+            isOneToOne: false
+            referencedRelation: "firms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       incidences: {
         Row: {
           admin_notes: string | null
@@ -678,6 +716,7 @@ export type Database = {
           triage_reason: string | null
           media_paths: string[]
           awaiting_for: string | null
+          awaiting_kind: string | null
           error: string | null
           external_id: string
           from_identifier: string
@@ -696,6 +735,7 @@ export type Database = {
           triage_reason?: string | null
           media_paths?: string[]
           awaiting_for?: string | null
+          awaiting_kind?: string | null
           error?: string | null
           external_id: string
           from_identifier: string
@@ -714,6 +754,7 @@ export type Database = {
           triage_reason?: string | null
           media_paths?: string[]
           awaiting_for?: string | null
+          awaiting_kind?: string | null
           error?: string | null
           external_id?: string
           from_identifier?: string

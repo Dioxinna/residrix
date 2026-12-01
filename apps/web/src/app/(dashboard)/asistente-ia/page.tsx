@@ -4,7 +4,9 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { firmHasFeature } from '@/lib/auth/feature-gate'
 import { FeatureLock } from '@/components/feature-gate/FeatureLock'
 import { PROVIDER_LABEL } from '@/lib/ai/types'
+import { aiUsageSummary } from '@/lib/ai/usage'
 import { GroupCard, type GroupedIncidence } from './_components/GroupCard'
+import { UsagePanel } from './_components/UsagePanel'
 
 export const metadata = { title: 'Asistente IA · Residrix' }
 
@@ -36,6 +38,8 @@ export default async function AsistenteIaPage() {
     )
   }
 
+  const resumenIA = await aiUsageSummary(supabase)
+
   const { data: incidences } = await supabase
     .from('incidences')
     .select(
@@ -63,6 +67,8 @@ export default async function AsistenteIaPage() {
           <span className="text-brand-soft"> · {pendingCount} respuesta{pendingCount === 1 ? '' : 's'} pendiente{pendingCount === 1 ? '' : 's'} de enviar</span>
         )}
       </p>
+
+      <UsagePanel resumen={resumenIA} />
 
       {groups.length === 0 && (
         <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-16 text-center">

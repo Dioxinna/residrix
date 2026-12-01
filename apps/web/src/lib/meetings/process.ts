@@ -9,6 +9,7 @@
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { resolveAIProvider } from '@/lib/ai'
 import { transcribeAudio } from '@/lib/ai/transcribe'
+import { recordAIUsage } from '@/lib/ai/usage'
 
 const STORAGE_BUCKET = 'meeting-audios'
 
@@ -18,7 +19,7 @@ export async function processMeeting(meetingId: string): Promise<void> {
   const { data: meeting, error: fetchErr } = await supabase
     .from('meetings')
     .select(
-      'id, community_id, audio_path, status, transcript, summary, title, meeting_date, communities(name)',
+      'id, community_id, audio_path, status, transcript, summary, title, meeting_date, communities(name, firm_id)',
     )
     .eq('id', meetingId)
     .single()
@@ -29,8 +30,9 @@ export async function processMeeting(meetingId: string): Promise<void> {
   }
   if (meeting.status === 'completed') return
 
-  const community = (meeting.communities ?? null) as { name: string } | null
+  const community = (meeting.communities ?? null) as { name: string; firm_id: string } | null
   const communityName = community?.name ?? 'Comunidad'
+  const firmId = community?.firm_id ?? null
 
   try {
     // ---------- 1. Transcribir si falta ----------
@@ -50,6 +52,10 @@ export async function processMeeting(meetingId: string): Promise<void> {
       const filename = `${meetingId}.${ext}`
 
       const result = await transcribeAudio(download, filename)
+      await recordAIUsage(
+        { firmId, kind: 'transcribe', provider: 'groq', model: 'whisper-large-v3-turbo' },
+        supabase,
+      )
       transcript = result.text
 
       await supabase
@@ -77,6 +83,10 @@ export async function processMeeting(meetingId: string): Promise<void> {
         meetingDate: meeting.meeting_date,
         title: meeting.title,
       })
+      await recordAIUsage(
+        { firmId, kind: 'meeting_summary', provider: provider.name },
+        supabase,
+      )
 
       await supabase
         .from('meetings')

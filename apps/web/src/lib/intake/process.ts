@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@residrix/supabase'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
-import { sendWhatsAppButtons, sendWhatsAppText } from '@/lib/whatsapp/client'
+import { sendWhatsAppButtons, sendWhatsAppList, sendWhatsAppText } from '@/lib/whatsapp/client'
 import { provisionalTitle } from './thread'
 import { decideIntake, type OpenIncidenceRef } from './decide'
 import { triageIfPossible } from './triage'
@@ -11,9 +11,11 @@ type Service = SupabaseClient<Database>
 const CLASSIFY_PATH = '/api/ai/classify-incidence'
 const OPEN_STATUSES = ['open', 'in_progress', 'pending_neighbor']
 
-/** Ids de los dos botones. Viajan a Meta y vuelven tal cual. */
+/** Ids de los botones. Viajan a Meta y vuelven tal cual. */
 export const BOTON_NUEVA = 'intake_nueva'
 export const BOTON_MISMA = 'intake_misma'
+/** El id de la comunidad elegida viaja detrás del prefijo. */
+export const BOTON_CANAL = 'intake_canal:'
 
 export interface PendingMessage {
   id: string
@@ -21,6 +23,11 @@ export interface PendingMessage {
   from_identifier: string
   body: string | null
   media_paths?: string[] | null
+}
+
+/** Un destino posible para un teléfono que está en varias comunidades. */
+export interface ChannelOption extends Channel {
+  community_name: string
 }
 
 export interface Channel {
@@ -129,6 +136,7 @@ export async function appendToIncidence(
       incidence_id: incidenceId,
       contact_channel_id: canal.id,
       awaiting_for: null,
+      awaiting_kind: null,
     })
     .eq('id', mensaje.id)
 
@@ -178,6 +186,7 @@ async function createIncidence(
       incidence_id: incidencia.id,
       contact_channel_id: canal.id,
       awaiting_for: null,
+      awaiting_kind: null,
     })
     .eq('id', mensaje.id)
 
@@ -233,12 +242,108 @@ async function askWhich(
     .from('intake_messages')
     .update({
       status: 'awaiting_choice',
+      awaiting_kind: 'thread',
       awaiting_for: decision.incidenceId,
       contact_channel_id: canal.id,
     })
     .eq('id', mensaje.id)
 
   return { kind: 'asked', incidenceId: decision.incidenceId, reference: decision.reference }
+}
+
+/**
+ * El mismo teléfono está vinculado a más de una comunidad —un propietario
+ * con pisos en dos edificios, o un inquilino que además es propietario— y
+ * el mensaje entrante no dice a cuál se refiere. Lo sabe él.
+ */
+export async function askWhichCommunity(
+  mensaje: PendingMessage,
+  candidatos: ChannelOption[],
+  supabase: Service = createSupabaseServiceClient(),
+): Promise<boolean> {
+  const pregunta =
+    'Tenemos tu número en más de una comunidad. ¿Desde cuál escribes?'
+
+  // Hasta tres caben en botones, que es un toque; de ahí en adelante, lista.
+  const enviado =
+    candidatos.length <= 3
+      ? await sendWhatsAppButtons(
+          mensaje.from_identifier,
+          pregunta,
+          candidatos.map((c) => ({ id: `${BOTON_CANAL}${c.id}`, title: c.community_name })),
+        )
+      : await sendWhatsAppList(
+          mensaje.from_identifier,
+          pregunta,
+          'Elegir comunidad',
+          candidatos.slice(0, 10).map((c) => ({
+            id: `${BOTON_CANAL}${c.id}`,
+            title: c.community_name,
+          })),
+        )
+
+  if (!enviado) return false
+
+  await supabase
+    .from('intake_messages')
+    .update({ status: 'awaiting_choice', awaiting_kind: 'community' })
+    .eq('id', mensaje.id)
+
+  return true
+}
+
+/**
+ * Ha elegido comunidad. Todo lo que tuviera esperando por ese motivo se
+ * procesa ya con el canal elegido, en orden de llegada.
+ */
+export async function resolveCommunityChoice(
+  buttonId: string,
+  identifier: string,
+  supabase: Service = createSupabaseServiceClient(),
+): Promise<ProcessResult | null> {
+  const canalId = buttonId.slice(BOTON_CANAL.length)
+
+  const { data: canal } = await supabase
+    .from('contact_channels')
+    .select('id, firm_id, community_id, profile_id, display_name, identifier')
+    .eq('id', canalId)
+    .maybeSingle()
+
+  // El id del botón lo pusimos nosotros, pero llega de fuera: que el canal
+  // sea de verdad de quien escribe no se da por supuesto.
+  if (!canal || canal.identifier !== identifier) {
+    console.warn('[intake] elección de comunidad que no cuadra con el remitente')
+    return null
+  }
+
+  const { data: esperando } = await supabase
+    .from('intake_messages')
+    .select('id, source, from_identifier, body, media_paths')
+    .eq('from_identifier', identifier)
+    .eq('status', 'awaiting_choice')
+    .eq('awaiting_kind', 'community')
+    .order('received_at', { ascending: true })
+
+  const lista = esperando ?? []
+  let ultimo: ProcessResult | null = null
+
+  for (const [indice, m] of lista.entries()) {
+    // El estado vuelve a «pending» para que processIntakeMessage decida de
+    // cero: ya sabemos la comunidad, falta saber si abre o continúa.
+    await supabase
+      .from('intake_messages')
+      .update({ status: 'pending', awaiting_kind: null })
+      .eq('id', m.id)
+
+    ultimo = await processIntakeMessage(
+      m as PendingMessage,
+      canal as Channel,
+      supabase,
+      indice === lista.length - 1,
+    )
+  }
+
+  return ultimo
 }
 
 /**
@@ -319,6 +424,7 @@ async function awaitingFor(supabase: Service, identifier: string) {
     .select('id, source, from_identifier, body, media_paths, awaiting_for')
     .eq('from_identifier', identifier)
     .eq('status', 'awaiting_choice')
+    .eq('awaiting_kind', 'thread')
     .order('received_at', { ascending: true })
 
   return data ?? []

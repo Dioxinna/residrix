@@ -6,9 +6,12 @@ import { sendWhatsAppText } from '@/lib/whatsapp/client'
 import {
   processIntakeMessage,
   resolveAwaitingChoice,
+  resolveCommunityChoice,
+  askWhichCommunity,
   flushAwaitingAsAppend,
   appendToIncidence,
-  type Channel,
+  BOTON_CANAL,
+  type ChannelOption,
   type PendingMessage,
 } from '@/lib/intake/process'
 import { storeIntakeMedia } from '@/lib/intake/media'
@@ -94,13 +97,33 @@ export async function POST(request: Request) {
         continue
       }
 
+      // El mismo teléfono puede estar en varias comunidades desde la 022.
+      const { data: canales } = await supabase
+        .from('contact_channels')
+        .select('id, firm_id, community_id, profile_id, display_name, communities(name)')
+        .eq('kind', 'whatsapp')
+        .eq('identifier', msg.from)
+
+      const candidatos: ChannelOption[] = (canales ?? []).map((c) => ({
+        id: c.id,
+        firm_id: c.firm_id,
+        community_id: c.community_id,
+        profile_id: c.profile_id,
+        display_name: c.display_name,
+        community_name: (c.communities as { name: string } | null)?.name ?? 'Su comunidad',
+      }))
+
+      // Con un solo destino sabemos a qué despacho apuntar el gasto de IA.
+      // Con varios, todavía no: lo dirá él al elegir.
+      const firmId = candidatos.length === 1 ? candidatos[0].firm_id : null
+
       // Fotos y notas de voz se resuelven antes de decidir nada:
       // pertenecen al mensaje, acabe en incidencia o en la bandeja. La
       // transcripción pasa a ser el cuerpo, así que todo lo de después
       // funciona igual que si lo hubiera escrito.
       const [mediaPaths, transcripcion] = await Promise.all([
         storeIntakeMedia(fila.id, msg.mediaIds, supabase),
-        transcribeVoiceNotes(msg.audioIds, msg.from),
+        transcribeVoiceNotes(msg.audioIds, msg.from, firmId, supabase),
       ])
 
       const cuerpo = msg.body.trim() || transcripcion || ''
@@ -115,13 +138,6 @@ export async function POST(request: Request) {
           .eq('id', fila.id)
       }
 
-      const { data: canal } = await supabase
-        .from('contact_channels')
-        .select('id, firm_id, community_id, profile_id, display_name')
-        .eq('kind', 'whatsapp')
-        .eq('identifier', msg.from)
-        .maybeSingle()
-
       const entrante: PendingMessage = {
         id: fila.id,
         source: 'whatsapp',
@@ -130,41 +146,36 @@ export async function POST(request: Request) {
         media_paths: mediaPaths,
       }
 
-      if (!canal) {
+      // Respuesta a una pregunta nuestra. Va antes que todo lo demás: si lo
+      // que eligió fue la comunidad, hasta ahora no sabíamos cuál era.
+      if (msg.buttonId) {
+        await handleBoton(entrante, msg.buttonId, candidatos, supabase)
+        continue
+      }
+
+      if (candidatos.length === 0) {
         await handleDesconocido(entrante, supabase)
         continue
       }
 
-      // Pulsó uno de los dos botones de una pregunta anterior.
-      if (msg.buttonId) {
-        const resuelto = await resolveAwaitingChoice(
-          msg.buttonId,
-          msg.from,
-          canal as Channel,
-          supabase,
-        )
-        // El propio botón no es una incidencia: se marca y se sale.
-        await supabase
-          .from('intake_messages')
-          .update({
-            status: 'discarded',
-            contact_channel_id: canal.id,
-            is_incidence: false,
-            triage_reason: 'Respuesta a la pregunta de los botones.',
-          })
-          .eq('id', fila.id)
-        if (!resuelto) {
-          console.warn('[intake/whatsapp] botón sin nada esperando:', msg.buttonId)
+      // Varias comunidades posibles y el mensaje no dice cuál. Que lo diga
+      // él; si no se le puede preguntar, se queda en la bandeja.
+      if (candidatos.length > 1) {
+        const preguntado = await askWhichCommunity(entrante, candidatos, supabase)
+        if (!preguntado) {
+          console.warn('[intake/whatsapp] no se pudo preguntar por la comunidad')
         }
         continue
       }
 
+      const canal = candidatos[0]
+
       // Escribió en vez de pulsar: lo que estaba en espera se añade a la
       // incidencia por la que le preguntamos, y este mensaje con ello.
-      const destino = await flushAwaitingAsAppend(msg.from, canal as Channel, supabase)
+      const destino = await flushAwaitingAsAppend(msg.from, canal, supabase)
       const resultado = destino
-        ? await appendToIncidence(entrante, canal as Channel, destino, supabase, true)
-        : await processIntakeMessage(entrante, canal as Channel, supabase)
+        ? await appendToIncidence(entrante, canal, destino, supabase, true)
+        : await processIntakeMessage(entrante, canal, supabase)
 
       if (resultado.kind === 'failed') {
         console.error('[intake/whatsapp] conversión falló:', resultado.error)
@@ -181,6 +192,40 @@ export async function POST(request: Request) {
   }
 
   return Response.json({ ok: true, handled: mensajes.length })
+}
+
+/**
+ * El vecino ha pulsado un botón o elegido en una lista. Dos preguntas
+ * posibles: de qué comunidad escribe, o de qué incidencia habla.
+ *
+ * El botón en sí no es una incidencia, así que su fila se marca y se
+ * descarta: lo que se procesa es lo que estaba esperando.
+ */
+async function handleBoton(
+  mensaje: PendingMessage,
+  buttonId: string,
+  candidatos: ChannelOption[],
+  supabase: SupabaseClient<Database>,
+): Promise<void> {
+  const resuelto = buttonId.startsWith(BOTON_CANAL)
+    ? await resolveCommunityChoice(buttonId, mensaje.from_identifier, supabase)
+    : candidatos.length === 1
+      ? await resolveAwaitingChoice(buttonId, mensaje.from_identifier, candidatos[0], supabase)
+      : null
+
+  if (!resuelto) {
+    console.warn('[intake/whatsapp] botón sin nada esperando:', buttonId)
+  }
+
+  await supabase
+    .from('intake_messages')
+    .update({
+      status: 'discarded',
+      is_incidence: false,
+      triage_reason: 'Respuesta a una pregunta nuestra.',
+      ...(candidatos.length === 1 ? { contact_channel_id: candidatos[0].id } : {}),
+    })
+    .eq('id', mensaje.id)
 }
 
 /**
