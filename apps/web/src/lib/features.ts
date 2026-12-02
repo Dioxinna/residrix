@@ -5,7 +5,6 @@ export type FeatureKey =
   | 'intake'
   | 'documents'
   | 'announcements'
-  | 'mobile_app'
   | 'expenses'
   | 'ai_assistant'
   | 'providers'
@@ -20,7 +19,6 @@ export const FEATURE_MIN_TIER: Record<FeatureKey, TierKey> = {
   intake: 'base',
   documents: 'base',
   announcements: 'base',
-  mobile_app: 'base',
   expenses: 'base',
   ai_assistant: 'pro',
   providers: 'pro',
@@ -36,7 +34,6 @@ export const FEATURE_LABEL: Record<FeatureKey, string> = {
   intake: 'Incidencias por WhatsApp y correo',
   documents: 'Documentación compartida',
   announcements: 'Comunicados',
-  mobile_app: 'App para vecinos',
   expenses: 'Gastos básicos',
   ai_assistant: 'Agente IA de incidencias',
   providers: 'Gestión de proveedores',

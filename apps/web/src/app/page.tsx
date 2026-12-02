@@ -1,5 +1,5 @@
 import { Eyebrow, GlassButton, GlassCard } from '@/components/ui/glass'
-import { BrowserMockup, PhoneMockup } from '@/components/ui/mockups'
+import { BrowserMockup } from '@/components/ui/mockups'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { TIERS, TIER_ORDER } from '@/lib/stripe'
 import { FREE_UNITS, breakEvenUnits, formatPrice, priceBreakdown } from '@/lib/billing/price'
@@ -14,7 +14,6 @@ import {
   Megaphone,
   QrCode,
   ShieldCheck,
-  Smartphone,
   Sparkles, type LucideIcon,
 } from 'lucide-react'
 import Image from 'next/image'
@@ -32,7 +31,6 @@ export default function LandingPage() {
       <Nav />
       <Hero />
       <Intake />
-      <MobileShowcase />
       <Features />
       <Pricing />
       <Faq />
@@ -234,45 +232,6 @@ function Intake() {
   )
 }
 
-function MobileShowcase() {
-  return (
-    <section className="py-20">
-      <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
-        <div>
-          <Eyebrow className="mb-5">
-            <Smartphone size={13} /> App para vecinos
-          </Eyebrow>
-          <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight mb-4">
-            Y para quien sí quiera app, está
-          </h2>
-          <p className="text-ink-soft leading-relaxed mb-6">
-            En toda comunidad hay tres o cuatro vecinos que prefieren una app, y suelen ser
-            los del consejo. Para ellos hay una, en iOS y Android, donde ven el historial
-            completo, las actas y el estado de cada incidencia. Para el resto, WhatsApp
-            sigue bastando.
-          </p>
-          <ul className="space-y-3">
-            {[
-              'Historial de sus incidencias, con fotos y respuestas',
-              'Notificaciones push de cada novedad',
-              'Actas y documentos siempre a mano',
-              'Nadie queda fuera por no instalarla',
-            ].map((t) => (
-              <li key={t} className="flex items-center gap-3 text-sm text-ink">
-                <span className="w-5 h-5 rounded-full bg-brand/15 text-brand flex items-center justify-center text-[11px] shrink-0">✓</span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="flex justify-center">
-          <PhoneMockup />
-        </div>
-      </div>
-    </section>
-  )
-}
-
 function Features() {
   const features: { icon: LucideIcon; title: string; body: string }[] = [
     {
@@ -293,7 +252,7 @@ function Features() {
     {
       icon: Megaphone,
       title: 'Comunicados que llegan',
-      body: 'Un aviso a toda la comunidad sale por push, correo y WhatsApp, según cómo prefiera recibirlo cada vecino. Con foto si hace falta.',
+      body: 'Un aviso a toda la comunidad sale por WhatsApp y por correo, según cómo prefiera recibirlo cada vecino. Con foto si hace falta.',
     },
     {
       icon: Building2,
