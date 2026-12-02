@@ -58,9 +58,9 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
     {
       id: 'invitation',
       label: 'Invita a tu primer vecino',
-      description: 'Le llegará un email con un código para registrarse en la app móvil.',
+      description: 'Le llegará un email con un código para registrarse. O cuelga el QR de la comunidad en el portal y se vincula escribiendo por WhatsApp.',
       done: hasInvitation,
-      href: '/vecinos',
+      href: '/comunidades',
       cta: 'Enviar invitación',
       icon: Mail,
     },

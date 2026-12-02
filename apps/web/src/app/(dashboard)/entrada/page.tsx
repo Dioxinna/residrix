@@ -4,7 +4,7 @@ import { createSupabaseServerClient, createSupabaseServiceClient } from '@/lib/s
 import { firmHasFeature } from '@/lib/auth/feature-gate'
 import { FeatureLock } from '@/components/feature-gate/FeatureLock'
 import { signIntakeMedia } from '@/lib/intake/media'
-import { normalizePhone } from '@/lib/whatsapp/client'
+import { pendingForFirm } from '@/lib/intake/pending'
 import { PendingList, type PendingRow } from './_components/PendingList'
 import { JoinCodesCard } from '@/components/intake/JoinCodesCard'
 
@@ -53,16 +53,7 @@ export default async function EntradaPage() {
   // demás. Solo se muestra lo que viene de un teléfono que consta en una
   // cuenta de sus comunidades.
   const service = createSupabaseServiceClient()
-  const conocidos = await identifiersOfFirm(service, profile.firm_id, comunidades.map((c) => c.id))
-
-  const { data: pendientes } = await service
-    .from('intake_messages')
-    .select('id, source, from_identifier, body, received_at, is_incidence, triage_reason, media_paths')
-    .eq('status', 'pending')
-    .order('received_at', { ascending: false })
-    .limit(200)
-
-  const mios = (pendientes ?? []).filter((m) => conocidos.has(m.from_identifier))
+  const mios = await pendingForFirm(service, profile.firm_id, comunidades.map((c) => c.id))
 
   // Las fotos se firman aquí, con rol de servicio: un mensaje sin vincular
   // no lo ve ninguna policy, así que el cliente no podría firmarlas.
@@ -99,57 +90,4 @@ export default async function EntradaPage() {
       <PendingList rows={filas} communities={comunidades} />
     </div>
   )
-}
-
-/**
- * Identificadores —teléfonos y correos— que este despacho tiene fichados.
- * Es el criterio con el que se decide qué pendientes puede ver: sin esto,
- * con un número y un buzón compartidos entre todos los despachos, vería
- * los de los demás.
- *
- * Cuatro fuentes, y las cuatro hacen falta: los vecinos de sus
- * comunidades, los inquilinos de sus contratos —por teléfono y por
- * correo— y las invitaciones que haya mandado. Un piso que gestiona en
- * alquiler fuera de sus comunidades no tiene vecinos fichados, así que
- * mirando solo la primera, su inquilino sería invisible.
- */
-async function identifiersOfFirm(
-  service: ReturnType<typeof createSupabaseServiceClient>,
-  firmId: string,
-  communityIds: string[],
-): Promise<Set<string>> {
-  const sinComunidades = communityIds.length === 0
-
-  const [perfiles, contratos, invitaciones, propietarios] = await Promise.all([
-    sinComunidades
-      ? Promise.resolve({ data: [] as { phone: string | null }[] })
-      : service.from('profiles').select('phone').in('community_id', communityIds).not('phone', 'is', null),
-    service.from('leases').select('tenant_phone, tenant_email').eq('firm_id', firmId),
-    sinComunidades
-      ? Promise.resolve({ data: [] as { email: string | null }[] })
-      : service.from('invitations').select('email').in('community_id', communityIds).not('email', 'is', null),
-    service.from('owners').select('phone, email').eq('firm_id', firmId),
-  ])
-
-  const salida = new Set<string>()
-
-  for (const telefono of [
-    ...(perfiles.data ?? []).map((p) => p.phone),
-    ...(contratos.data ?? []).map((l) => l.tenant_phone),
-    ...(propietarios.data ?? []).map((o) => o.phone),
-  ]) {
-    const normalizado = normalizePhone(telefono ?? '')
-    if (normalizado) salida.add(normalizado)
-  }
-
-  for (const correo of [
-    ...(contratos.data ?? []).map((l) => l.tenant_email),
-    ...(invitaciones.data ?? []).map((i) => i.email),
-    ...(propietarios.data ?? []).map((o) => o.email),
-  ]) {
-    const limpio = (correo ?? '').trim().toLowerCase()
-    if (limpio) salida.add(limpio)
-  }
-
-  return salida
 }

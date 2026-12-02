@@ -7,6 +7,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { PortalButton } from './_components/PortalButton'
 import { TierCards } from './_components/TierCards'
+import { UsagePanel } from './_components/UsagePanel'
+import { aiUsageSummary } from '@/lib/ai/usage'
 
 function isFeatureKey(value: string | undefined): value is FeatureKey {
   return !!value && value in FEATURE_LABEL
@@ -53,6 +55,9 @@ export default async function BillingPage({ searchParams }: PageProps) {
     .single()
 
   const counts = await countBillable(supabase, profile.firm_id)
+  // El consumo de IA estaba en la pantalla del asistente, que era donde menos
+  // falta hacía: uno va a mirar lo que gasta aquí.
+  const resumenIA = await aiUsageSummary(supabase)
 
   const status = firm?.subscription_status ?? null
   const isActive = status === 'active' || status === 'trialing'
@@ -195,6 +200,8 @@ export default async function BillingPage({ searchParams }: PageProps) {
           </p>
         ) : null}
       </section>
+
+      <UsagePanel resumen={resumenIA} />
 
       <h2 className="text-ink font-semibold text-lg mb-1">
         {isActive ? 'Cambia de plan' : 'Elige un plan'}

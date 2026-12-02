@@ -4,6 +4,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { CommunityDialog } from './_components/CommunityDialog'
 import { CommunitiesTable } from './_components/CommunitiesTable'
 import { FREE_UNITS } from '@/lib/billing/price'
+import { InviteForm } from './_components/InviteForm'
+import { InvitationsTable } from './_components/InvitationsTable'
 
 export default async function ComunidadesPage() {
   const supabase = await createSupabaseServerClient()
@@ -66,6 +68,12 @@ export default async function ComunidadesPage() {
       : Promise.resolve({ data: [] as { community_id: string | null }[] }),
   ])
 
+  const { data: invitations } = await supabase
+    .from('invitations')
+    .select('id, email, unit_number, code, used_at, expires_at, created_at, communities(name)')
+    .order('created_at', { ascending: false })
+    .limit(50)
+
   const incidencesByCommunity = new Map<string, { total: number; open: number }>()
   for (const inc of incRes.data ?? []) {
     // Desde la 025 hay incidencias de pisos en alquiler sin comunidad: no
@@ -126,6 +134,21 @@ export default async function ComunidadesPage() {
       </p>
 
       <CommunitiesTable communities={enriched} firmId={profile.firm_id} />
+
+      {/* Invitar a un vecino es algo que se hace sobre una comunidad, así que
+          vive aquí. Antes era una sección propia llamada «Vecinos» que no
+          enseñaba ningún vecino, solo este formulario. */}
+      <section className="mt-12">
+        <h2 className="text-lg font-semibold text-ink mb-1">Invitar vecinos</h2>
+        <p className="text-sm text-ink-soft mb-5">
+          La mayoría se vincula sola: le basta con escribir al WhatsApp con el código de su
+          comunidad, o escanear su QR. Esto es para cuando prefieras mandarle el acceso por
+          correo.
+        </p>
+        <InviteForm communities={communities ?? []} />
+        <h3 className="text-sm font-semibold text-ink mt-8 mb-3">Invitaciones recientes</h3>
+        <InvitationsTable invitations={invitations ?? []} />
+      </section>
     </div>
   )
 }
