@@ -252,7 +252,7 @@ function Features() {
     {
       icon: Megaphone,
       title: 'Comunicados que llegan',
-      body: 'Un aviso a toda la comunidad sale por WhatsApp y por correo, según cómo prefiera recibirlo cada vecino. Con foto si hace falta.',
+      body: 'Un aviso a toda la comunidad, con foto si hace falta, en lugar de repetirlo en cuatro conversaciones. Cada vecino registrado lo recibe por correo.',
     },
     {
       icon: Building2,

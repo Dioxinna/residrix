@@ -50,7 +50,7 @@ export default async function ComunicadosPage({ searchParams }: PageProps) {
         <CreateAnnouncementDialog communities={communities ?? []} authorId={user.id} />
       </div>
       <p className="text-sm text-ink-soft mb-8">
-        Avisos para toda la comunidad. Aparecen en la home del móvil y disparan notificación a los vecinos.
+        Avisos para toda la comunidad. Llegan por correo a los vecinos que tienen cuenta y han dejado activado el aviso en sus ajustes.
       </p>
 
       <form className="flex flex-wrap gap-2 mb-4">
