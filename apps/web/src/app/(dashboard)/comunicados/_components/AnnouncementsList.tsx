@@ -91,7 +91,7 @@ export function AnnouncementsList({ announcements }: { announcements: Announceme
         return (
           <article
             key={ann.id}
-            className="relative bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg overflow-hidden"
+            className="relative bg-surface border border-(--glass-border) rounded-lg overflow-hidden"
           >
             <div className={`absolute left-0 top-0 bottom-0 w-1 ${styles.bar}`} />
             <div className="pl-5 pr-4 py-4">

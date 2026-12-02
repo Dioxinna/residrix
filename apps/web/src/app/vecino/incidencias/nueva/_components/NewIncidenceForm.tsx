@@ -31,7 +31,7 @@ interface Photo {
 }
 
 const inputClass =
-  'w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500'
+  'w-full bg-surface border border-(--glass-border) rounded-lg px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500'
 
 interface Props {
   userId: string
@@ -194,7 +194,7 @@ export function NewIncidenceForm({ userId, communityId, tenancy }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="max-w-2xl rounded-2xl bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] p-6"
+      className="max-w-2xl rounded-2xl bg-surface border border-(--glass-border) p-6"
     >
       <div className="mb-5">
         <label htmlFor="title" className="block text-ink-soft text-sm font-medium mb-2">
@@ -255,7 +255,7 @@ export function NewIncidenceForm({ userId, communityId, tenancy }: Props) {
               className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 category === value
                   ? 'bg-brand text-white'
-                  : 'bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] text-ink-soft hover:text-ink'
+                  : 'bg-surface border border-(--glass-border) text-ink-soft hover:text-ink'
               }`}
             >
               {label}
@@ -293,13 +293,13 @@ export function NewIncidenceForm({ userId, communityId, tenancy }: Props) {
                 <img
                   src={previewUrl}
                   alt={`Previsualización de la foto ${index + 1}: ${file.name}`}
-                  className="h-28 w-28 rounded-lg border border-[color:var(--glass-border)] object-cover"
+                  className="h-28 w-28 rounded-lg border border-(--glass-border) object-cover"
                 />
                 <button
                   type="button"
                   onClick={() => removePhoto(id)}
                   aria-label={`Quitar la foto ${index + 1}`}
-                  className="absolute top-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+                  className="absolute top-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-surface border border-(--glass-border) text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-violet"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -311,7 +311,7 @@ export function NewIncidenceForm({ userId, communityId, tenancy }: Props) {
         {photos.length < MAX_PHOTOS && (
           <label
             htmlFor="photo"
-            className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-brand/30 bg-brand/5 text-ink-soft transition-colors hover:border-brand/60 hover:bg-brand/10 hover:text-ink focus-within:outline-2 focus-within:outline-[color:var(--c-violet)] ${
+            className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-brand/30 bg-brand/5 text-ink-soft transition-colors hover:border-brand/60 hover:bg-brand/10 hover:text-ink focus-within:outline-2 focus-within:outline-violet ${
               photos.length === 0 ? 'h-32' : 'h-20'
             }`}
           >

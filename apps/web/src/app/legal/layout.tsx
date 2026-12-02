@@ -29,7 +29,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       <main className="mx-auto max-w-3xl px-6 pb-16">
         {children}
 
-        <nav className="mt-14 border-t border-[color:var(--glass-border)] pt-6">
+        <nav className="mt-14 border-t border-(--glass-border) pt-6">
           <p className="mb-3 text-xs uppercase tracking-wide text-ink-faint">Otros documentos</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             {paginas.map(({ href, label }) => (

@@ -5,7 +5,7 @@ function SectionSkeleton() {
     <section>
       <Skeleton className="h-3 w-40 mb-2" />
       <Skeleton className="h-3 w-56 mb-3" />
-      <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg divide-y divide-[color:var(--glass-border)]">
+      <div className="bg-surface border border-(--glass-border) rounded-lg divide-y divide-(--glass-border)">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex items-center justify-between gap-4 px-4 py-3">
             <div className="flex-1">

@@ -80,7 +80,7 @@ export default async function MisIncidenciasPage() {
               <Link
                 key={inc.id}
                 href={`/vecino/incidencias/${inc.id}`}
-                className="group block bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-4 transition-colors hover:border-brand/40"
+                className="group block bg-surface border border-(--glass-border) rounded-xl p-4 transition-colors hover:border-brand/40"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -94,7 +94,7 @@ export default async function MisIncidenciasPage() {
                       {categoryLabels[inc.category as IncidenceCategory] ?? inc.category}
                     </p>
                   </div>
-                  <UrgencyBadge urgency={inc.urgency as IncidenceUrgency} className="flex-shrink-0" />
+                  <UrgencyBadge urgency={inc.urgency as IncidenceUrgency} className="shrink-0" />
                 </div>
 
                 <div className="flex items-center justify-between gap-3 mt-3">

@@ -3,7 +3,7 @@
  * proveedores. En vez de copiar la clase larga dos veces más, vive aquí.
  */
 export const INPUT_CLASS =
-  'w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]'
+  'w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-violet'
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

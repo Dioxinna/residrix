@@ -184,7 +184,7 @@ export function ExpenseDialog(props: Props) {
               type="checkbox"
               checked={paid}
               onChange={(e) => setPaid(e.target.checked)}
-              className="w-4 h-4 accent-[color:var(--c-violet)]"
+              className="w-4 h-4 accent-violet"
             />
             Ya pagado
           </label>
@@ -243,7 +243,7 @@ export function ExpenseDialog(props: Props) {
 }
 
 const INPUT_CLASS =
-  'w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]'
+  'w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-violet'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

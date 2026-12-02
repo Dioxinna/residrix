@@ -108,7 +108,7 @@ export function CommunityDialog(props: Props) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Edificio Mar Azul"
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
 
@@ -119,7 +119,7 @@ export function CommunityDialog(props: Props) {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Calle Mayor 123"
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
 
@@ -131,7 +131,7 @@ export function CommunityDialog(props: Props) {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="Madrid"
-                className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </Field>
 
@@ -144,7 +144,7 @@ export function CommunityDialog(props: Props) {
                 value={postal}
                 onChange={(e) => setPostal(e.target.value)}
                 placeholder="28001"
-                className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
               />
             </Field>
           </div>
@@ -155,7 +155,7 @@ export function CommunityDialog(props: Props) {
               min={0}
               value={units}
               onChange={(e) => setUnits(e.target.value)}
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
 

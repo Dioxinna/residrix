@@ -21,7 +21,7 @@ const CATEGORY_CHIP: Record<string, string> = {
   seguro: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
   presupuesto: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
   circular: 'bg-pink-500/10 text-pink-700 dark:text-pink-300',
-  other: 'bg-[color:var(--glass-border)] text-ink-soft',
+  other: 'bg-(--glass-border) text-ink-soft',
 }
 
 export default async function VecinoDocumentosPage() {
@@ -78,11 +78,11 @@ export default async function VecinoDocumentosPage() {
             return (
               <li
                 key={doc.id}
-                className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-5"
+                className="bg-surface border border-(--glass-border) rounded-xl p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-start gap-4 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center shrink-0">
                       <FileText size={18} strokeWidth={1.75} className="text-brand" />
                     </div>
                     <div className="min-w-0">

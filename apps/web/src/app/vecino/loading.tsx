@@ -2,7 +2,7 @@ import { PageHeaderSkeleton, Skeleton } from '@/components/ui/Skeleton'
 
 function CardSkeleton() {
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-4">
+    <div className="bg-surface border border-(--glass-border) rounded-xl p-4">
       <div className="flex items-start justify-between gap-3">
         <Skeleton className="h-4 w-56" />
         <Skeleton className="h-5 w-16" />

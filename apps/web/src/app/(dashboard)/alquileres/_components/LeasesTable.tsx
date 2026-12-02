@@ -25,8 +25,8 @@ export interface LeaseRow {
 
 const ESTADO_CLASE: Record<LeaseStatus, string> = {
   active: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/30',
-  draft: 'text-ink-soft bg-[color:var(--c-surface)] border-[color:var(--glass-border)]',
-  ended: 'text-ink-faint bg-[color:var(--c-surface)] border-[color:var(--glass-border)]',
+  draft: 'text-ink-soft bg-surface border-(--glass-border)',
+  ended: 'text-ink-faint bg-surface border-(--glass-border)',
 }
 
 function fecha(valor: string | null): string {
@@ -46,7 +46,7 @@ export function LeasesTable({
 }) {
   if (leases.length === 0) {
     return (
-      <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-12 text-center">
+      <div className="bg-surface border border-(--glass-border) rounded-xl px-6 py-12 text-center">
         <p className="text-ink-soft text-sm mb-1">Ningún contrato todavía.</p>
         <p className="text-ink-faint text-xs">
           Da de alta la vivienda primero y después su contrato.
@@ -56,10 +56,10 @@ export function LeasesTable({
   }
 
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-x-auto">
+    <div className="bg-surface border border-(--glass-border) rounded-xl overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-[color:var(--glass-border)] text-ink-soft text-xs uppercase tracking-wide">
+          <tr className="border-b border-(--glass-border) text-ink-soft text-xs uppercase tracking-wide">
             <th className="px-6 py-3 text-left">Inquilino</th>
             <th className="px-6 py-3 text-left">Vivienda</th>
             <th className="px-6 py-3 text-left hidden md:table-cell">Vigencia</th>
@@ -68,9 +68,9 @@ export function LeasesTable({
             <th className="px-6 py-3 text-right" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-[color:var(--glass-border)]">
+        <tbody className="divide-y divide-(--glass-border)">
           {leases.map((l) => (
-            <tr key={l.id} className="hover:bg-[color:var(--glass-border)] transition-colors">
+            <tr key={l.id} className="hover:bg-(--glass-border) transition-colors">
               <td className="px-6 py-4">
                 <p className="text-ink font-medium">{l.tenant_name}</p>
                 {l.tenant_phone && (

@@ -22,7 +22,7 @@ export function ComingSoon({ feature, description }: { feature: FeatureKey; desc
       </p>
       <Link
         href="/dashboard"
-        className="inline-block border border-[color:var(--glass-border)] hover:bg-[color:var(--glass-border)] text-ink-soft hover:text-ink px-6 py-2.5 rounded-full font-medium text-sm"
+        className="inline-block border border-(--glass-border) hover:bg-(--glass-border) text-ink-soft hover:text-ink px-6 py-2.5 rounded-full font-medium text-sm"
       >
         Volver al panel
       </Link>

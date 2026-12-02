@@ -93,7 +93,7 @@ export function ResidentShell({
 
   return (
     <div className="flex h-screen overflow-hidden p-2.5 gap-2.5">
-      <aside className="glass-strong w-60 flex-shrink-0 flex-col rounded-[var(--radius-glass)] overflow-hidden hidden lg:flex">
+      <aside className="glass-strong w-60 shrink-0 flex-col rounded-[var(--radius-glass)] overflow-hidden hidden lg:flex">
         <AsideContent pathname={pathname} communityName={communityName} email={email} />
       </aside>
 
@@ -118,7 +118,7 @@ export function ResidentShell({
             onClick={() => setOpen(true)}
             aria-label="Abrir menú"
             aria-expanded={open}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-violet"
           >
             <Menu size={20} />
           </button>

@@ -69,10 +69,10 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
 
       <IncidenciasFilters />
 
-      <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-x-auto mt-4">
+      <div className="bg-surface border border-(--glass-border) rounded-xl overflow-x-auto mt-4">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[color:var(--glass-border)] text-ink-soft text-xs uppercase tracking-wide">
+            <tr className="border-b border-(--glass-border) text-ink-soft text-xs uppercase tracking-wide">
               <th className="px-6 py-3 text-left">Título</th>
               <th className="px-6 py-3 text-left hidden md:table-cell">Comunidad</th>
               <th className="px-6 py-3 text-left hidden lg:table-cell">Categoría</th>
@@ -81,7 +81,7 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
               <th className="px-6 py-3 text-left hidden md:table-cell">Fecha</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[color:var(--glass-border)]">
+          <tbody className="divide-y divide-(--glass-border)">
             {(!incidences || incidences.length === 0) && (
               <tr>
                 <td colSpan={6} className="px-6 py-12 text-center text-ink-faint">
@@ -90,7 +90,7 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
               </tr>
             )}
             {incidences?.map((inc) => (
-              <tr key={inc.id} className="hover:bg-[color:var(--glass-border)] transition-colors">
+              <tr key={inc.id} className="hover:bg-(--glass-border) transition-colors">
                 <td className="px-6 py-4">
                   <Link href={`/incidencias/${inc.id}`} className="text-ink hover:text-brand font-medium transition-colors line-clamp-1">
                     <span className="text-ink-faint font-normal tabular-nums">

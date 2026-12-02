@@ -220,7 +220,7 @@ export function PropertyDialog(props: Props) {
           </Field>
 
           {sinComunidad && (
-            <div className="border border-[color:var(--glass-border)] rounded-lg p-3 space-y-3">
+            <div className="border border-(--glass-border) rounded-lg p-3 space-y-3">
               <Field label="Dirección">
                 <input
                   type="text"
@@ -272,7 +272,7 @@ export function PropertyDialog(props: Props) {
           </Field>
 
           {ownerId === NUEVO && (
-            <div className="border border-[color:var(--glass-border)] rounded-lg p-3 space-y-3">
+            <div className="border border-(--glass-border) rounded-lg p-3 space-y-3">
               <Field label="Nombre del propietario">
                 <input
                   type="text"

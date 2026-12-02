@@ -70,7 +70,7 @@ export function CreateAnnouncementDialog({
     return (
       <button
         disabled
-        className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] text-ink-faint text-sm px-4 py-2 rounded cursor-not-allowed"
+        className="bg-surface border border-(--glass-border) text-ink-faint text-sm px-4 py-2 rounded cursor-not-allowed"
         title="Crea primero una comunidad"
       >
         Nuevo comunicado
@@ -100,7 +100,7 @@ export function CreateAnnouncementDialog({
               value={communityId}
               onChange={(e) => setCommunityId(e.target.value)}
               required
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
             >
               {communities.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -122,7 +122,7 @@ export function CreateAnnouncementDialog({
                         : s.value === 'warning'
                         ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
                         : 'bg-violet-500/15 border-violet-500/40 text-brand-soft'
-                      : 'border-[color:var(--glass-border)] text-ink-soft hover:text-ink'
+                      : 'border-(--glass-border) text-ink-soft hover:text-ink'
                   }`}
                 >
                   {s.label}
@@ -139,7 +139,7 @@ export function CreateAnnouncementDialog({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Corte de agua martes 12:00"
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
 
@@ -150,7 +150,7 @@ export function CreateAnnouncementDialog({
               onChange={(e) => setBody(e.target.value)}
               rows={6}
               placeholder="Detalles del comunicado..."
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
 

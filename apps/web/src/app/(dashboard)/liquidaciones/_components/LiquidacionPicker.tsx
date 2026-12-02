@@ -69,12 +69,12 @@ export function LiquidacionPicker({
   }
 
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6 space-y-5">
+    <div className="bg-surface border border-(--glass-border) rounded-xl p-6 space-y-5">
       <Field label="Comunidad">
         <select
           value={communityId}
           onChange={(e) => setCommunityId(e.target.value)}
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
         >
           {communities.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
@@ -94,7 +94,7 @@ export function LiquidacionPicker({
                 className={`text-xs px-2.5 py-1 rounded border ${
                   active
                     ? 'bg-brand/15 border-brand/40 text-ink'
-                    : 'bg-[color:var(--c-surface)] border-[color:var(--glass-border)] text-ink-soft hover:text-ink hover:border-[color:var(--glass-border)]'
+                    : 'bg-surface border-(--glass-border) text-ink-soft hover:text-ink hover:border-(--glass-border)'
                 }`}
               >
                 {p.label}
@@ -109,7 +109,7 @@ export function LiquidacionPicker({
           <select
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
-            className="w-32 bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="w-32 bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
           >
             {yearOptions.map((y) => (
               <option key={y} value={y}>{y}</option>
@@ -125,7 +125,7 @@ export function LiquidacionPicker({
               type="date"
               value={customFrom}
               onChange={(e) => setCustomFrom(e.target.value)}
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
           <Field label="Hasta (incluido)">
@@ -133,7 +133,7 @@ export function LiquidacionPicker({
               type="date"
               value={customTo}
               onChange={(e) => setCustomTo(e.target.value)}
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
           </Field>
         </div>

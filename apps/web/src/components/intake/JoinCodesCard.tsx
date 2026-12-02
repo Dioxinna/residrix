@@ -39,7 +39,7 @@ export async function JoinCodesCard({ communities }: { communities: CommunityCod
   )
 
   return (
-    <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-5">
+    <section className="bg-surface border border-(--glass-border) rounded-xl px-6 py-5">
       <header className="flex items-center gap-2 mb-1">
         <KeyRound size={15} className="text-brand" strokeWidth={2} />
         <h2 className="text-ink text-sm font-semibold">Alta por WhatsApp</h2>
@@ -54,7 +54,7 @@ export async function JoinCodesCard({ communities }: { communities: CommunityCod
         {conQr.map((c) => (
           <li
             key={c.id}
-            className="flex items-center gap-4 border border-[color:var(--glass-border)] rounded-lg p-3"
+            className="flex items-center gap-4 border border-(--glass-border) rounded-lg p-3"
           >
             <div
               className="w-24 h-24 shrink-0 rounded bg-white p-1.5 [&>svg]:w-full [&>svg]:h-full"

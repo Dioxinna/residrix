@@ -82,7 +82,7 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
   const next = steps.find((s) => !s.done)
 
   return (
-    <section className="mb-8 bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-[var(--radius-glass)] p-6 relative overflow-hidden">
+    <section className="mb-8 bg-surface border border-(--glass-border) rounded-[var(--radius-glass)] p-6 relative overflow-hidden">
       <div
         className="absolute inset-0 -z-10 opacity-70"
         style={{ background: 'radial-gradient(120% 100% at 0% 0%, rgba(124,58,237,0.14), transparent 55%)' }}
@@ -105,7 +105,7 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
         </button>
       </div>
 
-      <div className="h-1.5 rounded-full overflow-hidden mb-5 bg-[color:var(--glass-border)]">
+      <div className="h-1.5 rounded-full overflow-hidden mb-5 bg-(--glass-border)">
         <div
           className="h-full bg-brand transition-all rounded-full"
           style={{ width: `${(completed / steps.length) * 100}%` }}
@@ -121,13 +121,13 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
               key={step.id}
               className={`flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl border transition-colors ${
                 step.done
-                  ? 'border-transparent bg-[color:var(--glass-border)] opacity-70'
+                  ? 'border-transparent bg-(--glass-border) opacity-70'
                   : isNext
                     ? 'border-brand/30 bg-brand/8'
-                    : 'border-[color:var(--glass-border)] bg-transparent'
+                    : 'border-(--glass-border) bg-transparent'
               }`}
             >
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 {step.done ? (
                   <div className="w-6 h-6 rounded-full bg-brand flex items-center justify-center">
                     <Check size={14} strokeWidth={3} className="text-white" />
@@ -145,10 +145,10 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
               {!step.done && (
                 <Link
                   href={step.href}
-                  className={`flex-shrink-0 text-sm font-medium px-3 py-2 rounded-full flex items-center gap-1.5 ${
+                  className={`shrink-0 text-sm font-medium px-3 py-2 rounded-full flex items-center gap-1.5 ${
                     isNext
                       ? 'bg-brand hover:bg-brand-soft text-white'
-                      : 'text-ink-soft hover:text-ink border border-[color:var(--glass-border)] hover:border-[color:var(--glass-border)]'
+                      : 'text-ink-soft hover:text-ink border border-(--glass-border) hover:border-(--glass-border)'
                   }`}
                 >
                   <Icon size={14} />

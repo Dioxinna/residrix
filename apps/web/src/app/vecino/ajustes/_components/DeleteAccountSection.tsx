@@ -73,7 +73,7 @@ export function DeleteAccountSection() {
           onChange={(e) => setConfirmation(e.target.value)}
           autoComplete="off"
           disabled={busy}
-          className="mt-2 w-full rounded-lg border border-[color:var(--glass-border)] bg-[color:var(--c-surface)] px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-red-600"
+          className="mt-2 w-full rounded-lg border border-(--glass-border) bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-red-600"
         />
         <div className="mt-6 flex justify-end gap-2">
           <button

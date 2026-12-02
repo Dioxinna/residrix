@@ -8,7 +8,7 @@ export default function Loading() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-4"
+            className="bg-surface border border-(--glass-border) rounded-xl p-4"
           >
             <div className="flex items-start justify-between gap-3">
               <Skeleton className="h-4 w-56" />

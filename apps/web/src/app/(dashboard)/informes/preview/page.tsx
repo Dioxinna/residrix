@@ -203,7 +203,7 @@ export default async function InformePreviewPage({ searchParams }: PageProps) {
         />
 
         {/* HEADER */}
-        <header className="border-b border-[color:var(--glass-border)] pb-5 mb-6">
+        <header className="border-b border-(--glass-border) pb-5 mb-6">
           <div className="flex items-start justify-between flex-wrap gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-widest text-ink-faint print-muted mb-1">
@@ -298,8 +298,8 @@ export default async function InformePreviewPage({ searchParams }: PageProps) {
             <h2 className="text-sm font-semibold text-ink uppercase tracking-wide mb-3">
               Incidencias destacadas
             </h2>
-            <table className="w-full text-sm border border-[color:var(--glass-border)] rounded overflow-hidden">
-              <thead className="bg-[color:var(--c-surface)] border-b border-[color:var(--glass-border)]">
+            <table className="w-full text-sm border border-(--glass-border) rounded overflow-hidden">
+              <thead className="bg-surface border-b border-(--glass-border)">
                 <tr className="text-left text-ink-faint text-xs uppercase tracking-wide">
                   <th className="px-3 py-2 font-medium">Fecha</th>
                   <th className="px-3 py-2 font-medium">Título</th>
@@ -308,7 +308,7 @@ export default async function InformePreviewPage({ searchParams }: PageProps) {
                   <th className="px-3 py-2 font-medium">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[color:var(--glass-border)]">
+              <tbody className="divide-y divide-(--glass-border)">
                 {topIncidences.map((i) => (
                   <tr key={i.id}>
                     <td className="px-3 py-2 text-ink-soft text-xs whitespace-nowrap">
@@ -352,8 +352,8 @@ export default async function InformePreviewPage({ searchParams }: PageProps) {
           {expCatRows.length === 0 ? (
             <p className="text-sm text-ink-faint italic">Sin gastos registrados este mes.</p>
           ) : (
-            <table className="w-full text-sm border border-[color:var(--glass-border)] rounded overflow-hidden">
-              <thead className="bg-[color:var(--c-surface)] border-b border-[color:var(--glass-border)]">
+            <table className="w-full text-sm border border-(--glass-border) rounded overflow-hidden">
+              <thead className="bg-surface border-b border-(--glass-border)">
                 <tr className="text-left text-ink-faint text-xs uppercase tracking-wide">
                   <th className="px-4 py-2 font-medium">Categoría</th>
                   <th className="px-4 py-2 font-medium text-right">Nº</th>
@@ -361,7 +361,7 @@ export default async function InformePreviewPage({ searchParams }: PageProps) {
                   <th className="px-4 py-2 font-medium text-right">%</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[color:var(--glass-border)]">
+              <tbody className="divide-y divide-(--glass-border)">
                 {expCatRows.map((r) => (
                   <tr key={r.category}>
                     <td className="px-4 py-2 text-ink">
@@ -380,7 +380,7 @@ export default async function InformePreviewPage({ searchParams }: PageProps) {
         </section>
 
         {/* FOOTER */}
-        <footer className="border-t border-[color:var(--glass-border)] pt-4 text-xs text-ink-faint print-muted">
+        <footer className="border-t border-(--glass-border) pt-4 text-xs text-ink-faint print-muted">
           <p>
             Informe generado automáticamente por Residrix a partir de los datos de incidencias y gastos
             registrados. Los importes son los introducidos por la administración; las incidencias reflejan
@@ -417,7 +417,7 @@ function Stat({
   return (
     <div
       className={`rounded-xl border px-4 py-3 ${
-        accent ? 'bg-violet-500/5 border-violet-500/30' : 'bg-[color:var(--c-surface)] border-[color:var(--glass-border)]'
+        accent ? 'bg-violet-500/5 border-violet-500/30' : 'bg-surface border-(--glass-border)'
       }`}
     >
       <p className="text-[10px] uppercase tracking-wide text-ink-faint print-muted mb-1">{label}</p>
@@ -441,7 +441,7 @@ function MiniStat({
   return (
     <div
       className={`rounded-lg border px-3 py-2 ${
-        accent ? 'bg-violet-500/5 border-violet-500/30' : 'bg-[color:var(--c-surface)] border-[color:var(--glass-border)]'
+        accent ? 'bg-violet-500/5 border-violet-500/30' : 'bg-surface border-(--glass-border)'
       }`}
     >
       <p className="text-[10px] uppercase tracking-wide text-ink-faint print-muted">{label}</p>
@@ -460,12 +460,12 @@ function BreakdownTable({
   total: number
 }) {
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg overflow-hidden">
-      <p className="px-4 py-2 text-xs uppercase tracking-wide text-ink-faint print-muted bg-[color:var(--c-surface)] border-b border-[color:var(--glass-border)]">
+    <div className="bg-surface border border-(--glass-border) rounded-lg overflow-hidden">
+      <p className="px-4 py-2 text-xs uppercase tracking-wide text-ink-faint print-muted bg-surface border-b border-(--glass-border)">
         {title}
       </p>
       <table className="w-full text-sm">
-        <tbody className="divide-y divide-[color:var(--glass-border)]">
+        <tbody className="divide-y divide-(--glass-border)">
           {rows.map((r) => (
             <tr key={r.label}>
               <td className="px-4 py-1.5 text-ink">{r.label}</td>

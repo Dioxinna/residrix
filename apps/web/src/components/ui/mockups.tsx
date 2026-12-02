@@ -6,7 +6,7 @@ export function BrowserMockup() {
   return (
     <div className="glass-strong rounded-[var(--radius-glass-lg)] overflow-hidden depth w-full">
       {/* Chrome */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-[color:var(--glass-border)]">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-(--glass-border)">
         <span className="w-3 h-3 rounded-full bg-red-400/70" />
         <span className="w-3 h-3 rounded-full bg-amber-400/70" />
         <span className="w-3 h-3 rounded-full bg-emerald-400/70" />
@@ -17,15 +17,15 @@ export function BrowserMockup() {
       {/* Body */}
       <div className="flex">
         {/* Mini sidebar */}
-        <div className="hidden sm:flex w-36 flex-col gap-1.5 p-3 border-r border-[color:var(--glass-border)]">
+        <div className="hidden sm:flex w-36 flex-col gap-1.5 p-3 border-r border-(--glass-border)">
           <div className="flex items-center gap-2 px-2 py-1.5 rounded-lg glass">
             <span className="w-4 h-4 rounded bg-brand/70" />
-            <span className="h-2 w-14 rounded bg-[color:var(--glass-border)]" />
+            <span className="h-2 w-14 rounded bg-(--glass-border)" />
           </div>
           {[...Array(5)].map((_, i) => (
             <div key={i} className="flex items-center gap-2 px-2 py-1.5">
-              <span className="w-4 h-4 rounded bg-[color:var(--glass-border)]" />
-              <span className="h-2 rounded bg-[color:var(--glass-border)]" style={{ width: `${50 + i * 8}%` }} />
+              <span className="w-4 h-4 rounded bg-(--glass-border)" />
+              <span className="h-2 rounded bg-(--glass-border)" style={{ width: `${50 + i * 8}%` }} />
             </div>
           ))}
         </div>
@@ -43,7 +43,7 @@ export function BrowserMockup() {
               </div>
             ))}
           </div>
-          <div className="glass rounded-xl divide-y divide-[color:var(--glass-border)]">
+          <div className="glass rounded-xl divide-y divide-(--glass-border)">
             {[
               { t: 'Gotera en el 2A', u: 'Media', c: 'text-amber-600 dark:text-amber-300 bg-amber-500/15' },
               { t: 'Inundación del portal', u: 'Alta', c: 'text-orange-600 dark:text-orange-300 bg-orange-500/15' },
@@ -75,8 +75,8 @@ export function PhoneMockup() {
   return (
     <div className="relative mx-auto w-[260px] glass-strong rounded-[2.5rem] p-3 depth">
       {/* Notch */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 w-24 h-5 rounded-full bg-[color:var(--glass-border)] z-10" />
-      <div className="rounded-[2rem] overflow-hidden bg-[color:var(--c-base-2)] h-[520px] flex flex-col">
+      <div className="absolute top-3 left-1/2 -translate-x-1/2 w-24 h-5 rounded-full bg-(--glass-border) z-10" />
+      <div className="rounded-[2rem] overflow-hidden bg-base-2 h-[520px] flex flex-col">
         {/* App header */}
         <div className="px-5 pt-8 pb-4">
           <p className="text-[11px] text-ink-faint">Hola, Juana</p>
@@ -88,7 +88,7 @@ export function PhoneMockup() {
             const Icon = f.icon
             return (
               <div key={f.title} className="glass rounded-2xl p-3 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl glass-strong flex items-center justify-center flex-shrink-0">
+                <div className="w-9 h-9 rounded-xl glass-strong flex items-center justify-center shrink-0">
                   <Icon size={16} className={f.tone} strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0">
@@ -100,10 +100,10 @@ export function PhoneMockup() {
           })}
         </div>
         {/* Tab bar */}
-        <div className="flex items-center justify-around px-6 py-4 border-t border-[color:var(--glass-border)]">
+        <div className="flex items-center justify-around px-6 py-4 border-t border-(--glass-border)">
           {['Inicio', 'Incidencias', 'Docs', 'Ajustes'].map((t, i) => (
             <div key={t} className="flex flex-col items-center gap-1">
-              <span className={`w-5 h-5 rounded-md ${i === 0 ? 'bg-brand' : 'bg-[color:var(--glass-border)]'}`} />
+              <span className={`w-5 h-5 rounded-md ${i === 0 ? 'bg-brand' : 'bg-(--glass-border)'}`} />
               <span className={`text-[8px] ${i === 0 ? 'text-brand font-medium' : 'text-ink-faint'}`}>{t}</span>
             </div>
           ))}

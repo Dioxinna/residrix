@@ -17,7 +17,7 @@ export function UsagePanel({ resumen }: { resumen: AIUsageSummary }) {
   const mes = MES[resumen.mes - 1] ?? ''
 
   return (
-    <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-5 mb-6">
+    <section className="bg-surface border border-(--glass-border) rounded-xl px-6 py-5 mb-6">
       <header className="flex items-center gap-2 mb-3 flex-wrap">
         <Activity size={15} className="text-brand" strokeWidth={2} />
         <h2 className="text-ink text-sm font-semibold">Consumo de IA en {mes}</h2>

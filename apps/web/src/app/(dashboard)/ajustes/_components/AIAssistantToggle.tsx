@@ -31,9 +31,9 @@ export function AIAssistantToggle({ initialEnabled }: { initialEnabled: boolean 
   }
 
   return (
-    <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6 mb-6">
+    <section className="bg-surface border border-(--glass-border) rounded-xl p-6 mb-6">
       <div className="flex items-start gap-4">
-        <div className="w-10 h-10 rounded-lg bg-violet-500/15 border border-violet-500/30 flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-lg bg-violet-500/15 border border-violet-500/30 flex items-center justify-center shrink-0">
           <Sparkles size={18} className="text-brand" strokeWidth={1.75} />
         </div>
         <div className="flex-1 min-w-0">
@@ -44,8 +44,8 @@ export function AIAssistantToggle({ initialEnabled }: { initialEnabled: boolean 
               disabled={pending}
               role="switch"
               aria-checked={enabled}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--c-violet)] ${
-                enabled ? 'bg-brand' : 'bg-[color:var(--glass-border)]'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet ${
+                enabled ? 'bg-brand' : 'bg-(--glass-border)'
               }`}
             >
               <span

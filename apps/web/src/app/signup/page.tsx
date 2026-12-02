@@ -63,7 +63,7 @@ export default function SignupPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="glass rounded-2xl p-6 border border-[color:var(--glass-border)] space-y-4"
+          className="glass rounded-2xl p-6 border border-(--glass-border) space-y-4"
         >
           <Section title="Tu despacho">
             <Field label="Nombre del despacho">
@@ -73,7 +73,7 @@ export default function SignupPage() {
                 value={firmName}
                 onChange={(e) => setFirmName(e.target.value)}
                 placeholder="Administraciones García"
-                className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
               />
             </Field>
             <Field label="Teléfono (opcional)">
@@ -82,7 +82,7 @@ export default function SignupPage() {
                 value={firmPhone}
                 onChange={(e) => setFirmPhone(e.target.value)}
                 placeholder="+34 600 000 000"
-                className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
               />
             </Field>
           </Section>
@@ -95,7 +95,7 @@ export default function SignupPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Ana García"
-                className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
               />
             </Field>
             <Field label="Email">
@@ -105,7 +105,7 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@despacho.es"
-                className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
               />
             </Field>
             <Field label="Contraseña (mínimo 8 caracteres)">
@@ -116,7 +116,7 @@ export default function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
               />
             </Field>
           </Section>

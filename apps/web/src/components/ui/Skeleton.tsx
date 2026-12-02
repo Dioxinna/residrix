@@ -1,17 +1,17 @@
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse bg-[color:var(--glass-border)] rounded ${className}`} />
+  return <div className={`animate-pulse bg-(--glass-border) rounded ${className}`} />
 }
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg overflow-hidden">
-      <div className="px-4 py-3 flex gap-4 border-b border-[color:var(--glass-border)]">
+    <div className="bg-surface border border-(--glass-border) rounded-lg overflow-hidden">
+      <div className="px-4 py-3 flex gap-4 border-b border-(--glass-border)">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-3 w-32" />
         <Skeleton className="h-3 w-20" />
         <Skeleton className="h-3 w-16 ml-auto" />
       </div>
-      <div className="divide-y divide-[color:var(--glass-border)]">
+      <div className="divide-y divide-(--glass-border)">
         {Array.from({ length: rows }).map((_, i) => (
           <div key={i} className="px-4 py-4 flex items-center gap-4">
             <Skeleton className="h-4 w-40" />
@@ -46,7 +46,7 @@ export function StatsSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className={`grid grid-cols-2 ${GRID_COLS[count] ?? 'lg:grid-cols-4'} gap-4 mb-8`}>
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-5">
+        <div key={i} className="bg-surface border border-(--glass-border) rounded-xl p-5">
           <Skeleton className="h-3 w-24 mb-3" />
           <Skeleton className="h-8 w-16" />
         </div>

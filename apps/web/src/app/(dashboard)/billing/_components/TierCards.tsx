@@ -61,7 +61,7 @@ export function TierCards({
   return (
     <>
       {currentTier === null && (
-        <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg p-4 mb-4 flex items-center gap-3 flex-wrap">
+        <div className="bg-surface border border-(--glass-border) rounded-lg p-4 mb-4 flex items-center gap-3 flex-wrap">
           <label className="text-sm text-ink-soft">Cuántas comunidades quieres gestionar:</label>
           <input
             type="number"
@@ -69,7 +69,7 @@ export function TierCards({
             value={quantity}
             onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
             disabled={pending}
-            className="w-20 bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+            className="w-20 bg-surface border border-(--glass-border) rounded px-3 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-violet"
           />
           <span className="text-xs text-ink-faint">Puedes cambiar la cantidad luego desde el portal.</span>
         </div>
@@ -92,7 +92,7 @@ export function TierCards({
               className={`relative rounded-xl border p-5 flex flex-col ${
                 isCurrent
                   ? 'bg-violet-500/5 border-brand ring-2 ring-brand'
-                  : 'bg-[color:var(--c-surface)] border-[color:var(--glass-border)]'
+                  : 'bg-surface border-(--glass-border)'
               }`}
             >
               {isCurrent && (
@@ -123,7 +123,7 @@ export function TierCards({
                 disabled={pending || isCurrent}
                 className={`w-full text-sm font-medium px-4 py-2 rounded ${
                   isCurrent
-                    ? 'bg-[color:var(--glass-border)] text-ink-faint cursor-not-allowed'
+                    ? 'bg-(--glass-border) text-ink-faint cursor-not-allowed'
                     : 'bg-brand hover:bg-brand-soft disabled:opacity-50 text-white'
                 }`}
               >

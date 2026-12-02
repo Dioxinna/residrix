@@ -59,7 +59,7 @@ export function Modal({ open, onClose, title, children, className, busy }: Modal
             type="button"
             onClick={() => !busy && onClose()}
             aria-label="Cerrar"
-            className="-mr-1 -mt-1 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-ink-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+            className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-violet"
           >
             <X size={18} />
           </button>

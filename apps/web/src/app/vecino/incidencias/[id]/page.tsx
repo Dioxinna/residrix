@@ -77,7 +77,7 @@ export default async function ResidentIncidenciaDetailPage({ params }: PageProps
           </div>
         </header>
 
-        <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6">
+        <section className="bg-surface border border-(--glass-border) rounded-xl p-6">
           <h2 className="text-ink-soft text-xs font-semibold uppercase tracking-wide mb-3">Descripción</h2>
           <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-wrap">{inc.description}</p>
           <PhotoGallery urls={[...photoUrls, ...externalUrls]} subject="la incidencia" />

@@ -59,7 +59,7 @@ export default async function DocumentosPage({ searchParams }: PageProps) {
         <select
           name="community"
           defaultValue={filters.community ?? ''}
-          className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+          className="bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-violet"
         >
           <option value="">Todas las comunidades</option>
           {(communities ?? []).map((c) => (
@@ -69,7 +69,7 @@ export default async function DocumentosPage({ searchParams }: PageProps) {
         <select
           name="category"
           defaultValue={filters.category ?? ''}
-          className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+          className="bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-violet"
         >
           <option value="">Todas las categorías</option>
           {CATEGORIES.map((c) => (
@@ -78,7 +78,7 @@ export default async function DocumentosPage({ searchParams }: PageProps) {
         </select>
         <button
           type="submit"
-          className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] hover:bg-[color:var(--glass-border)] text-ink text-sm px-4 py-2 rounded"
+          className="bg-surface border border-(--glass-border) hover:bg-(--glass-border) text-ink text-sm px-4 py-2 rounded"
         >
           Filtrar
         </button>

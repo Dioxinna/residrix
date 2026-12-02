@@ -71,7 +71,7 @@ export default async function AsistenteIaPage() {
       <UsagePanel resumen={resumenIA} />
 
       {groups.length === 0 && (
-        <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-16 text-center">
+        <div className="bg-surface border border-(--glass-border) rounded-xl px-6 py-16 text-center">
           <p className="text-ink-soft text-sm">No hay incidencias abiertas que revisar.</p>
         </div>
       )}

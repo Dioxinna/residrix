@@ -35,7 +35,7 @@ export default function LoginPage() {
           <p className="text-ink-soft text-sm">Entra a tu comunidad</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="glass rounded-2xl p-6 border border-[color:var(--glass-border)] space-y-4">
+        <form onSubmit={handleSubmit} className="glass rounded-2xl p-6 border border-(--glass-border) space-y-4">
           <div>
             <label className="block text-sm font-medium text-ink-soft mb-1.5">Email</label>
             <input
@@ -44,7 +44,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tu@email.com"
-              className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+              className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
             />
           </div>
           <div>
@@ -55,7 +55,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full glass-strong border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+              className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
             />
           </div>
           <button

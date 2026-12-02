@@ -100,9 +100,9 @@ export function DocumentsList({ documents }: { documents: Document[] }) {
 
   return (
     <>
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg overflow-x-auto">
+    <div className="bg-surface border border-(--glass-border) rounded-lg overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="bg-[color:var(--c-surface)] text-ink-faint text-xs uppercase tracking-wide">
+        <thead className="bg-surface text-ink-faint text-xs uppercase tracking-wide">
           <tr>
             <th className="text-left px-4 py-3 font-medium">Nombre</th>
             <th className="text-left px-4 py-3 font-medium">Comunidad</th>
@@ -113,7 +113,7 @@ export function DocumentsList({ documents }: { documents: Document[] }) {
             <th className="text-right px-4 py-3 font-medium">Acciones</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[color:var(--glass-border)]">
+        <tbody className="divide-y divide-(--glass-border)">
           {documents.map((doc) => {
             const isPending = pendingId === doc.id || pending
             return (

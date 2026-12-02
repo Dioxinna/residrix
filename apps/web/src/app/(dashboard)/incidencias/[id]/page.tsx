@@ -137,7 +137,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6">
+          <section className="bg-surface border border-(--glass-border) rounded-xl p-6">
             <h2 className="text-ink font-semibold text-sm mb-3">Descripción</h2>
             <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-wrap">{inc.description}</p>
             <PhotoGallery urls={[...photoUrls, ...externalUrls]} subject="la incidencia" />
@@ -164,7 +164,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
           )}
 
           {inc.ai_suggested_provider && inc.ai_suggested_provider in PROVIDER_LABEL && (
-            <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6">
+            <section className="bg-surface border border-(--glass-border) rounded-xl p-6">
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-amber-700 dark:text-amber-300 text-xs font-semibold uppercase tracking-wide">
                   Proveedor sugerido: {PROVIDER_LABEL[inc.ai_suggested_provider as ProviderType]}
@@ -183,7 +183,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
                   </a>
                 </div>
               ) : (
-                <ul className="divide-y divide-[color:var(--glass-border)] -mx-6">
+                <ul className="divide-y divide-(--glass-border) -mx-6">
                   {suggestedProviders.map((p) => (
                     <li key={p.id} className="px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
                       <div className="min-w-0">
@@ -219,12 +219,12 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
         </div>
 
         <div className="space-y-4">
-          <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-5">
+          <section className="bg-surface border border-(--glass-border) rounded-xl p-5">
             <h3 className="text-ink font-semibold text-sm mb-3">Cambiar estado</h3>
             <StatusSelector incidenceId={id} currentStatus={inc.status as IncidenceStatus} />
           </section>
 
-          <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-5 space-y-3">
+          <section className="bg-surface border border-(--glass-border) rounded-xl p-5 space-y-3">
             <h3 className="text-ink font-semibold text-sm">Vecino</h3>
             <div className="text-sm space-y-1">
               <p className="text-ink-soft">{reporter?.full_name ?? 'Usuario eliminado'}</p>
@@ -233,7 +233,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
             </div>
           </section>
 
-          <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-5 space-y-2">
+          <section className="bg-surface border border-(--glass-border) rounded-xl p-5 space-y-2">
             <h3 className="text-ink font-semibold text-sm">Detalles</h3>
             <div className="text-sm space-y-2">
               <div className="flex justify-between">

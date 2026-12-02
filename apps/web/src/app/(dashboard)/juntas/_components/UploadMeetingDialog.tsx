@@ -112,7 +112,7 @@ export function UploadMeetingDialog({
               value={communityId}
               onChange={(e) => setCommunityId(e.target.value)}
               disabled={pending}
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-violet"
             >
               {communities.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -128,7 +128,7 @@ export function UploadMeetingDialog({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Junta extraordinaria marzo 2026"
               disabled={pending}
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-violet"
             />
           </Field>
 
@@ -139,7 +139,7 @@ export function UploadMeetingDialog({
               value={meetingDate}
               onChange={(e) => setMeetingDate(e.target.value)}
               disabled={pending}
-              className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-violet"
             />
           </Field>
 
@@ -151,7 +151,7 @@ export function UploadMeetingDialog({
               accept="audio/*,.mp3,.m4a,.mp4,.wav,.webm,.ogg,.flac"
               onChange={onFileChange}
               disabled={pending}
-              className="w-full text-xs text-ink-soft file:mr-3 file:rounded file:border-0 file:bg-brand file:hover:bg-brand-soft file:text-white file:text-xs file:font-medium file:px-3 file:py-1.5 focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+              className="w-full text-xs text-ink-soft file:mr-3 file:rounded file:border-0 file:bg-brand file:hover:bg-brand-soft file:text-white file:text-xs file:font-medium file:px-3 file:py-1.5 focus-visible:outline-2 focus-visible:outline-violet"
             />
             {fileName && fileSize !== null && (
               <p className="text-xs text-ink-faint mt-1.5">

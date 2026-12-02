@@ -5,11 +5,11 @@ export default function Loading() {
     <div className="p-8">
       <PageHeaderSkeleton />
       <StatsSkeleton />
-      <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl">
-        <div className="px-6 py-4 border-b border-[color:var(--glass-border)]">
+      <div className="bg-surface border border-(--glass-border) rounded-xl">
+        <div className="px-6 py-4 border-b border-(--glass-border)">
           <Skeleton className="h-4 w-40" />
         </div>
-        <div className="divide-y divide-[color:var(--glass-border)]">
+        <div className="divide-y divide-(--glass-border)">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="px-6 py-4 flex items-center gap-4">
               <div className="flex-1">

@@ -58,7 +58,7 @@ function IncidenceCard({ incidence }: { incidence: IncidenceItem }) {
   return (
     <Link
       href={`/vecino/incidencias/${incidence.id}`}
-      className="group block bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-4 transition-colors hover:border-brand/40"
+      className="group block bg-surface border border-(--glass-border) rounded-xl p-4 transition-colors hover:border-brand/40"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -69,7 +69,7 @@ function IncidenceCard({ incidence }: { incidence: IncidenceItem }) {
             {categoryLabels[incidence.category as IncidenceCategory] ?? incidence.category}
           </p>
         </div>
-        <UrgencyBadge urgency={incidence.urgency as IncidenceUrgency} className="flex-shrink-0" />
+        <UrgencyBadge urgency={incidence.urgency as IncidenceUrgency} className="shrink-0" />
       </div>
 
       <div className="flex items-center justify-between gap-3 mt-3">
@@ -138,7 +138,7 @@ export default async function VecinoHomePage() {
       </div>
 
       {tenancy && (
-        <section className="mt-6 bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-5 py-4">
+        <section className="mt-6 bg-surface border border-(--glass-border) rounded-xl px-5 py-4">
           <h2 className="text-ink-soft text-xs uppercase tracking-wide font-semibold mb-2">
             Tu vivienda
           </h2>
@@ -167,7 +167,7 @@ export default async function VecinoHomePage() {
               return (
                 <article
                   key={ann.id}
-                  className="relative bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-hidden"
+                  className="relative bg-surface border border-(--glass-border) rounded-xl overflow-hidden"
                 >
                   <div className={`absolute left-0 top-0 bottom-0 w-1 ${styles.bar}`} />
                   <div className="pl-5 pr-4 py-4">

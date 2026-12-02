@@ -70,12 +70,12 @@ export function MessageThread({ incidenceId, initialMessages, aiResponse }: Prop
   }
 
   return (
-    <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-hidden">
-      <div className="px-6 py-4 border-b border-[color:var(--glass-border)]">
+    <section className="bg-surface border border-(--glass-border) rounded-xl overflow-hidden">
+      <div className="px-6 py-4 border-b border-(--glass-border)">
         <h2 className="text-ink font-semibold text-sm">Mensajes ({messages.length})</h2>
       </div>
 
-      <div className="divide-y divide-[color:var(--glass-border)] max-h-96 overflow-y-auto">
+      <div className="divide-y divide-(--glass-border) max-h-96 overflow-y-auto">
         {messages.length === 0 && (
           <p className="px-6 py-8 text-center text-ink-faint text-sm">No hay mensajes aún</p>
         )}
@@ -98,13 +98,13 @@ export function MessageThread({ incidenceId, initialMessages, aiResponse }: Prop
         <div ref={bottomRef} />
       </div>
 
-      <div className="px-6 py-4 border-t border-[color:var(--glass-border)] space-y-3">
+      <div className="px-6 py-4 border-t border-(--glass-border) space-y-3">
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Escribe un mensaje al vecino..."
           rows={3}
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm resize-none"
+          className="w-full bg-surface border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm resize-none"
         />
         {aiResponse && !content && (
           <button onClick={() => setContent(aiResponse)} className="text-brand text-xs hover:text-brand-soft transition-colors">

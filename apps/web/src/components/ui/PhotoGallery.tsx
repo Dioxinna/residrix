@@ -50,7 +50,7 @@ export function PhotoGallery({ urls, subject = 'la incidencia' }: Props) {
               type="button"
               onClick={() => setOpenAt(index)}
               aria-label={`Ampliar ${label(index).toLowerCase()}`}
-              className="block overflow-hidden rounded-lg border border-[color:var(--glass-border)] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+              className="block overflow-hidden rounded-lg border border-(--glass-border) transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-violet"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

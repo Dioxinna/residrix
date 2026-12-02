@@ -50,8 +50,8 @@ export function GroupCard({
   const sola = incidences.length === 1 ? first : null
 
   return (
-    <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-hidden">
-      <header className="px-6 py-4 border-b border-[color:var(--glass-border)] flex items-start justify-between gap-4 flex-wrap">
+    <section className="bg-surface border border-(--glass-border) rounded-xl overflow-hidden">
+      <header className="px-6 py-4 border-b border-(--glass-border) flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1.5 flex-wrap">
             {categoria && (
@@ -60,7 +60,7 @@ export function GroupCard({
               </span>
             )}
             {groupKey === null && (
-              <span className="text-[10px] uppercase tracking-wide font-bold text-ink-soft bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] px-1.5 py-0.5 rounded">
+              <span className="text-[10px] uppercase tracking-wide font-bold text-ink-soft bg-surface border border-(--glass-border) px-1.5 py-0.5 rounded">
                 Sin agrupar
               </span>
             )}
@@ -87,7 +87,7 @@ export function GroupCard({
         </div>
       </header>
 
-      <ul className="divide-y divide-[color:var(--glass-border)]">
+      <ul className="divide-y divide-(--glass-border)">
         {visible.map((inc) => (
           <IncidenceRow key={inc.id} inc={inc} />
         ))}
@@ -96,7 +96,7 @@ export function GroupCard({
       {incidences.length > visible.length && (
         <button
           onClick={() => setExpanded(true)}
-          className="w-full text-center py-3 text-xs text-ink-faint hover:text-ink-soft border-t border-[color:var(--glass-border)]"
+          className="w-full text-center py-3 text-xs text-ink-faint hover:text-ink-soft border-t border-(--glass-border)"
         >
           Mostrar {incidences.length - visible.length} más
         </button>

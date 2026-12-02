@@ -42,7 +42,7 @@ export function PropertiesTable({
 
   if (filas.length === 0) {
     return (
-      <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-12 text-center">
+      <div className="bg-surface border border-(--glass-border) rounded-xl px-6 py-12 text-center">
         <p className="text-ink-soft text-sm mb-1">{emptyTitle}</p>
         <p className="text-ink-faint text-xs">{emptyHint}</p>
       </div>
@@ -50,19 +50,19 @@ export function PropertiesTable({
   }
 
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-x-auto">
+    <div className="bg-surface border border-(--glass-border) rounded-xl overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-[color:var(--glass-border)] text-ink-soft text-xs uppercase tracking-wide">
+          <tr className="border-b border-(--glass-border) text-ink-soft text-xs uppercase tracking-wide">
             <th className="px-6 py-3 text-left">Vivienda</th>
             <th className="px-6 py-3 text-left">Dónde</th>
             <th className="px-6 py-3 text-left">Propietario</th>
             <th className="px-6 py-3 text-right" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-[color:var(--glass-border)]">
+        <tbody className="divide-y divide-(--glass-border)">
           {filas.map((p) => (
-            <tr key={p.id} className="hover:bg-[color:var(--glass-border)] transition-colors">
+            <tr key={p.id} className="hover:bg-(--glass-border) transition-colors">
               <td className="px-6 py-3 text-ink font-medium">{p.unit_number}</td>
               <td className="px-6 py-3 text-ink-soft">
                 {p.community_name ?? (

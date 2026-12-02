@@ -24,7 +24,7 @@ function durationLabel(seconds: number | null): string {
 }
 
 const STATUS_STYLES: Record<string, { label: string; tone: string }> = {
-  pending: { label: 'En cola', tone: 'text-ink-soft bg-[color:var(--glass-border)] border-[color:var(--glass-border)]' },
+  pending: { label: 'En cola', tone: 'text-ink-soft bg-(--glass-border) border-(--glass-border)' },
   transcribing: { label: 'Transcribiendo', tone: 'text-brand bg-violet-500/10 border-violet-500/30' },
   transcribed: { label: 'Transcrita', tone: 'text-brand bg-violet-500/10 border-violet-500/30' },
   summarizing: { label: 'Resumiendo', tone: 'text-brand bg-violet-500/10 border-violet-500/30' },
@@ -35,7 +35,7 @@ const STATUS_STYLES: Record<string, { label: string; tone: string }> = {
 export function MeetingsTable({ meetings }: { meetings: MeetingRow[] }) {
   if (meetings.length === 0) {
     return (
-      <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-16 text-center">
+      <div className="bg-surface border border-(--glass-border) rounded-xl px-6 py-16 text-center">
         <p className="text-ink-soft text-sm mb-1">Aún no has subido ninguna junta.</p>
         <p className="text-ink-faint text-xs">Pulsa «Subir audio» para empezar.</p>
       </div>
@@ -43,9 +43,9 @@ export function MeetingsTable({ meetings }: { meetings: MeetingRow[] }) {
   }
 
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-x-auto">
+    <div className="bg-surface border border-(--glass-border) rounded-xl overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="bg-[color:var(--c-surface)] border-b border-[color:var(--glass-border)]">
+        <thead className="bg-surface border-b border-(--glass-border)">
           <tr className="text-left text-ink-faint text-xs uppercase tracking-wide">
             <th className="px-6 py-3 font-medium">Fecha</th>
             <th className="px-6 py-3 font-medium">Junta</th>
@@ -55,11 +55,11 @@ export function MeetingsTable({ meetings }: { meetings: MeetingRow[] }) {
             <th className="px-6 py-3 font-medium text-right">·</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[color:var(--glass-border)]">
+        <tbody className="divide-y divide-(--glass-border)">
           {meetings.map((m) => {
             const style = STATUS_STYLES[m.status] ?? STATUS_STYLES.pending
             return (
-              <tr key={m.id} className="hover:bg-[color:var(--glass-border)]">
+              <tr key={m.id} className="hover:bg-(--glass-border)">
                 <td className="px-6 py-3 text-ink-soft text-xs whitespace-nowrap">{dateLabel(m.meeting_date)}</td>
                 <td className="px-6 py-3">
                   <p className="text-ink">{m.title}</p>

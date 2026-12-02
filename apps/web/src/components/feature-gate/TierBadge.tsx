@@ -2,7 +2,7 @@ import type { TierKey } from '@/lib/stripe'
 import { TIER_NAME } from '@/lib/features'
 
 const STYLES: Record<TierKey, string> = {
-  base: 'bg-[color:var(--glass-border)] text-ink-soft',
+  base: 'bg-(--glass-border) text-ink-soft',
   pro: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/40',
   total: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/40',
 }

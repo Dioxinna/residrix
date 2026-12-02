@@ -51,7 +51,7 @@ export function ExpensesTable({
 
   if (expenses.length === 0) {
     return (
-      <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-16 text-center">
+      <div className="bg-surface border border-(--glass-border) rounded-xl px-6 py-16 text-center">
         <p className="text-ink-soft text-sm mb-2">No hay gastos registrados este mes.</p>
         <p className="text-ink-faint text-xs">Pulsa «Nuevo gasto» para empezar.</p>
       </div>
@@ -59,9 +59,9 @@ export function ExpensesTable({
   }
 
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-x-auto">
+    <div className="bg-surface border border-(--glass-border) rounded-xl overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="bg-[color:var(--c-surface)] border-b border-[color:var(--glass-border)]">
+        <thead className="bg-surface border-b border-(--glass-border)">
           <tr className="text-left text-ink-faint text-xs uppercase tracking-wide">
             <th className="px-6 py-3 font-medium">Fecha</th>
             <th className="px-6 py-3 font-medium">Descripción</th>
@@ -72,9 +72,9 @@ export function ExpensesTable({
             <th className="px-6 py-3 font-medium text-right">·</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[color:var(--glass-border)]">
+        <tbody className="divide-y divide-(--glass-border)">
           {expenses.map((e) => (
-            <tr key={e.id} className="hover:bg-[color:var(--glass-border)]">
+            <tr key={e.id} className="hover:bg-(--glass-border)">
               <td className="px-6 py-3 text-ink-soft text-xs whitespace-nowrap">{dateLabel(e.expense_date)}</td>
               <td className="px-6 py-3">
                 <p className="text-ink">{e.description}</p>

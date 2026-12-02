@@ -96,7 +96,7 @@ export function UploadDocumentDialog({ communities }: { communities: Community[]
     return (
       <button
         disabled
-        className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] text-ink-faint text-sm px-4 py-2 rounded cursor-not-allowed"
+        className="bg-surface border border-(--glass-border) text-ink-faint text-sm px-4 py-2 rounded cursor-not-allowed"
         title="Crea primero una comunidad"
       >
         Subir documento
@@ -184,7 +184,7 @@ export function UploadDocumentDialog({ communities }: { communities: Community[]
               type="file"
               required
               accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png"
-              className="w-full text-sm text-ink-soft file:mr-3 file:py-1.5 file:px-3 file:rounded file:border file:border-[color:var(--glass-border)] file:bg-[color:var(--c-surface)] file:text-ink file:text-xs focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+              className="w-full text-sm text-ink-soft file:mr-3 file:py-1.5 file:px-3 file:rounded file:border file:border-(--glass-border) file:bg-surface file:text-ink file:text-xs focus-visible:outline-2 focus-visible:outline-violet"
             />
           </Field>
 
@@ -212,7 +212,7 @@ export function UploadDocumentDialog({ communities }: { communities: Community[]
 }
 
 const INPUT_CLASS =
-  'w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]'
+  'w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus-visible:outline-2 focus-visible:outline-violet'
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

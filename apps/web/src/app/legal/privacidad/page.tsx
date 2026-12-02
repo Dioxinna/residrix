@@ -15,7 +15,7 @@ export default function PrivacidadPage() {
       <Titulo actualizado={LEGAL.ultimaActualizacion}>Política de privacidad</Titulo>
 
       <Seccion titulo="1. Quién trata tus datos">
-        <dl className="space-y-1.5 rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--c-surface)] p-4">
+        <dl className="space-y-1.5 rounded-xl border border-(--glass-border) bg-surface p-4">
           <Dato etiqueta="Responsable" valor={LEGAL.razonSocial} />
           <Dato etiqueta="Identificación fiscal (EIN)" valor={LEGAL.ein} />
           <Dato etiqueta="Domicilio" valor={LEGAL.domicilio} />
@@ -34,7 +34,7 @@ export default function PrivacidadPage() {
           Puedes dirigirte a él, en lugar de a nosotros o además de a nosotros,
           para cualquier cuestión relacionada con tus datos:
         </p>
-        <dl className="space-y-1.5 rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--c-surface)] p-4">
+        <dl className="space-y-1.5 rounded-xl border border-(--glass-border) bg-surface p-4">
           <Dato etiqueta="Representante" valor={REPRESENTANTE_UE.nombre} />
           <Dato etiqueta="Domicilio" valor={REPRESENTANTE_UE.domicilio} />
           <Dato etiqueta="Correo" valor={REPRESENTANTE_UE.email} />
@@ -146,16 +146,16 @@ export default function PrivacidadPage() {
           Fuera de la plataforma, trabajamos con los siguientes proveedores, que
           tratan datos por cuenta nuestra bajo contrato de encargo:
         </p>
-        <div className="overflow-x-auto rounded-xl border border-[color:var(--glass-border)]">
+        <div className="overflow-x-auto rounded-xl border border-(--glass-border)">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[color:var(--c-surface)] text-xs uppercase tracking-wide text-ink-faint">
+            <thead className="bg-surface text-xs uppercase tracking-wide text-ink-faint">
               <tr>
                 <th scope="col" className="px-4 py-3 font-medium">Proveedor</th>
                 <th scope="col" className="px-4 py-3 font-medium">Para qué</th>
                 <th scope="col" className="px-4 py-3 font-medium">Dónde</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[color:var(--glass-border)]">
+            <tbody className="divide-y divide-(--glass-border)">
               {SUBENCARGADOS.map((s) => (
                 <tr key={s.nombre}>
                   <th scope="row" className="px-4 py-3 font-medium text-ink">{s.nombre}</th>

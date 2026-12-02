@@ -34,7 +34,7 @@ export function ConfirmDialog({
           type="button"
           onClick={onCancel}
           disabled={busy}
-          className="min-h-11 rounded-full px-4 text-sm font-medium text-ink-soft hover:text-ink disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[color:var(--c-violet)]"
+          className="min-h-11 rounded-full px-4 text-sm font-medium text-ink-soft hover:text-ink disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-violet"
         >
           {cancelLabel}
         </button>
@@ -45,7 +45,7 @@ export function ConfirmDialog({
           className={`min-h-11 rounded-full px-5 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 ${
             destructive
               ? 'bg-red-600 hover:bg-red-700 focus-visible:outline-red-600'
-              : 'bg-brand hover:bg-brand-soft focus-visible:outline-[color:var(--c-violet)]'
+              : 'bg-brand hover:bg-brand-soft focus-visible:outline-violet'
           }`}
         >
           {busy ? 'Procesando…' : confirmLabel}

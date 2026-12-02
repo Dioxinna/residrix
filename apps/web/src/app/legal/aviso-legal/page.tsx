@@ -19,7 +19,7 @@ export default function AvisoLegalPage() {
           con el mismo alcance que exige el artículo 10 de la Ley 34/2002 a los
           prestadores de servicios de la sociedad de la información:
         </p>
-        <dl className="space-y-1.5 rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--c-surface)] p-4">
+        <dl className="space-y-1.5 rounded-xl border border-(--glass-border) bg-surface p-4">
           <Dato etiqueta="Titular" valor={LEGAL.razonSocial} />
           <Dato etiqueta="Identificación fiscal (EIN)" valor={LEGAL.ein} />
           <Dato etiqueta="Domicilio" valor={LEGAL.domicilio} />

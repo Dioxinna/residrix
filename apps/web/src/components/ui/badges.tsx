@@ -14,7 +14,7 @@ const statusConfig: Record<IncidenceStatus, { label: string; className: string }
   in_progress:      { label: 'En progreso',      className: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30' },
   pending_neighbor: { label: 'Pdte. vecino',     className: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border-yellow-500/30' },
   resolved:         { label: 'Resuelta',         className: 'bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/30' },
-  closed:           { label: 'Cerrada',          className: 'bg-[color:var(--glass-border)] text-ink-soft border-[color:var(--glass-border)]' },
+  closed:           { label: 'Cerrada',          className: 'bg-(--glass-border) text-ink-soft border-(--glass-border)' },
 }
 
 interface BadgeProps {

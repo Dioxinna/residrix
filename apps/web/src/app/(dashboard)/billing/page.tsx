@@ -12,11 +12,11 @@ const STATUS_LABEL: Record<string, { label: string; tone: string }> = {
   active: { label: 'Activa', tone: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10' },
   trialing: { label: 'En prueba', tone: 'text-brand bg-violet-500/10' },
   past_due: { label: 'Pago pendiente', tone: 'text-amber-700 dark:text-amber-300 bg-amber-500/10' },
-  canceled: { label: 'Cancelada', tone: 'text-ink-faint bg-[color:var(--glass-border)]' },
+  canceled: { label: 'Cancelada', tone: 'text-ink-faint bg-(--glass-border)' },
   incomplete: { label: 'Incompleta', tone: 'text-amber-700 dark:text-amber-300 bg-amber-500/10' },
-  incomplete_expired: { label: 'Expirada', tone: 'text-ink-faint bg-[color:var(--glass-border)]' },
+  incomplete_expired: { label: 'Expirada', tone: 'text-ink-faint bg-(--glass-border)' },
   unpaid: { label: 'Impagada', tone: 'text-red-600 dark:text-red-400 bg-red-500/10' },
-  paused: { label: 'Pausada', tone: 'text-ink-faint bg-[color:var(--glass-border)]' },
+  paused: { label: 'Pausada', tone: 'text-ink-faint bg-(--glass-border)' },
 }
 
 interface PageProps {
@@ -86,12 +86,12 @@ export default async function BillingPage({ searchParams }: PageProps) {
         </div>
       )}
       {params.status === 'cancel' && (
-        <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-4 py-3 mb-6 text-sm text-ink-soft">
+        <div className="bg-surface border border-(--glass-border) rounded-lg px-4 py-3 mb-6 text-sm text-ink-soft">
           Has cancelado el pago. Puedes retomarlo cuando quieras.
         </div>
       )}
 
-      <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6 mb-8">
+      <section className="bg-surface border border-(--glass-border) rounded-xl p-6 mb-8">
         <div className="flex items-start justify-between mb-4">
           <div>
             <p className="text-xs text-ink-faint uppercase tracking-wide mb-1">Estado actual</p>
@@ -101,7 +101,7 @@ export default async function BillingPage({ searchParams }: PageProps) {
                   {statusBadge.label}
                 </span>
               ) : (
-                <span className="text-xs font-semibold px-2 py-0.5 rounded text-ink-soft bg-[color:var(--glass-border)]">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded text-ink-soft bg-(--glass-border)">
                   Sin suscripción
                 </span>
               )}
@@ -118,7 +118,7 @@ export default async function BillingPage({ searchParams }: PageProps) {
           {firm?.stripe_customer_id && <PortalButton />}
         </div>
 
-        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[color:var(--glass-border)]">
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-(--glass-border)">
           <Stat label="Comunidades en plan" value={isActive ? `${quantity}` : 'Gratis (1)'} />
           <Stat label="Usadas" value={`${used}`} />
           <Stat

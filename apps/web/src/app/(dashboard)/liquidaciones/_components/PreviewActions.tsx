@@ -58,7 +58,7 @@ export function PreviewActions({
         <button
           onClick={downloadCsv}
           disabled={downloading}
-          className="inline-flex items-center gap-1.5 bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] hover:bg-[color:var(--glass-border)] text-ink text-sm font-medium px-3 py-1.5 rounded disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 bg-surface border border-(--glass-border) hover:bg-(--glass-border) text-ink text-sm font-medium px-3 py-1.5 rounded disabled:opacity-50"
         >
           <Download size={14} /> {downloading ? 'Generando…' : 'CSV'}
         </button>

@@ -12,7 +12,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-16 flex flex-col items-center text-center">
+    <div className="bg-surface border border-(--glass-border) rounded-xl px-6 py-16 flex flex-col items-center text-center">
       <div className="w-14 h-14 rounded-2xl bg-brand/10 flex items-center justify-center mb-4">
         <Icon size={26} strokeWidth={1.5} className="text-brand" />
       </div>

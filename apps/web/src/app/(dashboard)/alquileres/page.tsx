@@ -189,7 +189,7 @@ export default async function AlquileresPage() {
 
 function Stat({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-5 py-4">
+    <div className="bg-surface border border-(--glass-border) rounded-xl px-5 py-4">
       <p className="text-ink-faint text-xs mb-1">{label}</p>
       <p
         className={`text-xl font-semibold tabular-nums ${

@@ -124,8 +124,8 @@ export function ResidentMessageThread({ incidenceId, userId }: Props) {
   const canSend = !!content.trim() && !sending
 
   return (
-    <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-hidden">
-      <div className="px-5 py-4 border-b border-[color:var(--glass-border)]">
+    <section className="bg-surface border border-(--glass-border) rounded-xl overflow-hidden">
+      <div className="px-5 py-4 border-b border-(--glass-border)">
         <h2 className="text-ink font-semibold text-sm">
           Mensajes{loading ? '' : ` (${messages.length})`}
         </h2>
@@ -148,7 +148,7 @@ export function ResidentMessageThread({ incidenceId, userId }: Props) {
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
                       isOwn
                         ? 'bg-brand text-white'
-                        : 'bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] text-ink'
+                        : 'bg-surface border border-(--glass-border) text-ink'
                     }`}
                   >
                     {msg.content}
@@ -165,7 +165,7 @@ export function ResidentMessageThread({ incidenceId, userId }: Props) {
         )}
       </div>
 
-      <div className="px-5 py-4 border-t border-[color:var(--glass-border)] space-y-3">
+      <div className="px-5 py-4 border-t border-(--glass-border) space-y-3">
         <label htmlFor="resident-message" className="sr-only">Escribe un mensaje</label>
         <textarea
           id="resident-message"
@@ -173,7 +173,7 @@ export function ResidentMessageThread({ incidenceId, userId }: Props) {
           onChange={(e) => setContent(e.target.value)}
           placeholder="Escribe un mensaje al administrador..."
           rows={3}
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
+          className="w-full bg-surface border border-(--glass-border) rounded-lg px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
         />
         <div className="flex justify-end">
           <button

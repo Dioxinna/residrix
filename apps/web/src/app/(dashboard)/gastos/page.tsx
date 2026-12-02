@@ -197,7 +197,7 @@ function CommunityFilter({
               className={`text-xs px-2.5 py-1 rounded border ${
                 active
                   ? 'bg-brand/15 border-brand/40 text-ink'
-                  : 'bg-[color:var(--c-surface)] border-[color:var(--glass-border)] text-ink-soft hover:text-ink hover:border-[color:var(--glass-border)]'
+                  : 'bg-surface border-(--glass-border) text-ink-soft hover:text-ink hover:border-(--glass-border)'
               }`}
             >
               {c.name}
@@ -225,7 +225,7 @@ function Stat({
   return (
     <div
       className={`rounded-xl border px-4 py-3 ${
-        accent ? 'bg-brand/5 border-brand/30' : 'bg-[color:var(--c-surface)] border-[color:var(--glass-border)]'
+        accent ? 'bg-brand/5 border-brand/30' : 'bg-surface border-(--glass-border)'
       }`}
     >
       <p className="text-[10px] uppercase tracking-wide text-ink-faint mb-1">{label}</p>

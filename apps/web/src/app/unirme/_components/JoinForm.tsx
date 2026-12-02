@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
 
 const INPUT_CLASS =
-  'w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500'
+  'w-full bg-surface border border-(--glass-border) rounded-lg px-3 py-2.5 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500'
 
 export function JoinForm({ initialCode }: { initialCode: string }) {
   const router = useRouter()
@@ -80,7 +80,7 @@ export function JoinForm({ initialCode }: { initialCode: string }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="glass rounded-2xl p-6 border border-[color:var(--glass-border)] space-y-4"
+      className="glass rounded-2xl p-6 border border-(--glass-border) space-y-4"
     >
       <p className="text-sm text-ink-soft">
         Crea tu cuenta con el código de invitación que te ha enviado tu administrador de fincas.

@@ -59,7 +59,7 @@ export function PendingList({
 
   if (grupos.length === 0) {
     return (
-      <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-6 py-16 text-center">
+      <div className="bg-surface border border-(--glass-border) rounded-xl px-6 py-16 text-center">
         <p className="text-ink-soft text-sm mb-1">No hay nada pendiente de vincular.</p>
         <p className="text-ink-faint text-xs">
           Lo que llegue de un remitente ya conocido se convierte en incidencia sin pasar por aquí.
@@ -132,11 +132,11 @@ function SenderCard({ grupo, communities }: { grupo: Grupo; communities: Communi
   }
 
   return (
-    <section className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl overflow-hidden">
-      <header className="px-6 py-4 border-b border-[color:var(--glass-border)] flex items-center gap-2 flex-wrap">
+    <section className="bg-surface border border-(--glass-border) rounded-xl overflow-hidden">
+      <header className="px-6 py-4 border-b border-(--glass-border) flex items-center gap-2 flex-wrap">
         <Icono size={15} className="text-brand" strokeWidth={2} />
         <span className="text-ink text-sm font-semibold">{quien}</span>
-        <span className="text-[10px] uppercase tracking-wide font-bold text-ink-soft bg-[color:var(--glass-border)] px-1.5 py-0.5 rounded">
+        <span className="text-[10px] uppercase tracking-wide font-bold text-ink-soft bg-(--glass-border) px-1.5 py-0.5 rounded">
           {etiqueta}
         </span>
         <span className="text-xs text-ink-faint">
@@ -144,7 +144,7 @@ function SenderCard({ grupo, communities }: { grupo: Grupo; communities: Communi
         </span>
       </header>
 
-      <ul className="divide-y divide-[color:var(--glass-border)]">
+      <ul className="divide-y divide-(--glass-border)">
         {grupo.mensajes.map((m) => (
           <li key={m.id} className="px-6 py-3">
             <p className="text-ink text-sm leading-relaxed whitespace-pre-wrap">
@@ -159,7 +159,7 @@ function SenderCard({ grupo, communities }: { grupo: Grupo; communities: Communi
                     key={url}
                     src={url}
                     alt={`Foto ${i + 1} de ${quien}`}
-                    className="w-20 h-20 object-cover rounded-lg border border-[color:var(--glass-border)]"
+                    className="w-20 h-20 object-cover rounded-lg border border-(--glass-border)"
                   />
                 ))}
               </div>
@@ -182,7 +182,7 @@ function SenderCard({ grupo, communities }: { grupo: Grupo; communities: Communi
         ))}
       </ul>
 
-      <div className="px-6 py-4 border-t border-[color:var(--glass-border)] bg-brand/5 flex items-end gap-3 flex-wrap">
+      <div className="px-6 py-4 border-t border-(--glass-border) bg-brand/5 flex items-end gap-3 flex-wrap">
         <div className="flex-1 min-w-48">
           <label
             htmlFor={`com-${grupo.identifier}`}
@@ -194,7 +194,7 @@ function SenderCard({ grupo, communities }: { grupo: Grupo; communities: Communi
             id={`com-${grupo.identifier}`}
             value={communityId}
             onChange={(e) => setCommunityId(e.target.value)}
-            className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2 text-ink text-sm"
+            className="w-full bg-surface border border-(--glass-border) rounded-lg px-3 py-2 text-ink text-sm"
           >
             {communities.length === 0 && <option value="">Sin comunidades</option>}
             {communities.map((c) => (
@@ -218,7 +218,7 @@ function SenderCard({ grupo, communities }: { grupo: Grupo; communities: Communi
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             placeholder="Juana, 2ºC"
-            className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-lg px-3 py-2 text-ink text-sm"
+            className="w-full bg-surface border border-(--glass-border) rounded-lg px-3 py-2 text-ink text-sm"
           />
         </div>
 

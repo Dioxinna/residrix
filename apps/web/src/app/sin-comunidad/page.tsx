@@ -4,7 +4,7 @@ import { LogoutButton } from '@/app/(dashboard)/_components/LogoutButton'
 export default function SinComunidadPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-[var(--radius-glass)] border border-[color:var(--glass-border)] bg-[color:var(--c-surface)] p-8 text-center">
+      <div className="w-full max-w-md rounded-[var(--radius-glass)] border border-(--glass-border) bg-surface p-8 text-center">
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10">
           <Building2 size={26} strokeWidth={1.5} className="text-brand" />
         </div>

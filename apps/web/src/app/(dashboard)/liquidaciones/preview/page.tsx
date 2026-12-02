@@ -113,7 +113,7 @@ export default async function LiquidacionPreviewPage({ searchParams }: PageProps
         />
 
         {/* HEADER */}
-        <header className="border-b border-[color:var(--glass-border)] pb-5 mb-6">
+        <header className="border-b border-(--glass-border) pb-5 mb-6">
           <div className="flex items-start justify-between flex-wrap gap-3">
             <div>
               <p className="text-[10px] uppercase tracking-widest text-ink-faint print-muted mb-1">Informe de gastos</p>
@@ -147,8 +147,8 @@ export default async function LiquidacionPreviewPage({ searchParams }: PageProps
           {categoryRows.length === 0 ? (
             <p className="text-sm text-ink-faint italic">Sin gastos en este periodo.</p>
           ) : (
-            <table className="w-full text-sm border border-[color:var(--glass-border)] rounded overflow-hidden">
-              <thead className="bg-[color:var(--c-surface)] border-b border-[color:var(--glass-border)]">
+            <table className="w-full text-sm border border-(--glass-border) rounded overflow-hidden">
+              <thead className="bg-surface border-b border-(--glass-border)">
                 <tr className="text-left text-ink-faint text-xs uppercase tracking-wide">
                   <th className="px-4 py-2 font-medium">Categoría</th>
                   <th className="px-4 py-2 font-medium text-right">Nº gastos</th>
@@ -156,7 +156,7 @@ export default async function LiquidacionPreviewPage({ searchParams }: PageProps
                   <th className="px-4 py-2 font-medium text-right">% del periodo</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[color:var(--glass-border)]">
+              <tbody className="divide-y divide-(--glass-border)">
                 {categoryRows.map((r) => (
                   <tr key={r.category}>
                     <td className="px-4 py-2 text-ink">
@@ -170,7 +170,7 @@ export default async function LiquidacionPreviewPage({ searchParams }: PageProps
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="bg-[color:var(--c-surface)] border-t border-[color:var(--glass-border)]">
+              <tfoot className="bg-surface border-t border-(--glass-border)">
                 <tr>
                   <td className="px-4 py-2 text-ink font-semibold uppercase text-xs tracking-wide">Total</td>
                   <td className="px-4 py-2 text-right text-ink-soft tabular-nums">{rows.length}</td>
@@ -186,8 +186,8 @@ export default async function LiquidacionPreviewPage({ searchParams }: PageProps
         {rows.length > 0 && (
           <section className="mb-8">
             <h2 className="text-sm font-semibold text-ink uppercase tracking-wide mb-3">Detalle</h2>
-            <table className="w-full text-sm border border-[color:var(--glass-border)] rounded overflow-hidden">
-              <thead className="bg-[color:var(--c-surface)] border-b border-[color:var(--glass-border)]">
+            <table className="w-full text-sm border border-(--glass-border) rounded overflow-hidden">
+              <thead className="bg-surface border-b border-(--glass-border)">
                 <tr className="text-left text-ink-faint text-xs uppercase tracking-wide">
                   <th className="px-3 py-2 font-medium">Fecha</th>
                   <th className="px-3 py-2 font-medium">Descripción</th>
@@ -197,7 +197,7 @@ export default async function LiquidacionPreviewPage({ searchParams }: PageProps
                   <th className="px-3 py-2 font-medium text-right">Importe</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[color:var(--glass-border)]">
+              <tbody className="divide-y divide-(--glass-border)">
                 {rows.map((e) => (
                   <tr key={e.id}>
                     <td className="px-3 py-2 text-ink-soft text-xs whitespace-nowrap">{formatDateEs(e.expense_date)}</td>
@@ -224,7 +224,7 @@ export default async function LiquidacionPreviewPage({ searchParams }: PageProps
         )}
 
         {/* FOOTER */}
-        <footer className="border-t border-[color:var(--glass-border)] pt-4 text-xs text-ink-faint print-muted">
+        <footer className="border-t border-(--glass-border) pt-4 text-xs text-ink-faint print-muted">
           <p>
             Informe generado automáticamente por Residrix a partir del registro de gastos de la comunidad.
             Este documento refleja únicamente los gastos registrados; los ingresos por cuotas se gestionan al margen.
@@ -239,7 +239,7 @@ function Stat({ label, value, tone, accent }: { label: string; value: string; to
   return (
     <div
       className={`rounded-xl border px-4 py-3 ${
-        accent ? 'bg-violet-500/5 border-violet-500/30' : 'bg-[color:var(--c-surface)] border-[color:var(--glass-border)]'
+        accent ? 'bg-violet-500/5 border-violet-500/30' : 'bg-surface border-(--glass-border)'
       }`}
     >
       <p className="text-[10px] uppercase tracking-wide text-ink-faint print-muted mb-1">{label}</p>

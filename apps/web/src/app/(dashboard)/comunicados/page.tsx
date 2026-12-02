@@ -57,7 +57,7 @@ export default async function ComunicadosPage({ searchParams }: PageProps) {
         <select
           name="community"
           defaultValue={filters.community ?? ''}
-          className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
         >
           <option value="">Todas las comunidades</option>
           {(communities ?? []).map((c) => (
@@ -66,7 +66,7 @@ export default async function ComunicadosPage({ searchParams }: PageProps) {
         </select>
         <button
           type="submit"
-          className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] hover:bg-[color:var(--glass-border)] text-ink text-sm px-4 py-2 rounded"
+          className="bg-surface border border-(--glass-border) hover:bg-(--glass-border) text-ink text-sm px-4 py-2 rounded"
         >
           Filtrar
         </button>

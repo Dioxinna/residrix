@@ -30,12 +30,12 @@ export function InformePicker({
   }
 
   return (
-    <div className="bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl p-6 space-y-5">
+    <div className="bg-surface border border-(--glass-border) rounded-xl p-6 space-y-5">
       <Field label="Comunidad">
         <select
           value={communityId}
           onChange={(e) => setCommunityId(e.target.value)}
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
         >
           {communities.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
@@ -47,7 +47,7 @@ export function InformePicker({
         <select
           value={month}
           onChange={(e) => setMonth(e.target.value)}
-          className="w-full bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded px-3 py-2 text-sm text-ink capitalize focus:outline-none focus:ring-2 focus:ring-violet-500"
+          className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink capitalize focus:outline-none focus:ring-2 focus:ring-violet-500"
         >
           {monthOptions.map((m) => (
             <option key={m} value={m}>{monthLabel(m)}</option>

@@ -77,7 +77,7 @@ function Hero() {
             Software para administradores de fincas
           </Eyebrow>
         </div>
-        <h1 className="rise font-[family-name:var(--font-display)] text-[clamp(2.75rem,8vw,5.5rem)] font-bold tracking-[-0.04em] leading-[0.98] mb-7" style={{ animationDelay: '80ms' }}>
+        <h1 className="rise font-display text-[clamp(2.75rem,8vw,5.5rem)] font-bold tracking-[-0.04em] leading-[0.98] mb-7" style={{ animationDelay: '80ms' }}>
           <span className="text-gradient">Toda tu comunidad,</span>
           <br />
           <span className="text-ink">en una plataforma</span>
@@ -118,7 +118,7 @@ function FloatingFragments() {
   return (
     <div className="hidden lg:block absolute inset-0 max-w-[1400px] mx-auto pointer-events-none" aria-hidden>
       {/* Incidencia card — upper left, tucked near the headline */}
-      <div className="absolute top-[14%] left-[6%] -rotate-[4deg]">
+      <div className="absolute top-[14%] left-[6%] rotate-[-4deg]">
         <div className="float w-52 glass rounded-2xl p-3.5 depth">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] uppercase tracking-wide font-bold text-brand-soft bg-brand/10 px-1.5 py-0.5 rounded">Incidencia</span>
@@ -133,12 +133,12 @@ function FloatingFragments() {
       <div className="absolute top-[10%] right-[9%] rotate-[5deg]">
         <div className="float-delay glass rounded-2xl px-4 py-3 depth">
           <p className="text-[10px] uppercase tracking-wide text-ink-faint">Resueltas</p>
-          <p className="font-[family-name:var(--font-display)] text-2xl font-bold text-emerald-500">83%</p>
+          <p className="font-display text-2xl font-bold text-emerald-500">83%</p>
         </div>
       </div>
 
       {/* Notification toast — mid right, drifting toward the product */}
-      <div className="absolute top-[40%] right-[4%] rotate-[3deg]">
+      <div className="absolute top-[40%] right-[4%] rotate-3">
         <div className="float-slow w-52 glass rounded-2xl p-3.5 depth">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-brand/15 flex items-center justify-center">
@@ -153,7 +153,7 @@ function FloatingFragments() {
       </div>
 
       {/* AI suggestion — mid left, overlapping toward the product peek */}
-      <div className="absolute top-[46%] left-[3%] -rotate-[2deg]">
+      <div className="absolute top-[46%] left-[3%] -rotate-2">
         <div className="float w-48 glass rounded-2xl p-3 depth">
           <div className="flex items-center gap-2 mb-1.5">
             <Sparkles size={13} className="text-brand" />
@@ -175,13 +175,13 @@ function HowItWorks() {
   return (
     <section className="py-20">
       <div className="max-w-6xl mx-auto px-6">
-        <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl font-bold text-center mb-12 tracking-tight">
+        <h2 className="font-display text-3xl md:text-4xl font-bold text-center mb-12 tracking-tight">
           Cómo funciona
         </h2>
         <div className="grid md:grid-cols-3 gap-5">
           {steps.map((s) => (
             <GlassCard key={s.n} lift className="p-7">
-              <div className="font-[family-name:var(--font-display)] text-4xl font-bold text-brand-soft/40 mb-4">
+              <div className="font-display text-4xl font-bold text-brand-soft/40 mb-4">
                 {s.n}
               </div>
               <h3 className="text-ink font-semibold mb-2 text-lg">{s.title}</h3>
@@ -202,7 +202,7 @@ function MobileShowcase() {
           <Eyebrow className="mb-5">
             <Smartphone size={13} /> App para vecinos
           </Eyebrow>
-          <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl font-bold tracking-tight mb-4">
+          <h2 className="font-display text-3xl md:text-4xl font-bold tracking-tight mb-4">
             Tus vecinos, en su bolsillo
           </h2>
           <p className="text-ink-soft leading-relaxed mb-6">
@@ -216,7 +216,7 @@ function MobileShowcase() {
               'Documentos y actas siempre a mano',
             ].map((t) => (
               <li key={t} className="flex items-center gap-3 text-sm text-ink">
-                <span className="w-5 h-5 rounded-full bg-brand/15 text-brand flex items-center justify-center text-[11px] flex-shrink-0">✓</span>
+                <span className="w-5 h-5 rounded-full bg-brand/15 text-brand flex items-center justify-center text-[11px] shrink-0">✓</span>
                 {t}
               </li>
             ))}
@@ -241,7 +241,7 @@ function Features() {
   ]
   return (
     <section className="max-w-6xl mx-auto px-6 py-24">
-      <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl font-bold text-center mb-3 tracking-tight">
+      <h2 className="font-display text-3xl md:text-4xl font-bold text-center mb-3 tracking-tight">
         Todo lo que necesita tu despacho
       </h2>
       <p className="text-ink-soft text-center mb-14 max-w-2xl mx-auto">
@@ -270,7 +270,7 @@ function Pricing() {
   return (
     <section id="pricing" className="py-24">
       <div className="max-w-6xl mx-auto px-6">
-        <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl font-bold text-center mb-3 tracking-tight">
+        <h2 className="font-display text-3xl md:text-4xl font-bold text-center mb-3 tracking-tight">
           Precios
         </h2>
         <p className="text-ink-soft text-center mb-2 max-w-2xl mx-auto">
@@ -298,13 +298,13 @@ function Pricing() {
                 <h3 className="text-ink text-lg font-semibold mb-1">{tier.name}</h3>
                 <p className="text-ink-faint text-xs mb-5">{tier.tagline}</p>
                 <div className="mb-6 flex items-baseline gap-1">
-                  <span className="font-[family-name:var(--font-display)] text-4xl font-bold text-ink">{tier.pricePerCommunity} €</span>
+                  <span className="font-display text-4xl font-bold text-ink">{tier.pricePerCommunity} €</span>
                   <span className="text-sm text-ink-faint">/comunidad/mes</span>
                 </div>
                 <ul className="space-y-2.5 mb-7 text-sm text-ink-soft flex-1">
                   {tier.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5">
-                      <span className="mt-0.5 w-4 h-4 rounded-full bg-brand/20 text-brand-soft flex items-center justify-center text-[10px] flex-shrink-0">✓</span>
+                      <span className="mt-0.5 w-4 h-4 rounded-full bg-brand/20 text-brand-soft flex items-center justify-center text-[10px] shrink-0">✓</span>
                       <span>{f}</span>
                     </li>
                   ))}
@@ -332,7 +332,7 @@ function CTA() {
     <section className="max-w-4xl mx-auto px-6 py-24">
       <GlassCard strong glow className="px-8 py-16 text-center overflow-hidden relative">
         <div className="absolute inset-0 -z-10 opacity-60" style={{ background: 'radial-gradient(circle at 50% 0%, rgba(99,102,241,0.25), transparent 60%)' }} aria-hidden />
-        <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-5xl font-bold mb-4 tracking-tight text-gradient">
+        <h2 className="font-display text-3xl md:text-5xl font-bold mb-4 tracking-tight text-gradient">
           Empieza a ahorrar horas cada semana
         </h2>
         <p className="text-ink-soft text-lg mb-9 max-w-xl mx-auto">
