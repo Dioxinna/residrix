@@ -16,7 +16,25 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@residrix/supabase'
 import { normalizePhone, sendWhatsAppTemplate, whatsappConfigured } from './client'
 
-export const TEMPLATE_COMUNICADO = 'comunicado_comunidad'
+/**
+ * La plantilla con la que sale el comunicado.
+ *
+ * Hubo dos intentos. `comunicado_comunidad` (id 1684815796682345) Meta la
+ * reclasificó a MARKETING, que cuesta más por mensaje y, peor, respeta la
+ * baja de marketing del destinatario: un vecino que la tenga puesta no se
+ * enteraría de un corte de agua. Y una vez clasificada no se puede cambiar
+ * de categoría.
+ *
+ * `aviso_finca` es el segundo intento, redactado para que el clasificador
+ * lo lea como utilidad: anclado en «tu vivienda» y en un hecho que afecta
+ * al que lo recibe, sin la palabra «comunicado», que suena a boletín. Las
+ * dos tienen los mismos tres huecos y en el mismo orden, así que cambiar de
+ * una a otra es cambiar esta línea.
+ */
+export const TEMPLATE_COMUNICADO = 'aviso_finca'
+
+/** La que quedó en MARKETING, por si la otra no pasa la revisión. */
+export const TEMPLATE_COMUNICADO_FALLBACK = 'comunicado_comunidad'
 
 /**
  * Lo que ocupa el texto fijo de la plantilla. El cuerpo renderizado no puede
