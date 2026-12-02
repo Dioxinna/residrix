@@ -78,36 +78,33 @@ export function breakEvenUnits(tier: TierKey): number {
 }
 
 /**
- * Lo que se factura al mes. Las unidades gratis se descuentan antes de
- * aplicar el mínimo: si no, el mínimo convertía el tramo gratuito en humo.
+ * Lo que se factura al mes.
+ *
+ * El mínimo se aplica **solo a la línea del plan**, no al total, porque así es
+ * como lo cobra Stripe: el mínimo es la comisión fija del primer tramo del
+ * precio del plan, y un segundo item de factura —los alquileres— no lo puede
+ * absorber. Sumarlos antes de aplicar el mínimo hacía que el panel enseñase
+ * 25 € donde Stripe iba a cobrar 31.
+ *
+ * Y el mínimo se aplica siempre que haya suscripción, aunque todas las
+ * unidades entren en el tramo gratis: quien se suscribe a Pro con diez
+ * viviendas lo hace por la IA, y eso cuesta el mínimo del plan. El tramo
+ * gratuito no es un plan de 0 €, es no necesitar plan.
  */
 export function priceBreakdown({ tier, units, rentals = 0 }: PriceInput): PriceBreakdown {
   const { perUnitCents, minMonthlyCents } = TIER_PRICE[tier]
 
   const cobrables = Math.max(0, Math.floor(units) - FREE_UNITS)
   const unitsCents = cobrables * perUnitCents
+  const planCents = Math.max(unitsCents, minMonthlyCents)
   const rentalsCents = Math.max(0, Math.floor(rentals)) * RENTAL_CENTS
-
-  // Nada dado de alta todavía: no hay factura, no hay mínimo que aplicar.
-  if (unitsCents === 0 && rentalsCents === 0) {
-    return {
-      unitsCents: 0,
-      rentalsCents: 0,
-      minimumTopUpCents: 0,
-      totalCents: 0,
-      minimumApplies: false,
-    }
-  }
-
-  const bruto = unitsCents + rentalsCents
-  const total = Math.max(bruto, minMonthlyCents)
 
   return {
     unitsCents,
     rentalsCents,
-    minimumTopUpCents: total - bruto,
-    totalCents: total,
-    minimumApplies: total > bruto,
+    minimumTopUpCents: planCents - unitsCents,
+    totalCents: planCents + rentalsCents,
+    minimumApplies: planCents > unitsCents,
   }
 }
 

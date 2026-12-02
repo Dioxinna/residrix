@@ -13,15 +13,19 @@ import {
 } from './price'
 
 describe('priceBreakdown', () => {
-  it('sin nada dado de alta no factura, ni aplica el mínimo', () => {
-    const r = priceBreakdown({ tier: 'pro', units: 0 })
-    expect(r.totalCents).toBe(0)
-    expect(r.minimumApplies).toBe(false)
+  it('suscribirse cuesta el mínimo aunque todo entre en el tramo gratis', () => {
+    // El tramo gratuito no es un plan de 0 €: es no necesitar plan. Quien se
+    // suscribe con diez viviendas lo hace por lo que trae el plan, y Stripe
+    // le cobra la comisión fija del primer tramo igual.
+    const r = priceBreakdown({ tier: 'pro', units: 10 })
+    expect(r.unitsCents).toBe(0)
+    expect(r.totalCents).toBe(TIER_PRICE.pro.minMonthlyCents)
+    expect(r.minimumApplies).toBe(true)
   })
 
-  it('las primeras unidades son gratis', () => {
-    expect(monthlyCents({ tier: 'pro', units: FREE_UNITS })).toBe(0)
-    expect(monthlyCents({ tier: 'total', units: FREE_UNITS })).toBe(0)
+  it('las primeras unidades no suman al importe', () => {
+    expect(priceBreakdown({ tier: 'pro', units: FREE_UNITS }).unitsCents).toBe(0)
+    expect(priceBreakdown({ tier: 'total', units: FREE_UNITS }).unitsCents).toBe(0)
   })
 
   it('pasado el tramo gratis manda el mínimo del plan', () => {
@@ -47,15 +51,17 @@ describe('priceBreakdown', () => {
     expect(r.totalCents).toBe(r.unitsCents + r.rentalsCents)
   })
 
-  it('un despacho solo de alquileres también llega al mínimo', () => {
+  it('los alquileres no cuentan para el mínimo: van en otra línea de factura', () => {
+    // El mínimo es la comisión fija del precio del plan en Stripe, y un
+    // segundo item no la puede absorber.
     const r = priceBreakdown({ tier: 'pro', units: 0, rentals: 3 })
     expect(r.unitsCents).toBe(0)
     expect(r.rentalsCents).toBe(600)
-    expect(r.totalCents).toBe(TIER_PRICE.pro.minMonthlyCents)
+    expect(r.totalCents).toBe(TIER_PRICE.pro.minMonthlyCents + 600)
   })
 
   it('ignora unidades negativas y decimales en vez de facturarlas', () => {
-    expect(monthlyCents({ tier: 'pro', units: -40 })).toBe(0)
+    expect(priceBreakdown({ tier: 'pro', units: -40 }).unitsCents).toBe(0)
     expect(priceBreakdown({ tier: 'pro', units: 600.9 }).unitsCents).toBe(
       (600 - FREE_UNITS) * 35,
     )
@@ -87,12 +93,19 @@ describe('TIER_PRICE', () => {
     for (const tier of ['base', 'pro', 'total'] as const) {
       const { perUnitCents, minMonthlyCents } = TIER_PRICE[tier]
       const corte = breakEvenUnits(tier)
-      for (const cobrables of [1, corte - 1, corte, corte + 1, 575, 2375]) {
-        // Tramo 1: tarifa fija. Tramo 2: por unidad sobre el exceso.
-        const stripe =
-          minMonthlyCents + Math.max(0, cobrables - corte) * perUnitCents
-        const nuestro = monthlyCents({ tier, units: cobrables + FREE_UNITS })
-        expect(nuestro).toBe(stripe)
+      for (const cobrables of [0, 1, corte - 1, corte, corte + 1, 575, 2375]) {
+        for (const rentals of [0, 3]) {
+          // Lo que facturaría Stripe: la línea del plan con el precio
+          // escalonado (tramo 1 comisión fija, tramo 2 por unidad sobre el
+          // exceso) más la línea suelta de los alquileres. La cantidad nunca
+          // baja de 1, como la manda el checkout.
+          const cantidad = Math.max(1, cobrables)
+          const plan = minMonthlyCents + Math.max(0, cantidad - corte) * perUnitCents
+          const stripe = plan + rentals * RENTAL_CENTS
+
+          const nuestro = monthlyCents({ tier, units: cobrables + FREE_UNITS, rentals })
+          expect(nuestro).toBe(stripe)
+        }
       }
     }
   })
@@ -137,8 +150,8 @@ describe('takeRate', () => {
     // 8 viviendas, 25 €/comunidad del plan Pro anterior.
     const antes = takeRate(2500, 8)!
     expect(antes).toBeGreaterThan(0.4)
-    // Ahora esa finca entra entera en el tramo gratis.
-    expect(monthlyCents({ tier: 'pro', units: 8 })).toBe(0)
+    // Ahora esa finca entra entera en el tramo gratis y no necesita plan.
+    expect(priceBreakdown({ tier: 'pro', units: 8 }).unitsCents).toBe(0)
   })
 })
 

@@ -177,7 +177,13 @@ export default async function BillingPage({ searchParams }: PageProps) {
           </div>
         </dl>
 
-        {estimate.minimumApplies ? (
+        {!isActive && counts.units <= FREE_UNITS && counts.rentals === 0 ? (
+          <p className="text-xs text-ink-faint mt-4">
+            Con {counts.units} unidad{counts.units === 1 ? '' : 'es'} no necesitas plan:
+            Residrix es gratis hasta {FREE_UNITS}. Esto es lo que costaría si te suscribes
+            por lo que trae el plan.
+          </p>
+        ) : estimate.minimumApplies ? (
           <p className="text-xs text-ink-faint mt-4">
             El mínimo del plan deja de aplicarse a partir de{' '}
             {breakEvenUnits(currentTier) + FREE_UNITS} unidades.
