@@ -9,6 +9,7 @@ export type FeatureKey =
   | 'expenses'
   | 'ai_assistant'
   | 'providers'
+  | 'rentals'
   | 'settlements'
   | 'meeting_transcripts'
   | 'auto_reports'
@@ -23,6 +24,7 @@ export const FEATURE_MIN_TIER: Record<FeatureKey, TierKey> = {
   expenses: 'base',
   ai_assistant: 'pro',
   providers: 'pro',
+  rentals: 'pro',
   settlements: 'pro',
   meeting_transcripts: 'total',
   auto_reports: 'total',
@@ -38,6 +40,7 @@ export const FEATURE_LABEL: Record<FeatureKey, string> = {
   expenses: 'Gastos básicos',
   ai_assistant: 'Agente IA de incidencias',
   providers: 'Gestión de proveedores',
+  rentals: 'Gestión de alquileres',
   settlements: 'Liquidaciones',
   meeting_transcripts: 'Transcripción de juntas',
   auto_reports: 'Informes automáticos',

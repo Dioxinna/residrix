@@ -34,6 +34,8 @@ export interface Channel {
   id: string
   firm_id: string
   community_id: string
+  /** Puesto cuando el remitente es el inquilino de una vivienda concreta. */
+  property_id: string | null
   profile_id: string | null
   display_name: string | null
 }
@@ -158,10 +160,20 @@ async function createIncidence(
   supabase: Service,
   avisar: boolean,
 ): Promise<ProcessResult> {
+  // Si el canal es el de un inquilino, la incidencia nace como de
+  // alquiler. Sigue colgando de la comunidad y con las mismas policies:
+  // `scope` solo dice a quién se le factura la reparación.
+  const alquiler = canal.property_id
+    ? await activeLeaseFor(supabase, canal.property_id)
+    : null
+
   const { data: incidencia, error } = await supabase
     .from('incidences')
     .insert({
       community_id: canal.community_id,
+      scope: canal.property_id ? 'rental' : 'community',
+      property_id: canal.property_id,
+      lease_id: alquiler,
       // Puede ser null: el remitente no tiene por qué tener cuenta. Quien
       // responde a quién lo resuelve external_contact_id.
       reported_by: canal.profile_id,
@@ -305,7 +317,7 @@ export async function resolveCommunityChoice(
 
   const { data: canal } = await supabase
     .from('contact_channels')
-    .select('id, firm_id, community_id, profile_id, display_name, identifier')
+    .select('id, firm_id, community_id, property_id, profile_id, display_name, identifier')
     .eq('id', canalId)
     .maybeSingle()
 
@@ -550,4 +562,15 @@ export async function processPendingFor(
   }
 
   return { procesados, fallidos, descartados }
+}
+
+/** El contrato vigente de esa vivienda, si lo hay. */
+async function activeLeaseFor(supabase: Service, propertyId: string): Promise<string | null> {
+  const { data } = await supabase
+    .from('leases')
+    .select('id')
+    .eq('property_id', propertyId)
+    .eq('status', 'active')
+    .maybeSingle()
+  return data?.id ?? null
 }

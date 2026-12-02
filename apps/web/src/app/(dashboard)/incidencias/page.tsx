@@ -5,6 +5,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import type { IncidenceStatus, IncidenceUrgency, IncidenceCategory } from '@residrix/types'
 import { formatReference, referenceFromQuery } from '@/lib/intake/format'
+import type { IncidenceScope } from '@/lib/rentals'
 import { IncidenciasFilters } from './_components/IncidenciasFilters'
 
 // Sin fecha no inventamos "hace unos segundos": la celda lo dice con un guion.
@@ -18,6 +19,7 @@ interface PageProps {
     status?: IncidenceStatus
     urgency?: IncidenceUrgency
     category?: IncidenceCategory
+    scope?: IncidenceScope
     q?: string
   }>
 }
@@ -39,12 +41,13 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
 
   let query = supabase
     .from('incidences')
-    .select('id, reference, title, status, urgency, category, created_at, communities(name), profiles!reported_by(full_name)')
+    .select('id, reference, title, status, urgency, category, scope, created_at, communities(name), profiles!reported_by(full_name)')
     .order('created_at', { ascending: false })
 
   if (filters.status)   query = query.eq('status', filters.status)
   if (filters.urgency)  query = query.eq('urgency', filters.urgency)
   if (filters.category) query = query.eq('category', filters.category)
+  if (filters.scope)    query = query.eq('scope', filters.scope)
   if (filters.q) {
     // «#1041» o «1041» busca esa incidencia; cualquier otra cosa es texto.
     const referencia = referenceFromQuery(filters.q)
@@ -95,6 +98,11 @@ export default async function IncidenciasPage({ searchParams }: PageProps) {
                     </span>{' '}
                     {inc.title}
                   </Link>
+                  {inc.scope === 'rental' && (
+                    <span className="ml-2 text-[10px] uppercase tracking-wide font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded align-middle">
+                      Alquiler
+                    </span>
+                  )}
                   <p className="text-ink-faint text-xs mt-0.5">
                     {(inc.profiles as { full_name: string } | null)?.full_name ?? 'Usuario eliminado'}
                   </p>

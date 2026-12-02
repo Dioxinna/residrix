@@ -18,6 +18,7 @@ import {
   CreditCard,
   Settings,
   Inbox,
+  KeyRound,
   Lock,
   type LucideIcon,
 } from 'lucide-react'
@@ -35,6 +36,7 @@ const navLinks: NavLink[] = [
   { href: '/dashboard',     label: 'Dashboard',    icon: LayoutDashboard },
   { href: '/incidencias',   label: 'Incidencias',  icon: AlertTriangle, feature: 'incidents' },
   { href: '/entrada',       label: 'Entrada',      icon: Inbox,         feature: 'intake' },
+  { href: '/alquileres',   label: 'Alquileres',   icon: KeyRound,      feature: 'rentals' },
   { href: '/asistente-ia',  label: 'Asistente IA', icon: Sparkles,      feature: 'ai_assistant' },
   { href: '/comunicados',   label: 'Comunicados',  icon: Megaphone,     feature: 'announcements' },
   { href: '/comunidades',   label: 'Comunidades',  icon: Building2 },

@@ -63,6 +63,19 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
     suggestedProviders = data ?? []
   }
 
+  // Si es de un alquiler, quién vive ahí importa más que quién la reportó:
+  // la reparación se le factura al propietario, no a la comunidad.
+  const alquiler =
+    inc.scope === 'rental' && inc.property_id
+      ? (
+          await supabase
+            .from('properties')
+            .select('unit_number, communities(name), owners(full_name, phone), leases(tenant_name, tenant_phone, status)')
+            .eq('id', inc.property_id)
+            .maybeSingle()
+        ).data
+      : null
+
   const reporter = inc.profiles as { full_name: string; unit_number: string | null; phone: string | null } | null
   const community = inc.communities as { name: string; address: string } | null
 
@@ -83,11 +96,44 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            {inc.scope === 'rental' && (
+              <span className="text-[10px] uppercase tracking-wide font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded">
+                Alquiler
+              </span>
+            )}
             <UrgencyBadge urgency={inc.urgency as IncidenceUrgency} />
             <StatusBadge status={inc.status as IncidenceStatus} />
           </div>
         </div>
       </div>
+
+      {alquiler && (
+        <section className="bg-amber-500/5 border border-amber-500/25 rounded-xl px-6 py-4 mb-6">
+          <h2 className="text-ink font-semibold text-sm mb-2">Vivienda alquilada</h2>
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+            <div>
+              <dt className="text-ink-faint text-xs">Vivienda</dt>
+              <dd className="text-ink">{alquiler.unit_number}</dd>
+            </div>
+            <div>
+              <dt className="text-ink-faint text-xs">Propietario</dt>
+              <dd className="text-ink">
+                {(alquiler.owners as { full_name: string } | null)?.full_name ?? 'Sin asignar'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-ink-faint text-xs">Inquilino</dt>
+              <dd className="text-ink">
+                {((alquiler.leases as Array<{ tenant_name: string; status: string }> | null) ?? [])
+                  .find((l) => l.status === 'active')?.tenant_name ?? 'Sin contrato vigente'}
+              </dd>
+            </div>
+          </dl>
+          <p className="text-ink-faint text-xs mt-3">
+            La reparación se le factura al propietario, no a la comunidad.
+          </p>
+        </section>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">

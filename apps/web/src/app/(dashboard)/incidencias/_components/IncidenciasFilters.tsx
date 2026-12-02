@@ -32,6 +32,14 @@ const categoryOptions = [
   { value: 'other', label: 'Otros' },
 ]
 
+// El ámbito solo tiene sentido para despachos que gestionan alquileres;
+// para el resto, todo es «comunidad» y el filtro no estorba.
+const scopeOptions = [
+  { value: '', label: 'Comunidad y alquiler' },
+  { value: 'community', label: 'Solo comunidad' },
+  { value: 'rental', label: 'Solo alquiler' },
+]
+
 const selectClass = 'bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] text-ink-soft text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500'
 
 export function IncidenciasFilters() {
@@ -66,6 +74,9 @@ export function IncidenciasFilters() {
       </select>
       <select value={searchParams.get('category') ?? ''} onChange={(e) => updateParam('category', e.target.value)} className={selectClass}>
         {categoryOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+      <select value={searchParams.get('scope') ?? ''} onChange={(e) => updateParam('scope', e.target.value)} className={selectClass}>
+        {scopeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </div>
   )

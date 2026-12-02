@@ -68,6 +68,36 @@ export async function findChannelByPhone(
   return { communityId: p.community_id, firmId, profileId: p.id }
 }
 
+/**
+ * El mismo criterio, pero buscando entre los inquilinos con contrato
+ * vigente. Va después del de `profiles` porque quien tiene cuenta en la
+ * app es un dato más fiable que un teléfono tecleado en un contrato.
+ *
+ * Devuelve también la vivienda: lo que ese número escriba nacerá como
+ * incidencia de alquiler, no de la comunidad.
+ */
+export async function findLeaseByPhone(
+  identifier: string,
+  supabase: Service,
+): Promise<{ communityId: string; firmId: string; propertyId: string } | null> {
+  const { data } = await supabase
+    .from('leases')
+    .select('id, tenant_phone, firm_id, property_id, properties(community_id)')
+    .eq('status', 'active')
+    .not('tenant_phone', 'is', null)
+
+  const coinciden = (data ?? []).filter(
+    (l) => normalizePhone(l.tenant_phone ?? '') === identifier,
+  )
+  if (coinciden.length !== 1) return null
+
+  const l = coinciden[0]
+  const communityId = (l.properties as { community_id: string } | null)?.community_id
+  if (!communityId) return null
+
+  return { communityId, firmId: l.firm_id, propertyId: l.property_id }
+}
+
 /** La comunidad a la que pertenece un código, si existe. */
 export async function findCommunityByCode(
   codigo: string,
@@ -88,7 +118,12 @@ export async function findCommunityByCode(
  */
 export async function ensureChannel(
   identifier: string,
-  destino: { communityId: string; firmId: string; profileId?: string | null },
+  destino: {
+    communityId: string
+    firmId: string
+    profileId?: string | null
+    propertyId?: string | null
+  },
   supabase: Service,
 ): Promise<ChannelOption | null> {
   const { data, error } = await supabase
@@ -99,11 +134,12 @@ export async function ensureChannel(
         kind: 'whatsapp',
         identifier,
         community_id: destino.communityId,
+        property_id: destino.propertyId ?? null,
         profile_id: destino.profileId ?? null,
       },
       { onConflict: 'kind,identifier,community_id' },
     )
-    .select('id, firm_id, community_id, profile_id, display_name, communities(name)')
+    .select('id, firm_id, community_id, property_id, profile_id, display_name, communities(name)')
     .single()
 
   if (error || !data) {
@@ -115,6 +151,7 @@ export async function ensureChannel(
     id: data.id,
     firm_id: data.firm_id,
     community_id: data.community_id,
+    property_id: data.property_id,
     profile_id: data.profile_id,
     display_name: data.display_name,
     community_name: (data.communities as { name: string } | null)?.name ?? 'Su comunidad',

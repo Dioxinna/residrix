@@ -19,6 +19,7 @@ import { storeIntakeMedia } from '@/lib/intake/media'
 import {
   extractJoinCode,
   findChannelByPhone,
+  findLeaseByPhone,
   findCommunityByCode,
   ensureChannel,
 } from '@/lib/intake/attribution'
@@ -114,7 +115,7 @@ export async function POST(request: Request) {
       // El mismo teléfono puede estar en varias comunidades desde la 022.
       const { data: canales } = await supabase
         .from('contact_channels')
-        .select('id, firm_id, community_id, profile_id, display_name, communities(name)')
+        .select('id, firm_id, community_id, property_id, profile_id, display_name, communities(name)')
         .eq('kind', 'whatsapp')
         .eq('identifier', msg.from)
 
@@ -122,6 +123,7 @@ export async function POST(request: Request) {
         id: c.id,
         firm_id: c.firm_id,
         community_id: c.community_id,
+        property_id: c.property_id,
         profile_id: c.profile_id,
         display_name: c.display_name,
         community_name: (c.communities as { name: string } | null)?.name ?? 'Su comunidad',
@@ -299,17 +301,29 @@ async function handleDesconocido(
   }
 
   // ---- 2. ¿Reconocemos su teléfono? ----
+  // Primero entre quienes tienen cuenta, y si no, entre los inquilinos con
+  // contrato vigente: ahí el número lo tecleó el despacho al firmar.
   const porTelefono = await findChannelByPhone(mensaje.from_identifier, supabase)
-  if (porTelefono) {
-    const canal = await ensureChannel(
-      mensaje.from_identifier,
-      {
+  const porContrato = porTelefono
+    ? null
+    : await findLeaseByPhone(mensaje.from_identifier, supabase)
+
+  const destino = porTelefono
+    ? {
         communityId: porTelefono.communityId,
         firmId: porTelefono.firmId,
         profileId: porTelefono.profileId,
-      },
-      supabase,
-    )
+      }
+    : porContrato
+      ? {
+          communityId: porContrato.communityId,
+          firmId: porContrato.firmId,
+          propertyId: porContrato.propertyId,
+        }
+      : null
+
+  if (destino) {
+    const canal = await ensureChannel(mensaje.from_identifier, destino, supabase)
     if (canal) {
       await processIntakeMessage(mensaje, canal, supabase)
       return

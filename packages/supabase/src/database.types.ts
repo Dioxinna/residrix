@@ -368,6 +368,172 @@ export type Database = {
           },
         ]
       }
+      owners: {
+        Row: {
+          created_at: string
+          email: string | null
+          firm_id: string
+          full_name: string
+          id: string
+          notes: string | null
+          phone: string | null
+          profile_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          firm_id: string
+          full_name: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          firm_id?: string
+          full_name?: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "owners_firm_id_fkey"
+            columns: ["firm_id"]
+            isOneToOne: false
+            referencedRelation: "firms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "owners_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      properties: {
+        Row: {
+          community_id: string
+          created_at: string
+          id: string
+          owner_id: string | null
+          unit_number: string
+        }
+        Insert: {
+          community_id: string
+          created_at?: string
+          id?: string
+          owner_id?: string | null
+          unit_number: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          id?: string
+          owner_id?: string | null
+          unit_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "properties_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "properties_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "owners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leases: {
+        Row: {
+          created_at: string
+          deposit_cents: number | null
+          ends_on: string | null
+          firm_id: string
+          id: string
+          notes: string | null
+          property_id: string
+          rent_cents: number
+          starts_on: string
+          status: string
+          tenant_email: string | null
+          tenant_name: string
+          tenant_phone: string | null
+          tenant_profile_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          deposit_cents?: number | null
+          ends_on?: string | null
+          firm_id: string
+          id?: string
+          notes?: string | null
+          property_id: string
+          rent_cents?: number
+          starts_on: string
+          status?: string
+          tenant_email?: string | null
+          tenant_name: string
+          tenant_phone?: string | null
+          tenant_profile_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deposit_cents?: number | null
+          ends_on?: string | null
+          firm_id?: string
+          id?: string
+          notes?: string | null
+          property_id?: string
+          rent_cents?: number
+          starts_on?: string
+          status?: string
+          tenant_email?: string | null
+          tenant_name?: string
+          tenant_phone?: string | null
+          tenant_profile_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leases_firm_id_fkey"
+            columns: ["firm_id"]
+            isOneToOne: false
+            referencedRelation: "firms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leases_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leases_tenant_profile_id_fkey"
+            columns: ["tenant_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       incidences: {
         Row: {
           admin_notes: string | null
@@ -387,6 +553,9 @@ export type Database = {
           external_contact_id: string | null
           reference: number
           external_photo_paths: string[]
+          scope: string
+          property_id: string | null
+          lease_id: string | null
           reported_by: string | null
           resolved_at: string | null
           status: string
@@ -412,6 +581,9 @@ export type Database = {
           external_contact_id?: string | null
           reference?: number
           external_photo_paths?: string[]
+          scope?: string
+          property_id?: string | null
+          lease_id?: string | null
           reported_by: string | null
           resolved_at?: string | null
           status?: string
@@ -437,6 +609,9 @@ export type Database = {
           external_contact_id?: string | null
           reference?: number
           external_photo_paths?: string[]
+          scope?: string
+          property_id?: string | null
+          lease_id?: string | null
           reported_by?: string | null
           resolved_at?: string | null
           status?: string
@@ -663,6 +838,7 @@ export type Database = {
       contact_channels: {
         Row: {
           community_id: string
+          property_id: string | null
           created_at: string
           created_by: string | null
           display_name: string | null
@@ -674,6 +850,7 @@ export type Database = {
         }
         Insert: {
           community_id: string
+          property_id?: string | null
           created_at?: string
           created_by?: string | null
           display_name?: string | null
@@ -685,6 +862,7 @@ export type Database = {
         }
         Update: {
           community_id?: string
+          property_id?: string | null
           created_at?: string
           created_by?: string | null
           display_name?: string | null
