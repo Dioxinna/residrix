@@ -169,9 +169,12 @@ async function findProfileByPhone(
 }
 
 /**
- * Si ese teléfono consta en la ficha de alguna cuenta de sus comunidades.
- * Es el mismo criterio con el que la bandeja decide qué enseñarle, para
- * que lo que ve y lo que puede tocar sean la misma cosa.
+ * Si ese identificador consta en alguna ficha suya. Mismo criterio que
+ * usa la bandeja para decidir qué enseñarle, para que lo que ve y lo que
+ * puede tocar sean la misma cosa.
+ *
+ * Teléfonos y correos, porque desde que hay correo entrante un remitente
+ * pendiente puede ser cualquiera de los dos.
  */
 async function identifierBelongsToFirm(
   service: ReturnType<typeof createSupabaseServiceClient>,
@@ -184,18 +187,30 @@ async function identifierBelongsToFirm(
     .eq('firm_id', firmId)
 
   const ids = (comunidades ?? []).map((c) => c.id)
+  const sinComunidades = ids.length === 0
 
-  // Los inquilinos cuentan igual que los vecinos: un piso en alquiler
-  // fuera de sus comunidades no tiene vecinos fichados.
-  const [perfiles, contratos] = await Promise.all([
-    ids.length > 0
-      ? service.from('profiles').select('phone').in('community_id', ids).not('phone', 'is', null)
-      : Promise.resolve({ data: [] as { phone: string | null }[] }),
-    service.from('leases').select('tenant_phone').eq('firm_id', firmId).not('tenant_phone', 'is', null),
+  const [perfiles, contratos, invitaciones, propietarios] = await Promise.all([
+    sinComunidades
+      ? Promise.resolve({ data: [] as { phone: string | null }[] })
+      : service.from('profiles').select('phone').in('community_id', ids).not('phone', 'is', null),
+    service.from('leases').select('tenant_phone, tenant_email').eq('firm_id', firmId),
+    sinComunidades
+      ? Promise.resolve({ data: [] as { email: string | null }[] })
+      : service.from('invitations').select('email').in('community_id', ids).not('email', 'is', null),
+    service.from('owners').select('phone, email').eq('firm_id', firmId),
   ])
 
-  return [
+  const telefonos = [
     ...(perfiles.data ?? []).map((p) => p.phone),
     ...(contratos.data ?? []).map((l) => l.tenant_phone),
-  ].some((telefono) => normalizePhone(telefono ?? '') === identifier)
+    ...(propietarios.data ?? []).map((o) => o.phone),
+  ]
+  if (telefonos.some((t) => normalizePhone(t ?? '') === identifier)) return true
+
+  const correos = [
+    ...(contratos.data ?? []).map((l) => l.tenant_email),
+    ...(invitaciones.data ?? []).map((i) => i.email),
+    ...(propietarios.data ?? []).map((o) => o.email),
+  ]
+  return correos.some((c) => (c ?? '').trim().toLowerCase() === identifier)
 }

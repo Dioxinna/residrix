@@ -53,7 +53,7 @@ export default async function EntradaPage() {
   // demás. Solo se muestra lo que viene de un teléfono que consta en una
   // cuenta de sus comunidades.
   const service = createSupabaseServiceClient()
-  const telefonos = await phonesOfFirm(service, profile.firm_id, comunidades.map((c) => c.id))
+  const conocidos = await identifiersOfFirm(service, profile.firm_id, comunidades.map((c) => c.id))
 
   const { data: pendientes } = await service
     .from('intake_messages')
@@ -62,7 +62,7 @@ export default async function EntradaPage() {
     .order('received_at', { ascending: false })
     .limit(200)
 
-  const mios = (pendientes ?? []).filter((m) => telefonos.has(m.from_identifier))
+  const mios = (pendientes ?? []).filter((m) => conocidos.has(m.from_identifier))
 
   // Las fotos se firman aquí, con rol de servicio: un mensaje sin vincular
   // no lo ve ninguna policy, así que el cliente no podría firmarlas.
@@ -102,31 +102,54 @@ export default async function EntradaPage() {
 }
 
 /**
- * Teléfonos, normalizados, que este despacho tiene fichados. Es el
- * criterio con el que se decide qué pendientes puede ver: sin esto, con un
- * número compartido entre todos los despachos, vería los de los demás.
+ * Identificadores —teléfonos y correos— que este despacho tiene fichados.
+ * Es el criterio con el que se decide qué pendientes puede ver: sin esto,
+ * con un número y un buzón compartidos entre todos los despachos, vería
+ * los de los demás.
  *
- * Dos fuentes, y las dos hacen falta. Los vecinos de sus comunidades, y
- * los inquilinos de sus contratos: un piso que gestiona en alquiler fuera
- * de sus comunidades no tiene vecinos fichados, así que mirando solo la
- * primera, el mensaje de ese inquilino no lo veía nadie.
+ * Cuatro fuentes, y las cuatro hacen falta: los vecinos de sus
+ * comunidades, los inquilinos de sus contratos —por teléfono y por
+ * correo— y las invitaciones que haya mandado. Un piso que gestiona en
+ * alquiler fuera de sus comunidades no tiene vecinos fichados, así que
+ * mirando solo la primera, su inquilino sería invisible.
  */
-async function phonesOfFirm(
+async function identifiersOfFirm(
   service: ReturnType<typeof createSupabaseServiceClient>,
   firmId: string,
   communityIds: string[],
 ): Promise<Set<string>> {
-  const [perfiles, contratos] = await Promise.all([
-    communityIds.length > 0
-      ? service.from('profiles').select('phone').in('community_id', communityIds).not('phone', 'is', null)
-      : Promise.resolve({ data: [] as { phone: string | null }[] }),
-    service.from('leases').select('tenant_phone').eq('firm_id', firmId).not('tenant_phone', 'is', null),
+  const sinComunidades = communityIds.length === 0
+
+  const [perfiles, contratos, invitaciones, propietarios] = await Promise.all([
+    sinComunidades
+      ? Promise.resolve({ data: [] as { phone: string | null }[] })
+      : service.from('profiles').select('phone').in('community_id', communityIds).not('phone', 'is', null),
+    service.from('leases').select('tenant_phone, tenant_email').eq('firm_id', firmId),
+    sinComunidades
+      ? Promise.resolve({ data: [] as { email: string | null }[] })
+      : service.from('invitations').select('email').in('community_id', communityIds).not('email', 'is', null),
+    service.from('owners').select('phone, email').eq('firm_id', firmId),
   ])
 
-  const todos = [
+  const salida = new Set<string>()
+
+  for (const telefono of [
     ...(perfiles.data ?? []).map((p) => p.phone),
     ...(contratos.data ?? []).map((l) => l.tenant_phone),
-  ]
+    ...(propietarios.data ?? []).map((o) => o.phone),
+  ]) {
+    const normalizado = normalizePhone(telefono ?? '')
+    if (normalizado) salida.add(normalizado)
+  }
 
-  return new Set(todos.map((p) => normalizePhone(p ?? '')).filter(Boolean))
+  for (const correo of [
+    ...(contratos.data ?? []).map((l) => l.tenant_email),
+    ...(invitaciones.data ?? []).map((i) => i.email),
+    ...(propietarios.data ?? []).map((o) => o.email),
+  ]) {
+    const limpio = (correo ?? '').trim().toLowerCase()
+    if (limpio) salida.add(limpio)
+  }
+
+  return salida
 }

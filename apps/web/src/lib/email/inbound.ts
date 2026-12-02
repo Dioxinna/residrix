@@ -95,8 +95,14 @@ export function parseInboundEvent(payload: unknown): InboundEmailEvent | null {
   }
 }
 
-/** Marcas con las que los clientes de correo abren la cita del mensaje anterior. */
+/**
+ * Marcas con las que los clientes de correo abren la cita del mensaje
+ * anterior, o la firma. `-- ` en una línea suelta es el separador de
+ * firma de toda la vida (RFC 3676): debajo va el nombre, el teléfono y a
+ * veces un aviso legal de diez líneas, y nada de eso describe la avería.
+ */
 const CITA = [
+  /^--\s*$/,
   /^-{2,}\s*mensaje original\s*-{2,}/i,
   /^-{2,}\s*original message\s*-{2,}/i,
   /^_{5,}$/,

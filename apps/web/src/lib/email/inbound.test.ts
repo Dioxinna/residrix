@@ -118,6 +118,17 @@ describe('stripQuotedReply', () => {
     )
   })
 
+  it('corta en la firma, que no describe ninguna avería', () => {
+    const texto = 'se rompió la válvula\n\n-- \n-----\nJorge Delgado\nTlf: 600000000'
+    expect(stripQuotedReply(texto)).toBe('se rompió la válvula')
+  })
+
+  it('no confunde un guion doble dentro del texto con una firma', () => {
+    expect(stripQuotedReply('El marco -- el de madera -- está roto')).toBe(
+      'El marco -- el de madera -- está roto',
+    )
+  })
+
   it('deja intacto un mensaje sin citas', () => {
     expect(stripQuotedReply('Hay una gotera en el garaje')).toBe('Hay una gotera en el garaje')
   })
