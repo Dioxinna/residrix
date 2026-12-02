@@ -126,7 +126,7 @@ export async function POST(request: Request) {
       // que ese mismo número tenga con otro despacho.
       { onConflict: 'kind,identifier,community_id' },
     )
-    .select('id, firm_id, community_id, property_id, profile_id, display_name')
+    .select('id, kind, firm_id, community_id, property_id, profile_id, display_name')
     .single()
 
   if (canalError || !canal) {

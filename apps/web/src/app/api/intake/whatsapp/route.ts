@@ -115,12 +115,13 @@ export async function POST(request: Request) {
       // El mismo teléfono puede estar en varias comunidades desde la 022.
       const { data: canales } = await supabase
         .from('contact_channels')
-        .select('id, firm_id, community_id, property_id, profile_id, display_name, communities(name)')
+        .select('id, kind, firm_id, community_id, property_id, profile_id, display_name, communities(name)')
         .eq('kind', 'whatsapp')
         .eq('identifier', msg.from)
 
       const candidatos: ChannelOption[] = (canales ?? []).map((c) => ({
         id: c.id,
+        kind: c.kind,
         firm_id: c.firm_id,
         community_id: c.community_id,
         property_id: c.property_id,

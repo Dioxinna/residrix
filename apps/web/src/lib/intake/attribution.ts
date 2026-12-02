@@ -100,6 +100,59 @@ export async function findLeaseByPhone(
   return { communityId, firmId: l.firm_id, propertyId: l.property_id }
 }
 
+/**
+ * A quién pertenece una dirección de correo. No hay `profiles.email` —la
+ * cuenta vive en auth—, así que se mira donde el despacho sí ha escrito
+ * direcciones a mano: invitaciones, contratos y propietarios.
+ *
+ * Solo vale si aparece en un sitio. Una dirección en dos comunidades es
+ * ambigua y se resuelve con el código, como el teléfono.
+ */
+export async function findDestinationByEmail(
+  email: string,
+  supabase: Service,
+): Promise<CodeDestination | null> {
+  const correo = email.trim().toLowerCase()
+
+  const [invitaciones, contratos] = await Promise.all([
+    supabase
+      .from('invitations')
+      .select('email, community_id, communities(name, firm_id)')
+      .ilike('email', correo),
+    supabase
+      .from('leases')
+      .select('tenant_email, firm_id, property_id, properties(unit_number, community_id, communities(name))')
+      .eq('status', 'active')
+      .ilike('tenant_email', correo),
+  ])
+
+  const inv = invitaciones.data ?? []
+  const con = contratos.data ?? []
+  if (inv.length + con.length !== 1) return null
+
+  if (inv.length === 1) {
+    const i = inv[0]
+    const c = i.communities as { name: string; firm_id: string } | null
+    if (!i.community_id || !c) return null
+    return { communityId: i.community_id, propertyId: null, firmId: c.firm_id, name: c.name }
+  }
+
+  const l = con[0]
+  const prop = l.properties as
+    | { unit_number: string; community_id: string | null; communities: { name: string } | null }
+    | null
+  if (!prop) return null
+
+  return {
+    communityId: prop.community_id,
+    propertyId: l.property_id,
+    firmId: l.firm_id,
+    name: prop.communities?.name
+      ? `${prop.unit_number} · ${prop.communities.name}`
+      : prop.unit_number,
+  }
+}
+
 export interface CodeDestination {
   communityId: string | null
   propertyId: string | null
@@ -168,13 +221,14 @@ export async function ensureChannel(
     propertyId?: string | null
   },
   supabase: Service,
+  kind: 'whatsapp' | 'email' = 'whatsapp',
 ): Promise<ChannelOption | null> {
   const { data, error } = await supabase
     .from('contact_channels')
     .upsert(
       {
         firm_id: destino.firmId,
-        kind: 'whatsapp',
+        kind,
         identifier,
         community_id: destino.communityId,
 
@@ -183,7 +237,7 @@ export async function ensureChannel(
       },
       { onConflict: 'kind,identifier,community_id' },
     )
-    .select('id, firm_id, community_id, property_id, profile_id, display_name, communities(name)')
+    .select('id, kind, firm_id, community_id, property_id, profile_id, display_name, communities(name)')
     .single()
 
   if (error || !data) {
@@ -193,6 +247,7 @@ export async function ensureChannel(
 
   return {
     id: data.id,
+    kind: data.kind,
     firm_id: data.firm_id,
     community_id: data.community_id,
     property_id: data.property_id,

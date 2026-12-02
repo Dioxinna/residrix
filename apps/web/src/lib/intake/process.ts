@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@residrix/supabase'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { sendWhatsAppButtons, sendWhatsAppList, sendWhatsAppText } from '@/lib/whatsapp/client'
+import { sendEmailReply } from '@/lib/email/client'
 import { provisionalTitle } from './thread'
 import { decideIntake, type OpenIncidenceRef } from './decide'
 import { triageIfPossible } from './triage'
@@ -32,6 +33,8 @@ export interface ChannelOption extends Channel {
 
 export interface Channel {
   id: string
+  /** Por dónde le contestamos: no todo lo que entra es WhatsApp. */
+  kind: string
   firm_id: string
   /** Null cuando el canal es el de un inquilino de un piso sin comunidad. */
   community_id: string | null
@@ -145,7 +148,8 @@ export async function appendToIncidence(
 
   const reference = await referenceOf(supabase, incidenceId)
   if (avisar) {
-    await sendWhatsAppText(
+    await replyToSender(
+      canal,
       mensaje.from_identifier,
       `Añadido a tu aviso #${reference}. Gracias por el detalle.`,
     )
@@ -208,7 +212,8 @@ async function createIncidence(
     .eq('id', mensaje.id)
 
   if (avisar) {
-    await sendWhatsAppText(
+    await replyToSender(
+      canal,
       mensaje.from_identifier,
       `Hemos registrado tu aviso con el número #${incidencia.reference}. ` +
         'Te escribimos por aquí en cuanto haya novedades.',
@@ -233,9 +238,10 @@ async function askWhich(
   supabase: Service,
   avisar: boolean,
 ): Promise<ProcessResult> {
-  // Si no se le puede preguntar, no tiene sentido dejarlo esperando una
-  // respuesta que nunca va a llegar: se crea, que es lo que estimó la IA.
-  if (!avisar) {
+  // Los botones son de WhatsApp. Por correo no hay forma de preguntar sin
+  // montar un ida y vuelta de texto libre, así que se crea lo que estimó
+  // la IA y el administrador lo mueve si acertó mal.
+  if (!avisar || canal.kind !== 'whatsapp') {
     return createIncidence(mensaje, canal, (mensaje.body ?? '').trim(), supabase, false)
   }
 
@@ -322,7 +328,7 @@ export async function resolveCommunityChoice(
 
   const { data: canal } = await supabase
     .from('contact_channels')
-    .select('id, firm_id, community_id, property_id, profile_id, display_name, identifier')
+    .select('id, kind, firm_id, community_id, property_id, profile_id, display_name, identifier')
     .eq('id', canalId)
     .maybeSingle()
 
@@ -578,4 +584,17 @@ async function activeLeaseFor(supabase: Service, propertyId: string): Promise<st
     .eq('status', 'active')
     .maybeSingle()
   return data?.id ?? null
+}
+
+/**
+ * La confirmación sale por donde llegó el aviso. Antes esto era una
+ * llamada directa a WhatsApp, que con el correo entrante habría intentado
+ * mandar un mensaje a una dirección de email.
+ */
+async function replyToSender(canal: Channel, destinatario: string, texto: string): Promise<void> {
+  if (canal.kind === 'email') {
+    await sendEmailReply(destinatario, 'Tu aviso a la administración', texto)
+    return
+  }
+  await sendWhatsAppText(destinatario, texto)
 }

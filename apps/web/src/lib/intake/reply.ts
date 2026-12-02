@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@residrix/supabase'
 import { sendWhatsAppText } from '@/lib/whatsapp/client'
+import { sendEmailReply } from '@/lib/email/client'
 
 type Service = SupabaseClient<Database>
 
@@ -13,9 +14,7 @@ type Service = SupabaseClient<Database>
  *
  * Aviso sobre WhatsApp: el texto libre solo vale dentro de las 24 h desde el
  * último mensaje del usuario. Pasada esa ventana Meta lo rechaza y hace
- * falta una plantilla aprobada, que todavía no tenemos. Por eso un cambio de
- * estado días después no llega: queda registrado en el hilo y el vecino lo
- * ve si escribe.
+ * falta una plantilla aprobada. Por correo no hay esa limitación.
  */
 export async function notifyExternalReporter(
   incidence: { external_contact_id: string | null },
@@ -36,7 +35,11 @@ export async function notifyExternalReporter(
     return sendWhatsAppText(canal.identifier, texto)
   }
 
-  // El correo entrante todavía no está montado: cuando lo esté, aquí va su
-  // salida. Mientras tanto no inventamos un canal que no existe.
+  if (canal.kind === 'email') {
+    // Por correo no hay ventana de 24 h ni plantillas que aprobar, así
+    // que un cambio de estado días después sí le llega.
+    return sendEmailReply(canal.identifier, 'Novedades sobre tu aviso', texto)
+  }
+
   return false
 }
