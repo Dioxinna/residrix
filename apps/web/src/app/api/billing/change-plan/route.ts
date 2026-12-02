@@ -1,5 +1,6 @@
 import { createSupabaseServerClient, createSupabaseServiceClient } from '@/lib/supabase/server'
-import { requireStripe, TIERS, type TierKey } from '@/lib/stripe'
+import { requireStripe, TIERS, tierForPriceId, type TierKey } from '@/lib/stripe'
+import { checkTierPrice } from '@/lib/billing/verify'
 
 export const runtime = 'nodejs'
 
@@ -74,13 +75,26 @@ export async function POST(request: Request) {
     }
     throw err
   }
-  const currentItem = subscription.items.data[0]
+  // La factura puede llevar una segunda línea con los pisos de alquiler, así
+  // que hay que cambiar el item del plan y no el primero que venga.
+  const currentItem =
+    subscription.items.data.find((i) => tierForPriceId(i.price.id)) ??
+    subscription.items.data[0]
   if (!currentItem) {
     return Response.json({ error: 'Suscripción sin items' }, { status: 500 })
   }
 
   if (currentItem.price.id === tier.priceId) {
     return Response.json({ ok: true, unchanged: true })
+  }
+
+  const desajuste = checkTierPrice(
+    await stripe.prices.retrieve(tier.priceId, { expand: ['tiers'] }),
+    tier,
+  )
+  if (desajuste) {
+    console.error('[billing] precio desalineado:', desajuste.message)
+    return Response.json({ error: desajuste.message }, { status: 500 })
   }
 
   await stripe.subscriptions.update(subscription.id, {

@@ -4,20 +4,28 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import type { Tier, TierKey } from '@/lib/stripe'
+import { FREE_UNITS, breakEvenUnits, formatPrice, priceBreakdown } from '@/lib/billing/price'
+import { formatCents } from '@/lib/rentals'
 
+/**
+ * Ya no se elige una cantidad: las unidades son las que el administrador tiene
+ * declaradas en sus comunidades. Pedírselas aquí era pedirle el mismo dato dos
+ * veces y dejar que la factura y el panel discrepasen.
+ */
 export function TierCards({
   tiers,
   currentTier,
-  suggestedQuantity,
+  units,
+  rentals,
 }: {
   tiers: Tier[]
   currentTier: TierKey | null
-  suggestedQuantity: number
+  units: number
+  rentals: number
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [pendingKey, setPendingKey] = useState<TierKey | null>(null)
-  const [quantity, setQuantity] = useState(suggestedQuantity)
 
   function action(tier: Tier) {
     setPendingKey(tier.key)
@@ -26,7 +34,7 @@ export function TierCards({
         const res = await fetch('/api/billing/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tier: tier.key, quantity }),
+          body: JSON.stringify({ tier: tier.key }),
         })
         const body = await res.json().catch(() => ({}))
         setPendingKey(null)
@@ -60,28 +68,20 @@ export function TierCards({
 
   return (
     <>
-      {currentTier === null && (
-        <div className="bg-surface border border-(--glass-border) rounded-lg p-4 mb-4 flex items-center gap-3 flex-wrap">
-          <label className="text-sm text-ink-soft">Cuántas comunidades quieres gestionar:</label>
-          <input
-            type="number"
-            min={1}
-            value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
-            disabled={pending}
-            className="w-20 bg-surface border border-(--glass-border) rounded px-3 py-1.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-violet"
-          />
-          <span className="text-xs text-ink-faint">Puedes cambiar la cantidad luego desde el portal.</span>
-        </div>
-      )}
+      <div className="bg-surface border border-(--glass-border) rounded-lg p-4 mb-4 text-sm text-ink-soft">
+        Se factura sobre tus <strong className="text-ink">{units} unidades</strong> declaradas
+        {rentals > 0 && <> y {rentals} piso{rentals === 1 ? '' : 's'} en alquiler</>}. Las primeras{' '}
+        {FREE_UNITS} unidades no se cobran, y la cifra se ajusta sola cuando das de alta o quitas
+        una comunidad.
+      </div>
 
       <div className="grid md:grid-cols-3 gap-4">
         {tiers.map((tier) => {
           const isCurrent = currentTier === tier.key
           const isBusy = pendingKey === tier.key
-          const total = quantity * tier.pricePerCommunity
+          const estimate = priceBreakdown({ tier: tier.key, units, rentals })
           const cta = currentTier === null
-            ? `Suscribirse — ${total} €/mes`
+            ? `Suscribirse — ${formatPrice(estimate.totalCents)}/mes`
             : isCurrent
               ? 'Plan actual'
               : `Cambiar a ${tier.name}`
@@ -104,10 +104,20 @@ export function TierCards({
               <h3 className="text-ink text-lg font-semibold">{tier.name}</h3>
               <p className="text-ink-faint text-xs mb-4">{tier.tagline}</p>
 
-              <div className="mb-5">
-                <span className="text-3xl font-bold text-ink">{tier.pricePerCommunity} €</span>
-                <span className="text-sm text-ink-faint"> /comunidad/mes</span>
+              <div className="mb-1">
+                <span className="text-3xl font-bold text-ink">
+                  {formatCents(tier.pricePerUnitCents)}
+                </span>
+                <span className="text-sm text-ink-faint"> /unidad/mes</span>
               </div>
+              <p className="text-xs text-ink-faint mb-1">
+                Mínimo {formatPrice(tier.minMonthlyCents)}/mes por despacho
+              </p>
+              <p className="text-xs text-ink-faint mb-5">
+                {estimate.minimumApplies
+                  ? `Con tus unidades mandaría el mínimo, hasta las ${breakEvenUnits(tier.key) + FREE_UNITS}`
+                  : `Contigo hoy: ${formatPrice(estimate.totalCents)}/mes`}
+              </p>
 
               <ul className="space-y-2 mb-5 text-sm text-ink-soft flex-1">
                 {tier.features.map((f) => (

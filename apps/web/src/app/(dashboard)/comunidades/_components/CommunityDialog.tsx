@@ -32,13 +32,13 @@ export function CommunityDialog(props: Props) {
   const [address, setAddress] = useState(props.mode === 'edit' ? props.community.address : '')
   const [city, setCity] = useState(props.mode === 'edit' ? props.community.city : '')
   const [postal, setPostal] = useState(props.mode === 'edit' ? props.community.postal_code : '')
-  const [units, setUnits] = useState(props.mode === 'edit' ? String(props.community.units_count) : '0')
+  const [units, setUnits] = useState(props.mode === 'edit' ? String(props.community.units_count) : '')
 
   const supabase = createSupabaseBrowserClient()
 
   function reset() {
     if (props.mode === 'create') {
-      setName(''); setAddress(''); setCity(''); setPostal(''); setUnits('0')
+      setName(''); setAddress(''); setCity(''); setPostal(''); setUnits('')
     }
   }
 
@@ -49,8 +49,10 @@ export function CommunityDialog(props: Props) {
       toast.error('Faltan campos obligatorios')
       return
     }
-    if (isNaN(unitsNum) || unitsNum < 0) {
-      toast.error('Número de unidades inválido')
+    // Las unidades son lo que se factura, así que un cero silencioso aquí
+    // sale gratis y no debería.
+    if (isNaN(unitsNum) || unitsNum < 1) {
+      toast.error('Di cuántas viviendas y locales tiene la comunidad')
       return
     }
 
@@ -149,14 +151,20 @@ export function CommunityDialog(props: Props) {
             </Field>
           </div>
 
-          <Field label="Número de unidades">
+          <Field label="Viviendas y locales">
             <input
               type="number"
-              min={0}
+              required
+              min={1}
               value={units}
               onChange={(e) => setUnits(e.target.value)}
-              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-500"
+              placeholder="30"
+              className="w-full bg-surface border border-(--glass-border) rounded px-3 py-2 text-sm text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500"
             />
+            <span className="block text-xs text-ink-faint mt-1">
+              El mismo número que usas en el presupuesto de la comunidad. Los garajes y
+              trasteros no cuentan, ni para ti ni para tu factura.
+            </span>
           </Field>
 
           <div className="flex justify-end gap-2 pt-2">

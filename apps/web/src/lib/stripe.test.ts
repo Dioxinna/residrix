@@ -7,9 +7,20 @@ describe('TIERS', () => {
   })
 
   it('prices match landing claims', () => {
-    expect(TIERS.base.pricePerCommunity).toBe(12)
-    expect(TIERS.pro.pricePerCommunity).toBe(25)
-    expect(TIERS.total.pricePerCommunity).toBe(40)
+    expect(TIERS.base.pricePerUnitCents).toBe(20)
+    expect(TIERS.pro.pricePerUnitCents).toBe(35)
+    expect(TIERS.total.pricePerUnitCents).toBe(55)
+  })
+
+  it('minimums match landing claims', () => {
+    expect(TIERS.base.minMonthlyCents).toBe(2500)
+    expect(TIERS.pro.minMonthlyCents).toBe(4900)
+    expect(TIERS.total.minMonthlyCents).toBe(8800)
+  })
+
+  it('cada plan cuesta más por unidad que el anterior', () => {
+    expect(TIERS.pro.pricePerUnitCents).toBeGreaterThan(TIERS.base.pricePerUnitCents)
+    expect(TIERS.total.pricePerUnitCents).toBeGreaterThan(TIERS.pro.pricePerUnitCents)
   })
 
   it('feature lists are derived (pro contains "Todo lo de Base")', () => {

@@ -37,15 +37,25 @@ export type TierKey = 'base' | 'pro' | 'total'
 export interface Tier {
   key: TierKey
   name: string
-  pricePerCommunity: number  // €/comunidad/mes
+  /** Céntimos por unidad (vivienda o local) y mes. */
+  pricePerUnitCents: number
+  /** Lo mínimo que factura el plan al mes, en céntimos, por despacho. */
+  minMonthlyCents: number
   priceId: string
   tagline: string
   features: string[]
 }
 
+/**
+ * Precio de los pisos de alquiler, que van en una segunda línea de factura:
+ * ahí no hay comunidad ni unidades, hay un piso y un propietario.
+ */
+export const RENTAL_PRICE_ID = process.env.STRIPE_PRICE_ID_RENTAL ?? ''
+
 export const TIER_ORDER: TierKey[] = ['base', 'pro', 'total']
 
 import { FEATURE_LABEL, FEATURE_MIN_TIER, TIER_NAME, type FeatureKey } from './features'
+import { TIER_PRICE } from './billing/price'
 
 function featuresUpTo(tier: TierKey): string[] {
   const previousIndex = TIER_ORDER.indexOf(tier) - 1
@@ -61,25 +71,28 @@ export const TIERS: Record<TierKey, Tier> = {
   base: {
     key: 'base',
     name: TIER_NAME.base,
-    pricePerCommunity: 12,
+    pricePerUnitCents: TIER_PRICE.base.perUnitCents,
+    minMonthlyCents: TIER_PRICE.base.minMonthlyCents,
     priceId: process.env.STRIPE_PRICE_ID_BASE ?? '',
-    tagline: 'Para despachos que empiezan',
+    tagline: 'Lo imprescindible, sin IA',
     features: featuresUpTo('base'),
   },
   pro: {
     key: 'pro',
     name: TIER_NAME.pro,
-    pricePerCommunity: 25,
+    pricePerUnitCents: TIER_PRICE.pro.perUnitCents,
+    minMonthlyCents: TIER_PRICE.pro.minMonthlyCents,
     priceId: process.env.STRIPE_PRICE_ID_PRO ?? '',
-    tagline: 'La mayoría del mercado',
+    tagline: 'Con la IA, que es a lo que vienes',
     features: featuresUpTo('pro'),
   },
   total: {
     key: 'total',
     name: TIER_NAME.total,
-    pricePerCommunity: 40,
+    pricePerUnitCents: TIER_PRICE.total.perUnitCents,
+    minMonthlyCents: TIER_PRICE.total.minMonthlyCents,
     priceId: process.env.STRIPE_PRICE_ID_TOTAL ?? '',
-    tagline: 'Despachos grandes y exigentes',
+    tagline: 'Para despachos que delegan en la IA',
     features: featuresUpTo('total'),
   },
 }

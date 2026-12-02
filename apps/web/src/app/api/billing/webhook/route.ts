@@ -83,7 +83,13 @@ async function syncFromEvent(event: Stripe.Event) {
     return
   }
 
-  const item = subscription.items.data[0]
+  // Desde que la factura lleva una segunda línea por los pisos de alquiler, el
+  // orden de los items no está garantizado: hay que buscar el del plan en vez
+  // de dar por hecho que es el primero.
+  const item =
+    subscription.items.data.find((i) => tierForPriceId(i.price?.id)) ??
+    subscription.items.data[0]
+  // Unidades facturadas (viviendas y locales), no comunidades.
   const quantity = item?.quantity ?? 1
   const priceId = item?.price?.id ?? null
   const tier =

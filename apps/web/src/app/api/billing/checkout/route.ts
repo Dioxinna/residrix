@@ -1,11 +1,13 @@
 import { createSupabaseServerClient, createSupabaseServiceClient } from '@/lib/supabase/server'
-import { requireStripe, TIERS, getAppOrigin, type TierKey } from '@/lib/stripe'
+import { requireStripe, TIERS, RENTAL_PRICE_ID, getAppOrigin, type TierKey } from '@/lib/stripe'
+import { countBillable } from '@/lib/billing/count'
+import { billableQuantity } from '@/lib/billing/price'
+import { checkTierPrice } from '@/lib/billing/verify'
 
 export const runtime = 'nodejs'
 
 interface Body {
   tier?: TierKey
-  quantity?: number
 }
 
 export async function POST(request: Request) {
@@ -45,14 +47,24 @@ export async function POST(request: Request) {
     .single()
   if (!firm) return Response.json({ error: 'Firm not found' }, { status: 404 })
 
-  const { count: communityCount } = await service
-    .from('communities')
-    .select('id', { count: 'exact', head: true })
-    .eq('firm_id', firm.id)
-
-  const requestedQty = Math.max(1, body.quantity ?? (communityCount ?? 0) + 1)
+  // La cantidad se cuenta aquí y no se acepta del cliente: lo que llega del
+  // navegador sirve para enseñar un importe, no para decidir la factura.
+  const counts = await countBillable(service, firm.id)
+  const unitQty = billableQuantity(counts.units)
 
   const stripe = requireStripe()
+
+  // Antes de mandar a nadie a pagar, que el precio de Stripe sea el que esta
+  // app anuncia. Con el modelo viejo por comunidad, esta cantidad en unidades
+  // multiplicaría la factura por setenta.
+  const desajuste = checkTierPrice(
+    await stripe.prices.retrieve(tier.priceId, { expand: ['tiers'] }),
+    tier,
+  )
+  if (desajuste) {
+    console.error('[billing] precio desalineado:', desajuste.message)
+    return Response.json({ error: desajuste.message }, { status: 500 })
+  }
 
   let customerId = firm.stripe_customer_id
 
@@ -95,14 +107,22 @@ export async function POST(request: Request) {
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     customer: customerId,
-    line_items: [{ price: tier.priceId, quantity: requestedQty }],
+    // Una línea por unidades y otra por pisos de alquiler. El mínimo del
+    // plan lo aplica Stripe con un precio escalonado, para que la factura
+    // diga las unidades reales y no una cifra inflada por nosotros.
+    line_items: [
+      { price: tier.priceId, quantity: Math.max(1, unitQty) },
+      ...(RENTAL_PRICE_ID && counts.rentals > 0
+        ? [{ price: RENTAL_PRICE_ID, quantity: counts.rentals }]
+        : []),
+    ],
     success_url: `${origin}/billing?status=success`,
     cancel_url: `${origin}/billing?status=cancel`,
     allow_promotion_codes: true,
     subscription_data: {
       metadata: { firm_id: firm.id, tier: tierKey },
     },
-    metadata: { firm_id: firm.id, tier: tierKey },
+    metadata: { firm_id: firm.id, tier: tierKey, units: String(counts.units) },
   })
 
   if (!session.url) {

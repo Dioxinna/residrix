@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { CommunityDialog } from './_components/CommunityDialog'
 import { CommunitiesTable } from './_components/CommunitiesTable'
+import { FREE_UNITS } from '@/lib/billing/price'
 
 export default async function ComunidadesPage() {
   const supabase = await createSupabaseServerClient()
@@ -36,10 +37,18 @@ export default async function ComunidadesPage() {
       .single(),
   ])
 
+  // Lo que se mide es la unidad declarada, no el número de comunidades: desde
+  // que cobramos por vivienda, dar de alta un edificio más no es el límite.
   const subActive = firm?.subscription_status === 'active' || firm?.subscription_status === 'trialing'
-  const allowed = subActive ? firm?.subscription_quantity ?? 1 : 1
-  const used = communities?.length ?? 0
-  const atLimit = used >= allowed
+  const declaredUnits = (communities ?? []).reduce(
+    (suma, c) => suma + Math.max(0, c.units_count ?? 0),
+    0,
+  )
+  // `subscription_quantity` guarda las unidades facturadas, que son las
+  // declaradas menos el tramo gratis.
+  const billedUnits = subActive ? (firm?.subscription_quantity ?? 0) + FREE_UNITS : FREE_UNITS
+  const overFree = !subActive && declaredUnits > FREE_UNITS
+  const outOfSync = subActive && declaredUnits > billedUnits
 
   const ids = (communities ?? []).map((c) => c.id)
   const [incRes, vecRes] = await Promise.all([
@@ -85,11 +94,20 @@ export default async function ComunidadesPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10">
-      {atLimit && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3 mb-6 flex items-center justify-between">
+      {(overFree || outOfSync) && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3 mb-6 flex items-center justify-between gap-3 flex-wrap">
           <div className="text-sm text-amber-700 dark:text-amber-200">
-            Has alcanzado el límite de {allowed} comunidad{allowed === 1 ? '' : 'es'} de tu plan.{' '}
-            {subActive ? 'Aumenta la cantidad para añadir más.' : 'Suscríbete para añadir más.'}
+            {overFree ? (
+              <>
+                Tienes {declaredUnits} unidades declaradas y el tramo gratuito llega a{' '}
+                {FREE_UNITS}. Suscríbete para seguir usando Residrix con todas.
+              </>
+            ) : (
+              <>
+                Has declarado {declaredUnits} unidades y tu suscripción cubre {billedUnits}.
+                Actualiza la cantidad para que la próxima factura cuadre.
+              </>
+            )}
           </div>
           <Link
             href="/billing"

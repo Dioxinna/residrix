@@ -1,8 +1,12 @@
 import { FEATURE_LABEL, FEATURE_MIN_TIER, TIER_NAME, type FeatureKey } from '@/lib/features'
-import { TIERS, type TierKey } from '@/lib/stripe'
+import { TIERS, TIER_ORDER, type TierKey } from '@/lib/stripe'
+import { FREE_UNITS, breakEvenUnits, formatPrice, priceBreakdown, takeRate } from '@/lib/billing/price'
+import { countBillable } from '@/lib/billing/count'
+import { formatCents } from '@/lib/rentals'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { PortalButton } from './_components/PortalButton'
+import { TierCards } from './_components/TierCards'
 
 function isFeatureKey(value: string | undefined): value is FeatureKey {
   return !!value && value in FEATURE_LABEL
@@ -48,30 +52,33 @@ export default async function BillingPage({ searchParams }: PageProps) {
     .eq('id', profile.firm_id)
     .single()
 
-  const { count: communityCount } = await supabase
-    .from('communities')
-    .select('id', { count: 'exact', head: true })
-    .eq('firm_id', profile.firm_id)
+  const counts = await countBillable(supabase, profile.firm_id)
 
   const status = firm?.subscription_status ?? null
   const isActive = status === 'active' || status === 'trialing'
   const currentTier = (firm?.plan ?? 'base') as TierKey
-  const quantity = isActive ? firm?.subscription_quantity ?? 0 : 1
-  const used = communityCount ?? 0
-  const remaining = Math.max(0, quantity - used)
+  // Las unidades que cubre la suscripción: las facturadas más el tramo gratis.
+  const covered = isActive ? (firm?.subscription_quantity ?? 0) + FREE_UNITS : FREE_UNITS
+  const desfase = counts.units - covered
+  const estimate = priceBreakdown({
+    tier: currentTier,
+    units: counts.units,
+    rentals: counts.rentals,
+  })
+  const tasa = takeRate(estimate.totalCents, counts.units)
   const periodEnd = firm?.current_period_end
     ? new Date(firm.current_period_end).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
     : null
 
   const statusBadge = status ? STATUS_LABEL[status] : null
-  const suggestedQuantity = Math.max(1, used + (isActive ? 0 : 1))
   const upgradeFeature = isFeatureKey(params.upgrade) ? params.upgrade : null
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-10">
       <h1 className="text-2xl font-semibold text-ink mb-1">Facturación</h1>
       <p className="text-sm text-ink-soft mb-8">
-        Tu primera comunidad es gratis. Elige plan cuando quieras añadir más.
+        Pagas por unidad gestionada —vivienda o local—, igual que tú facturas a la comunidad.
+        Las primeras {FREE_UNITS} son gratis.
       </p>
 
       {upgradeFeature && (
@@ -118,33 +125,98 @@ export default async function BillingPage({ searchParams }: PageProps) {
           {firm?.stripe_customer_id && <PortalButton />}
         </div>
 
-        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-(--glass-border)">
-          <Stat label="Comunidades en plan" value={isActive ? `${quantity}` : 'Gratis (1)'} />
-          <Stat label="Usadas" value={`${used}`} />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-(--glass-border)">
+          <Stat label="Comunidades" value={`${counts.communities}`} />
+          <Stat label="Unidades declaradas" value={`${counts.units}`} />
+          <Stat label="Pisos en alquiler" value={`${counts.rentals}`} />
           <Stat
-            label="Disponibles"
-            value={`${remaining}`}
-            tone={remaining === 0 ? 'text-amber-600 dark:text-amber-400' : undefined}
+            label={isActive ? 'Unidades cubiertas' : 'Gratis hasta'}
+            value={`${covered}`}
+            tone={desfase > 0 ? 'text-amber-600 dark:text-amber-400' : undefined}
           />
         </div>
+
+        {desfase > 0 && (
+          <p className="mt-4 text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+            Tienes {desfase} unidad{desfase === 1 ? '' : 'es'} por encima de lo que cubre tu
+            suscripción.{' '}
+            {isActive
+              ? 'Ajusta la cantidad desde el portal para que la próxima factura cuadre.'
+              : 'Suscríbete para seguir con todas.'}
+          </p>
+        )}
       </section>
 
-      {/* <h2 className="text-ink font-semibold text-lg mb-1">
+      <section className="bg-surface border border-(--glass-border) rounded-xl p-6 mb-8">
+        <p className="text-xs text-ink-faint uppercase tracking-wide mb-4">
+          Lo que facturaría el plan {TIERS[currentTier].name} con lo que tienes hoy
+        </p>
+
+        <dl className="space-y-2 text-sm">
+          <Line
+            label={`${Math.max(0, counts.units - FREE_UNITS)} unidades × ${formatCents(TIERS[currentTier].pricePerUnitCents)}`}
+            value={formatCents(estimate.unitsCents)}
+          />
+          {counts.rentals > 0 && (
+            <Line
+              label={`${counts.rentals} piso${counts.rentals === 1 ? '' : 's'} en alquiler × 2,00 €`}
+              value={formatCents(estimate.rentalsCents)}
+            />
+          )}
+          {estimate.minimumApplies && (
+            <Line
+              label={`Mínimo del plan (${formatPrice(TIERS[currentTier].minMonthlyCents)}/mes)`}
+              value={`+ ${formatCents(estimate.minimumTopUpCents)}`}
+            />
+          )}
+          <div className="flex items-baseline justify-between pt-2 border-t border-(--glass-border)">
+            <dt className="text-ink font-medium">Total al mes, IVA aparte</dt>
+            <dd className="text-ink text-lg font-semibold tabular-nums">
+              {formatCents(estimate.totalCents)}
+            </dd>
+          </div>
+        </dl>
+
+        {estimate.minimumApplies ? (
+          <p className="text-xs text-ink-faint mt-4">
+            El mínimo del plan deja de aplicarse a partir de{' '}
+            {breakEvenUnits(currentTier) + FREE_UNITS} unidades.
+          </p>
+        ) : tasa !== null ? (
+          <p className="text-xs text-ink-faint mt-4">
+            Son el {(tasa * 100).toFixed(1)} % de lo que facturas por esas unidades, contando
+            6 €/vivienda al mes.
+          </p>
+        ) : null}
+      </section>
+
+      <h2 className="text-ink font-semibold text-lg mb-1">
         {isActive ? 'Cambia de plan' : 'Elige un plan'}
       </h2>
       <p className="text-sm text-ink-faint mb-4">
-        El precio es por comunidad/mes. Tu primera comunidad sigue siendo gratis hasta que te suscribas.
+        Todos los planes se cobran por unidad, con un mínimo por despacho. Sin permanencia.
       </p>
 
       <TierCards
         tiers={TIER_ORDER.map((k) => TIERS[k])}
         currentTier={isActive ? currentTier : null}
-        suggestedQuantity={suggestedQuantity}
-      /> 
+        units={counts.units}
+        rentals={counts.rentals}
+      />
 
       <p className="mt-8 text-xs text-ink-faint">
-        Pagos seguros con Stripe. Puedes cancelar o cambiar de plan en cualquier momento desde el portal de cliente.
-      </p>*/}
+        Pagos seguros con Stripe. Puedes cancelar o cambiar de plan en cualquier momento desde el
+        portal de cliente.
+      </p>
+    </div>
+  )
+}
+
+function Line({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between">
+      <dt className="text-ink-soft">{label}</dt>
+      <dd className="text-ink tabular-nums">{value}</dd>
     </div>
   )
 }
