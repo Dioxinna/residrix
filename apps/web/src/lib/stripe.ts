@@ -54,14 +54,14 @@ export const RENTAL_PRICE_ID = process.env.STRIPE_PRICE_ID_RENTAL ?? ''
 
 export const TIER_ORDER: TierKey[] = ['base', 'pro', 'total']
 
-import { FEATURE_LABEL, FEATURE_MIN_TIER, TIER_NAME, type FeatureKey } from './features'
+import { FEATURE_LABEL, FEATURE_MIN_TIER, TIER_NAME, isListed, type FeatureKey } from './features'
 import { TIER_PRICE } from './billing/price'
 
 function featuresUpTo(tier: TierKey): string[] {
   const previousIndex = TIER_ORDER.indexOf(tier) - 1
   const previous = previousIndex >= 0 ? TIER_ORDER[previousIndex] : null
   const ownKeys = (Object.keys(FEATURE_MIN_TIER) as FeatureKey[]).filter(
-    (k) => FEATURE_MIN_TIER[k] === tier,
+    (k) => FEATURE_MIN_TIER[k] === tier && isListed(k),
   )
   const ownLabels = ownKeys.map((k) => FEATURE_LABEL[k])
   return previous ? [`Todo lo de ${TIER_NAME[previous]}`, ...ownLabels] : ownLabels

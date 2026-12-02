@@ -28,6 +28,24 @@ describe('TIERS', () => {
     expect(TIERS.total.features[0]).toMatch(/Todo lo de Pro/)
   })
 
+  it('no se anuncia lo que está fuera del menú del panel', () => {
+    // Prometer en precios algo que el administrador no encuentra al entrar
+    // es peor que no ofrecerlo.
+    const todas = TIER_ORDER.flatMap((k) => TIERS[k].features)
+    for (const fuera of [
+      'Documentación compartida',
+      'Gastos básicos',
+      'Liquidaciones',
+      'Informes automáticos',
+    ]) {
+      expect(todas).not.toContain(fuera)
+    }
+  })
+
+  it('cada plan sigue anunciando algo', () => {
+    for (const k of TIER_ORDER) expect(TIERS[k].features.length).toBeGreaterThan(0)
+  })
+
   it('feature lists are non-empty and contain expected features', () => {
     expect(TIERS.base.features).toContain('Gestión de incidencias')
     expect(TIERS.pro.features).toContain('Agente IA de incidencias')

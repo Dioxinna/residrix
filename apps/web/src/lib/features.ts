@@ -54,3 +54,22 @@ export function tierIncludes(tier: TierKey, feature: FeatureKey): boolean {
 export function featuresForTier(tier: TierKey): FeatureKey[] {
   return (Object.keys(FEATURE_MIN_TIER) as FeatureKey[]).filter((f) => tierIncludes(tier, f))
 }
+
+/**
+ * Qué funciones se anuncian en los planes.
+ *
+ * Las que están fuera del menú del panel siguen funcionando y siguen
+ * gateadas por plan, pero no se venden: prometer en la página de precios
+ * algo que el administrador no encuentra al entrar es peor que no ofrecerlo.
+ * Se vuelven a listar el día que vuelvan al menú.
+ */
+const UNLISTED: ReadonlySet<FeatureKey> = new Set<FeatureKey>([
+  'documents',
+  'expenses',
+  'settlements',
+  'auto_reports',
+])
+
+export function isListed(feature: FeatureKey): boolean {
+  return !UNLISTED.has(feature)
+}

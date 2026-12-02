@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import type { Database } from '@residrix/supabase'
+import { sendAnnouncementWhatsApp } from '@/lib/whatsapp/announcement'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { dispatch } from '@/lib/notifications/dispatch'
 import { notifyExternalReporter } from '@/lib/intake/reply'
@@ -300,6 +301,19 @@ async function handleNewAnnouncement(ann: Announcement) {
   const { data: recipients } = ann.author_id
     ? await recipientQuery.neq('id', ann.author_id)
     : await recipientQuery
+
+  // WhatsApp primero y aparte de `dispatch`: va a toda la comunidad, tenga o
+  // no cuenta el vecino, que es el motivo de hacerlo. `dispatch` solo sabe
+  // avisar a un usuario registrado.
+  const whatsapp = await sendAnnouncementWhatsApp(supabase, ann.community_id, {
+    communityName: community.name,
+    title: ann.title,
+    body: ann.body,
+    severity: (ann.severity as 'info' | 'warning' | 'urgent') ?? 'info',
+  })
+  if (whatsapp.enviados > 0) {
+    console.log(`[comunicado] ${whatsapp.enviados} enviados por WhatsApp`)
+  }
 
   if (!recipients || recipients.length === 0) return
 

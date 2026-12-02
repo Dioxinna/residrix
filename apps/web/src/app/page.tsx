@@ -6,12 +6,12 @@ import { FREE_UNITS, breakEvenUnits, formatPrice, priceBreakdown } from '@/lib/b
 import { formatCents } from '@/lib/rentals'
 import {
   Building2,
-  FileText,
   Hash,
   KeyRound,
   Mic,
   MessageCircle,
   Megaphone,
+  Phone,
   QrCode,
   ShieldCheck,
   Sparkles, type LucideIcon,
@@ -260,9 +260,9 @@ function Features() {
       body: 'Los pisos que gestionas en alquiler no son una comunidad: tienen propietario, contrato e inquilino, y sus incidencias no se mezclan con las del edificio.',
     },
     {
-      icon: FileText,
-      title: 'Documentación compartida',
-      body: 'Actas, presupuestos y normativa en un sitio. Tú decides qué ve el vecino y qué se queda en el despacho.',
+      icon: Phone,
+      title: 'Un número para todas tus fincas',
+      body: 'No hace falta una línea por comunidad. Cada mensaje se atribuye a la suya por el teléfono de quien escribe, y lo que no cuadra queda en una bandeja que solo ves tú.',
     },
   ]
   return (

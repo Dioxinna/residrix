@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Megaphone,
   Building2,
-  FileText,
   Truck,
   Mic,
   CreditCard,
@@ -31,13 +30,17 @@ interface NavLink {
 }
 
 /**
- * El trabajo diario. Gastos, Liquidaciones e Informes **existen y funcionan**
- * en sus rutas, pero no salen aquí: son tres entradas de dieciséis dedicadas
- * al dinero en un producto que dice no llevar la contabilidad. Se quedan
- * accesibles por URL hasta que se decida si se ofrecen o no.
+ * El trabajo diario. Varias secciones **existen y funcionan** en sus rutas
+ * pero no salen aquí, y conviene saber que la ausencia es deliberada:
  *
- * Tampoco están Asistente IA ni Vecinos: el primero es una vista de
- * Incidencias y el segundo vive dentro de Comunidades.
+ * - Gastos, Liquidaciones e Informes: eran tres entradas de dieciséis
+ *   dedicadas al dinero en un producto que dice no llevar la contabilidad.
+ * - Documentos: solo lo ve el vecino que se ha dado de alta, y nadie entra a
+ *   mirar si hay un acta nueva. Mientras los documentos no lleguen solos,
+ *   adjuntarlos en un correo hace el mismo trabajo.
+ *
+ * Asistente IA y Vecinos tampoco están, pero esos sí se fusionaron: el
+ * primero es una vista de Incidencias y el segundo vive en Comunidades.
  */
 const navLinks: NavLink[] = [
   { href: '/dashboard',   label: 'Dashboard',   icon: LayoutDashboard },
@@ -46,7 +49,6 @@ const navLinks: NavLink[] = [
   { href: '/comunidades', label: 'Comunidades', icon: Building2 },
   { href: '/alquileres',  label: 'Alquileres',  icon: KeyRound,      feature: 'rentals' },
   { href: '/comunicados', label: 'Comunicados', icon: Megaphone,     feature: 'announcements' },
-  { href: '/documentos',  label: 'Documentos',  icon: FileText,      feature: 'documents' },
   { href: '/proveedores', label: 'Proveedores', icon: Truck,         feature: 'providers' },
   { href: '/juntas',      label: 'Juntas',      icon: Mic,           feature: 'meeting_transcripts' },
 ]
