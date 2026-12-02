@@ -6,13 +6,9 @@ import { FeatureLock } from '@/components/feature-gate/FeatureLock'
 import { signIntakeMedia } from '@/lib/intake/media'
 import { normalizePhone } from '@/lib/whatsapp/client'
 import { PendingList, type PendingRow } from './_components/PendingList'
-import { JoinCodes } from './_components/JoinCodes'
+import { JoinCodesCard } from '@/components/intake/JoinCodesCard'
 
 export const metadata = { title: 'Entrada · Residrix' }
-
-// El número que se le enseña al administrador para que lo reparta. No es
-// un secreto, pero tampoco conviene tenerlo escrito en cinco sitios.
-const WHATSAPP_VISIBLE = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '+34 711 22 67 37'
 
 export default async function EntradaPage() {
   const allowed = await firmHasFeature('intake')
@@ -98,7 +94,7 @@ export default async function EntradaPage() {
         )}
       </p>
 
-      <JoinCodes communities={comunidades} phone={WHATSAPP_VISIBLE} />
+      <JoinCodesCard communities={comunidades} />
 
       <PendingList rows={filas} communities={comunidades} />
     </div>

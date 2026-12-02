@@ -79,7 +79,7 @@ export async function findChannelByPhone(
 export async function findLeaseByPhone(
   identifier: string,
   supabase: Service,
-): Promise<{ communityId: string; firmId: string; propertyId: string } | null> {
+): Promise<{ communityId: string | null; firmId: string; propertyId: string } | null> {
   const { data } = await supabase
     .from('leases')
     .select('id, tenant_phone, firm_id, property_id, properties(community_id)')
@@ -92,8 +92,10 @@ export async function findLeaseByPhone(
   if (coinciden.length !== 1) return null
 
   const l = coinciden[0]
-  const communityId = (l.properties as { community_id: string } | null)?.community_id
-  if (!communityId) return null
+  // Puede no tener comunidad: un piso que gestionamos en alquiler en un
+  // edificio que lleva otro administrador. El despacho basta para saber de
+  // quién es la incidencia.
+  const communityId = (l.properties as { community_id: string | null } | null)?.community_id ?? null
 
   return { communityId, firmId: l.firm_id, propertyId: l.property_id }
 }
@@ -119,7 +121,7 @@ export async function findCommunityByCode(
 export async function ensureChannel(
   identifier: string,
   destino: {
-    communityId: string
+    communityId: string | null
     firmId: string
     profileId?: string | null
     propertyId?: string | null
@@ -134,6 +136,7 @@ export async function ensureChannel(
         kind: 'whatsapp',
         identifier,
         community_id: destino.communityId,
+
         property_id: destino.propertyId ?? null,
         profile_id: destino.profileId ?? null,
       },

@@ -98,13 +98,14 @@ function authHeaderMatches(received: string, expected: string): boolean {
 async function handleNewIncidence(inc: Incidence) {
   const supabase = createSupabaseServiceClient()
 
-  const { data: community } = await supabase
-    .from('communities')
-    .select('name, firm_id')
-    .eq('id', inc.community_id)
-    .single()
+  // Desde la 025 una incidencia puede ser de un piso en alquiler que no
+  // está en ninguna comunidad nuestra: el despacho lo dice `firm_id`, y el
+  // sitio, la vivienda.
+  const { data: community } = inc.community_id
+    ? await supabase.from('communities').select('name').eq('id', inc.community_id).single()
+    : { data: null }
 
-  if (!community) return
+  const lugar: string = community?.name ?? (await propertyLabel(supabase, inc.property_id))
 
   const [{ data: reporter }, { data: admins }] = await Promise.all([
     inc.reported_by
@@ -113,7 +114,7 @@ async function handleNewIncidence(inc: Incidence) {
     supabase
       .from('profiles')
       .select('id, full_name')
-      .eq('firm_id', community.firm_id)
+      .eq('firm_id', inc.firm_id)
       .eq('role', 'admin'),
   ])
 
@@ -132,12 +133,12 @@ async function handleNewIncidence(inc: Incidence) {
         payload: {
           recipientName: admin.full_name,
           reporterName,
-          communityName: community.name,
+          communityName: lugar,
           title: inc.title,
           category,
           urgency,
           incidenceUrl: url,
-          pushTitle: `Nueva incidencia en ${community.name}`,
+          pushTitle: `Nueva incidencia en ${lugar}`,
           pushBody: `${reporterName}: ${inc.title}`,
           pushPath: `/incidencias/${inc.id}`,
         },
@@ -197,19 +198,12 @@ async function handleNewMessage(msg: IncidenceMessage) {
 
   const { data: inc } = await supabase
     .from('incidences')
-    .select('id, reference, title, community_id, reported_by, external_contact_id')
+    .select('id, reference, title, community_id, firm_id, property_id, reported_by, external_contact_id')
     .eq('id', msg.incidence_id)
     .single()
 
   if (!inc) return
 
-  const { data: community } = await supabase
-    .from('communities')
-    .select('firm_id')
-    .eq('id', inc.community_id)
-    .single()
-
-  if (!community) return
 
   // sender_id es nulo cuando el mensaje llegó por WhatsApp de alguien sin
   // cuenta. A efectos de a quién avisar cuenta como vecino: va al despacho.
@@ -230,7 +224,7 @@ async function handleNewMessage(msg: IncidenceMessage) {
     return
   }
 
-  const recipients = await resolveMessageRecipients(supabase, inc, community.firm_id, senderId, senderRole)
+  const recipients = await resolveMessageRecipients(supabase, inc, inc.firm_id, senderId, senderRole)
   if (recipients.length === 0) return
 
   const url = `${APP_URL}/incidencias/${inc.id}`
@@ -259,7 +253,7 @@ async function handleNewMessage(msg: IncidenceMessage) {
 
 async function resolveMessageRecipients(
   supabase: ReturnType<typeof createSupabaseServiceClient>,
-  inc: { reported_by: string | null; community_id: string },
+  inc: { reported_by: string | null; community_id: string | null },
   firmId: string,
   senderId: string | null,
   senderRole: string | undefined,
@@ -327,4 +321,23 @@ async function handleNewAnnouncement(ann: Announcement) {
       }),
     ),
   )
+}
+
+/**
+ * Cómo se nombra el sitio de una incidencia que no cuelga de ninguna
+ * comunidad: por su vivienda. Sin eso, los avisos de un piso suelto
+ * llegarían sin decir de dónde son.
+ */
+async function propertyLabel(
+  supabase: ReturnType<typeof createSupabaseServiceClient>,
+  propertyId: string | null,
+): Promise<string> {
+  if (!propertyId) return 'Sin comunidad'
+  const { data } = await supabase
+    .from('properties')
+    .select('unit_number, address')
+    .eq('id', propertyId)
+    .maybeSingle()
+  if (!data) return 'Sin comunidad'
+  return data.address ? `${data.unit_number} · ${data.address}` : data.unit_number
 }

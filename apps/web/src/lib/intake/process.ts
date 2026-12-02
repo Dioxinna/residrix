@@ -33,7 +33,8 @@ export interface ChannelOption extends Channel {
 export interface Channel {
   id: string
   firm_id: string
-  community_id: string
+  /** Null cuando el canal es el de un inquilino de un piso sin comunidad. */
+  community_id: string | null
   /** Puesto cuando el remitente es el inquilino de una vivienda concreta. */
   property_id: string | null
   profile_id: string | null
@@ -171,6 +172,10 @@ async function createIncidence(
     .from('incidences')
     .insert({
       community_id: canal.community_id,
+      // Un piso suelto no tiene comunidad, así que la incidencia se
+      // sostiene sola con el despacho. El trigger de la 025 lo rellenaría
+      // igual, pero decirlo aquí evita depender de él.
+      firm_id: canal.firm_id,
       scope: canal.property_id ? 'rental' : 'community',
       property_id: canal.property_id,
       lease_id: alquiler,

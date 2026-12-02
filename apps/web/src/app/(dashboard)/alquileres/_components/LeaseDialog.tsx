@@ -11,7 +11,8 @@ import { INPUT_CLASS, Field, DialogButtons, TriggerButton } from './fields'
 export interface PropertyOption {
   id: string
   unit_number: string
-  community_name: string
+  /** El nombre de la comunidad, o la dirección si el piso está fuera. */
+  community_name: string | null
 }
 
 export interface LeaseForEdit {
@@ -161,7 +162,7 @@ export function LeaseDialog(props: Props) {
               )}
               {props.properties.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.unit_number} · {p.community_name}
+                  {p.unit_number} · {p.community_name ?? 'Fuera de tus comunidades'}
                 </option>
               ))}
             </select>

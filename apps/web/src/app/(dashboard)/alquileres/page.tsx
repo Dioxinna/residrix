@@ -44,13 +44,13 @@ export default async function AlquileresPage() {
     supabase.from('communities').select('id, name').order('name'),
     supabase
       .from('properties')
-      .select('id, unit_number, community_id, communities(name), owners(id, full_name)')
+      .select('id, unit_number, kind, address, city, postal_code, community_id, communities(name), owners(id, full_name)')
       .order('unit_number'),
     supabase.from('owners').select('id, full_name, phone, email').order('full_name'),
     supabase
       .from('leases')
       .select(
-        'id, tenant_name, tenant_phone, tenant_email, starts_on, ends_on, rent_cents, deposit_cents, status, property_id, properties(unit_number, communities(name))',
+        'id, tenant_name, tenant_phone, tenant_email, starts_on, ends_on, rent_cents, deposit_cents, status, property_id, properties(unit_number, address, communities(name))',
       )
       .order('starts_on', { ascending: false }),
   ])
@@ -61,15 +61,19 @@ export default async function AlquileresPage() {
   const properties: PropertyRow[] = (propertiesResult.data ?? []).map((p) => ({
     id: p.id,
     unit_number: p.unit_number,
+    kind: p.kind,
+    address: p.address,
+    city: p.city,
+    postal_code: p.postal_code,
     community_id: p.community_id,
-    community_name: (p.communities as { name: string } | null)?.name ?? '—',
+    community_name: (p.communities as { name: string } | null)?.name ?? null,
     owner_id: (p.owners as { id: string } | null)?.id ?? null,
     owner_name: (p.owners as { full_name: string } | null)?.full_name ?? null,
   }))
 
   const leases: LeaseRow[] = (leasesResult.data ?? []).map((l) => {
     const prop = l.properties as
-      | { unit_number: string; communities: { name: string } | null }
+      | { unit_number: string; address: string | null; communities: { name: string } | null }
       | null
     return {
       id: l.id,
@@ -83,7 +87,7 @@ export default async function AlquileresPage() {
       status: l.status,
       property_id: l.property_id,
       unit_number: prop?.unit_number ?? '—',
-      community_name: prop?.communities?.name ?? '—',
+      community_name: prop?.communities?.name ?? prop?.address ?? 'Fuera de tus comunidades',
       expired: hasExpired(l),
     }
   })
@@ -102,6 +106,7 @@ export default async function AlquileresPage() {
             owners={owners}
             firmId={profile.firm_id}
             mode="create"
+            defaultKind="rental"
             trigger="Nueva vivienda"
           />
           <LeaseDialog
@@ -131,12 +136,34 @@ export default async function AlquileresPage() {
       <h2 className="text-ink font-semibold text-sm mb-3">Contratos</h2>
       <LeasesTable leases={leases} properties={properties} firmId={profile.firm_id} />
 
-      <h2 className="text-ink font-semibold text-sm mt-10 mb-3">Viviendas</h2>
+      <h2 className="text-ink font-semibold text-sm mt-10 mb-1">Viviendas en alquiler</h2>
+      <p className="text-ink-faint text-xs mb-3">
+        Pisos que gestionas para su propietario. Pueden estar en una comunidad tuya o en
+        un edificio que lleve otro administrador.
+      </p>
       <PropertiesTable
         properties={properties}
         communities={communities}
         owners={owners}
         firmId={profile.firm_id}
+        kind="rental"
+        emptyTitle="Ningún piso en alquiler todavía."
+        emptyHint="Dalo de alta y después crea su contrato."
+      />
+
+      <h2 className="text-ink font-semibold text-sm mt-10 mb-1">Pisos de tus comunidades</h2>
+      <p className="text-ink-faint text-xs mb-3">
+        Las viviendas de los edificios que administras. Aparecen solas a partir de los
+        vecinos dados de alta, y aquí se les asigna propietario.
+      </p>
+      <PropertiesTable
+        properties={properties}
+        communities={communities}
+        owners={owners}
+        firmId={profile.firm_id}
+        kind="community"
+        emptyTitle="Ninguna vivienda de comunidad."
+        emptyHint="Al dar de alta vecinos con su piso, aparecen aquí solas."
       />
     </div>
   )

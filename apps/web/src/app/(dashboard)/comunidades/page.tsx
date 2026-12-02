@@ -59,6 +59,9 @@ export default async function ComunidadesPage() {
 
   const incidencesByCommunity = new Map<string, { total: number; open: number }>()
   for (const inc of incRes.data ?? []) {
+    // Desde la 025 hay incidencias de pisos en alquiler sin comunidad: no
+    // cuentan para el resumen de ningún edificio.
+    if (!inc.community_id) continue
     const current = incidencesByCommunity.get(inc.community_id) ?? { total: 0, open: 0 }
     current.total += 1
     if (inc.status !== 'closed' && inc.status !== 'resolved') current.open += 1

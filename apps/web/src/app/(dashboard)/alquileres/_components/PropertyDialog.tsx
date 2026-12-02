@@ -22,8 +22,12 @@ export interface CommunityOption {
 export interface PropertyForEdit {
   id: string
   unit_number: string
-  community_id: string
+  community_id: string | null
   owner_id: string | null
+  kind: string
+  address: string | null
+  city: string | null
+  postal_code: string | null
 }
 
 interface BaseProps {
@@ -31,6 +35,8 @@ interface BaseProps {
   communities: CommunityOption[]
   owners: OwnerOption[]
   trigger: string
+  /** Con qué tipo se abre el diálogo al crear. */
+  defaultKind?: 'community' | 'rental'
 }
 
 type Props =
@@ -39,6 +45,8 @@ type Props =
 
 /** Valor del select cuando se va a dar de alta un propietario nuevo. */
 const NUEVO = '__nuevo__'
+/** Valor del select de comunidad para un piso que no está en ninguna nuestra. */
+const SUELTO = ''
 
 export function PropertyDialog(props: Props) {
   const router = useRouter()
@@ -46,10 +54,20 @@ export function PropertyDialog(props: Props) {
   const [pending, startTransition] = useTransition()
 
   const esEdicion = props.mode === 'edit'
+  const [kind, setKind] = useState<string>(
+    esEdicion ? props.property.kind : (props.defaultKind ?? 'community'),
+  )
   const [communityId, setCommunityId] = useState(
-    esEdicion ? props.property.community_id : (props.communities[0]?.id ?? ''),
+    esEdicion
+      ? (props.property.community_id ?? SUELTO)
+      : (props.defaultKind === 'rental' ? SUELTO : (props.communities[0]?.id ?? SUELTO)),
   )
   const [unitNumber, setUnitNumber] = useState(esEdicion ? props.property.unit_number : '')
+  const [address, setAddress] = useState(esEdicion ? (props.property.address ?? '') : '')
+  const [city, setCity] = useState(esEdicion ? (props.property.city ?? '') : '')
+  const [postalCode, setPostalCode] = useState(
+    esEdicion ? (props.property.postal_code ?? '') : '',
+  )
   const [ownerId, setOwnerId] = useState(esEdicion ? (props.property.owner_id ?? '') : '')
   const [ownerName, setOwnerName] = useState('')
   const [ownerPhone, setOwnerPhone] = useState('')
@@ -57,14 +75,24 @@ export function PropertyDialog(props: Props) {
 
   const supabase = createSupabaseBrowserClient()
 
+  // Un piso de comunidad siempre está en una comunidad nuestra; uno de
+  // alquiler puede estar en un edificio que lleve otro administrador, y
+  // entonces necesita su propia dirección.
+  const sinComunidad = communityId === SUELTO
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!communityId) {
-      toast.error('Elige una comunidad')
-      return
-    }
+
     if (!unitNumber.trim()) {
       toast.error('La vivienda necesita un número o letra')
+      return
+    }
+    if (kind === 'community' && sinComunidad) {
+      toast.error('Un piso de comunidad tiene que estar en una de tus comunidades')
+      return
+    }
+    if (sinComunidad && !address.trim()) {
+      toast.error('Un piso fuera de tus comunidades necesita dirección')
       return
     }
     if (ownerId === NUEVO && !ownerName.trim()) {
@@ -97,14 +125,18 @@ export function PropertyDialog(props: Props) {
       }
 
       const payload = {
-        community_id: communityId,
+        community_id: sinComunidad ? null : communityId,
         unit_number: unitNumber.trim(),
         owner_id: propietario,
+        kind,
+        address: address.trim() || null,
+        city: city.trim() || null,
+        postal_code: postalCode.trim() || null,
       }
 
       const { error } = esEdicion
         ? await supabase.from('properties').update(payload).eq('id', props.property.id)
-        : await supabase.from('properties').insert(payload)
+        : await supabase.from('properties').insert({ ...payload, firm_id: props.firmId })
 
       if (error) {
         // El índice único (community_id, unit_number) es lo que impide dos
@@ -122,6 +154,9 @@ export function PropertyDialog(props: Props) {
       setOpen(false)
       if (!esEdicion) {
         setUnitNumber('')
+        setAddress('')
+        setCity('')
+        setPostalCode('')
         setOwnerId('')
         setOwnerName('')
         setOwnerPhone('')
@@ -144,16 +179,32 @@ export function PropertyDialog(props: Props) {
         busy={pending}
       >
         <form onSubmit={submit} className="space-y-4">
+          <Field label="Tipo">
+            <select
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+              className={INPUT_CLASS}
+            >
+              <option value="community">Piso de una comunidad que administras</option>
+              <option value="rental">Piso que gestionas en alquiler</option>
+            </select>
+          </Field>
+
           <Field label="Comunidad">
             <select
               value={communityId}
               onChange={(e) => setCommunityId(e.target.value)}
               className={INPUT_CLASS}
             >
-              {props.communities.length === 0 && <option value="">Sin comunidades</option>}
+              {kind === 'rental' && (
+                <option value={SUELTO}>Fuera de tus comunidades</option>
+              )}
               {props.communities.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
+              {props.communities.length === 0 && kind === 'community' && (
+                <option value={SUELTO}>Sin comunidades dadas de alta</option>
+              )}
             </select>
           </Field>
 
@@ -167,6 +218,44 @@ export function PropertyDialog(props: Props) {
               className={INPUT_CLASS}
             />
           </Field>
+
+          {sinComunidad && (
+            <div className="border border-[color:var(--glass-border)] rounded-lg p-3 space-y-3">
+              <Field label="Dirección">
+                <input
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Calle Mayor 14"
+                  className={INPUT_CLASS}
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="Ciudad">
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    placeholder="Valencia"
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+                <Field label="Código postal">
+                  <input
+                    type="text"
+                    value={postalCode}
+                    onChange={(e) => setPostalCode(e.target.value)}
+                    placeholder="46001"
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+              </div>
+              <p className="text-xs text-ink-faint">
+                Este piso no pertenece a ninguna comunidad tuya. Sus incidencias serán
+                solo del alquiler y no aparecerán en el panel de ningún edificio.
+              </p>
+            </div>
+          )}
 
           <Field label="Propietario (opcional)">
             <select

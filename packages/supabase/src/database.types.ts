@@ -421,24 +421,39 @@ export type Database = {
       }
       properties: {
         Row: {
-          community_id: string
+          address: string | null
+          city: string | null
+          community_id: string | null
           created_at: string
+          firm_id: string
           id: string
+          kind: string
           owner_id: string | null
+          postal_code: string | null
           unit_number: string
         }
         Insert: {
-          community_id: string
+          address?: string | null
+          city?: string | null
+          community_id?: string | null
           created_at?: string
+          firm_id: string
           id?: string
+          kind?: string
           owner_id?: string | null
+          postal_code?: string | null
           unit_number: string
         }
         Update: {
-          community_id?: string
+          address?: string | null
+          city?: string | null
+          community_id?: string | null
           created_at?: string
+          firm_id?: string
           id?: string
+          kind?: string
           owner_id?: string | null
+          postal_code?: string | null
           unit_number?: string
         }
         Relationships: [
@@ -543,7 +558,8 @@ export type Database = {
           ai_suggested_provider: string | null
           ai_summary: string | null
           category: string
-          community_id: string
+          community_id: string | null
+          firm_id: string
           created_at: string | null
           description: string
           id: string
@@ -571,7 +587,8 @@ export type Database = {
           ai_suggested_provider?: string | null
           ai_summary?: string | null
           category: string
-          community_id: string
+          community_id?: string | null
+          firm_id?: string
           created_at?: string | null
           description: string
           id?: string
@@ -599,7 +616,8 @@ export type Database = {
           ai_suggested_provider?: string | null
           ai_summary?: string | null
           category?: string
-          community_id?: string
+          community_id?: string | null
+          firm_id?: string
           created_at?: string | null
           description?: string
           id?: string
@@ -837,7 +855,7 @@ export type Database = {
       }
       contact_channels: {
         Row: {
-          community_id: string
+          community_id: string | null
           property_id: string | null
           created_at: string
           created_by: string | null
@@ -849,7 +867,7 @@ export type Database = {
           profile_id: string | null
         }
         Insert: {
-          community_id: string
+          community_id?: string | null
           property_id?: string | null
           created_at?: string
           created_by?: string | null
@@ -861,7 +879,7 @@ export type Database = {
           profile_id?: string | null
         }
         Update: {
-          community_id?: string
+          community_id?: string | null
           property_id?: string | null
           created_at?: string
           created_by?: string | null

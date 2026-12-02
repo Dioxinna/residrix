@@ -18,7 +18,7 @@ export interface LeaseRow {
   status: string
   property_id: string
   unit_number: string
-  community_name: string
+  community_name: string | null
   /** Marcado vigente pero con la fecha de fin ya pasada. */
   expired: boolean
 }
@@ -79,7 +79,7 @@ export function LeasesTable({
               </td>
               <td className="px-6 py-4 text-ink-soft">
                 {l.unit_number}
-                <span className="text-ink-faint text-xs block">{l.community_name}</span>
+                <span className="text-ink-faint text-xs block">{l.community_name ?? 'Fuera de tus comunidades'}</span>
               </td>
               <td className="px-6 py-4 text-ink-soft hidden md:table-cell whitespace-nowrap">
                 {fecha(l.starts_on)} → {fecha(l.ends_on)}
