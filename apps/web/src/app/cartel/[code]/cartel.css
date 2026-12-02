@@ -1,0 +1,230 @@
+/*
+ * El cartel del portal, en A4.
+ *
+ * Todo en milímetros: el destino es papel y un `mm` de CSS es un milímetro
+ * de verdad al imprimir. Así el QR mide los 95 mm que se decidieron aquí y
+ * no los que decida el navegador.
+ *
+ * Y todo en negro sobre blanco, sin depender de `print-color-adjust`: los
+ * navegadores tiran los fondos de color al imprimir salvo que se les
+ * insista, y un cartel que sale en gris claro no se lee desde el ascensor.
+ */
+
+.cartel-fondo {
+  min-height: 100vh;
+  background: #52525b;
+  padding: 24px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.cartel-barra {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cartel-volver,
+.cartel-imprimir {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 14px/1 system-ui, sans-serif;
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.cartel-volver {
+  color: #e4e4e7;
+  background: transparent;
+  text-decoration: none;
+}
+
+.cartel-imprimir {
+  color: #18181b;
+  background: #fafafa;
+  border-color: transparent;
+}
+
+.cartel-imprimir:hover { background: #fff; }
+.cartel-volver:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* La hoja. */
+.cartel {
+  width: 210mm;
+  min-height: 297mm;
+  box-sizing: border-box;
+  padding: 18mm 16mm 14mm;
+  background: #fff;
+  color: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.cartel-cab { margin-bottom: 8mm; }
+
+.cartel-eyebrow {
+  margin: 0 0 4mm;
+  font-size: 7mm;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+.cartel-titulo {
+  margin: 0;
+  font-size: 11mm;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.cartel-dir {
+  margin: 2mm 0 0;
+  font-size: 4.5mm;
+  color: #3f3f46;
+}
+
+.cartel-qr {
+  width: 95mm;
+  height: 95mm;
+  margin-bottom: 3mm;
+}
+
+.cartel-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* qrcode pinta los módulos con `fill` propio; forzamos negro puro por si
+     la impresora interpreta un gris. */
+  shape-rendering: crispEdges;
+}
+
+.cartel-escanea {
+  margin: 0 0 8mm;
+  font-size: 5mm;
+  font-weight: 600;
+}
+
+.cartel-pasos {
+  list-style: none;
+  margin: 0 0 8mm;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  max-width: 160mm;
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+}
+
+.cartel-pasos li {
+  display: flex;
+  align-items: baseline;
+  gap: 4mm;
+  font-size: 4.6mm;
+  line-height: 1.35;
+}
+
+.cartel-num {
+  flex: none;
+  width: 8mm;
+  height: 8mm;
+  border: 0.6mm solid #000;
+  border-radius: 999px;
+  font-size: 4.4mm;
+  font-weight: 800;
+  line-height: 7mm;
+  text-align: center;
+  align-self: flex-start;
+}
+
+.cartel-manual {
+  width: 100%;
+  max-width: 160mm;
+  border: 0.6mm solid #000;
+  border-radius: 4mm;
+  padding: 5mm 4mm;
+  margin-top: auto;
+}
+
+.cartel-manual-t {
+  margin: 0 0 1.5mm;
+  font-size: 4.4mm;
+  font-weight: 700;
+}
+
+.cartel-manual-b {
+  margin: 0;
+  font-size: 4.4mm;
+}
+
+.cartel-codigo {
+  margin: 3mm 0 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14mm;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.cartel-pie {
+  margin: 6mm 0 0;
+  font-size: 3.6mm;
+  line-height: 1.4;
+  color: #3f3f46;
+  max-width: 150mm;
+}
+
+/* Una pantalla estrecha no puede con 210 mm: se encoge la hoja entera para
+   que se vea, sin tocar nada de lo que se imprime. */
+@media (max-width: 230mm) {
+  .cartel {
+    transform: scale(calc((100vw - 32px) / 210mm));
+    transform-origin: top center;
+    margin-bottom: calc((100vw - 32px) / 210mm * 297mm - 297mm);
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  .cartel-fondo {
+    display: block;
+    background: #fff;
+    padding: 0;
+    min-height: 0;
+  }
+
+  .cartel-barra { display: none; }
+
+  .cartel {
+    width: auto;
+    /* 296 y no 297: `offsetHeight` redondea a píxeles enteros y el contenido
+       medía 297,1 mm contra una hoja de 297. Esa décima mandaba una segunda
+       página en blanco a la impresora. El milímetro de holgura no se ve y
+       `overflow: hidden` remata por si alguna fuente del sistema estira
+       alguna línea. */
+    min-height: auto;
+    height: 296mm;
+    overflow: hidden;
+    box-shadow: none;
+    transform: none;
+    margin: 0;
+    page-break-after: avoid;
+  }
+}

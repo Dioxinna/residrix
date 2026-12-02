@@ -1,44 +1,24 @@
-'use client'
-
-import { toast } from 'sonner'
-import { Copy, ExternalLink } from 'lucide-react'
-import { joinInstructions } from '@/lib/whatsapp/public'
+import Link from 'next/link'
+import { ExternalLink, Printer } from 'lucide-react'
 
 /**
- * Copiar el texto del cartel y abrir el enlace para comprobarlo. Va
- * aparte del QR porque la tarjeta se pinta en el servidor y esto necesita
- * el portapapeles del navegador.
+ * Lo que se hace con un código: llevarse el cartel al portal y comprobar
+ * que el enlace abre WhatsApp como debe.
+ *
+ * Antes esto copiaba un texto al portapapeles y cada uno se montaba el
+ * cartel en Word, sin el QR. Ahora va a una hoja A4 ya compuesta, lista
+ * para imprimir o guardar en PDF.
  */
-export function CodeActions({
-  name,
-  code,
-  link,
-}: {
-  name: string
-  code: string
-  link: string
-}) {
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(joinInstructions(name, code))
-      toast.success('Texto copiado, listo para el cartel del portal')
-    } catch {
-      // Sin permiso de portapapeles el código sigue a la vista y se puede
-      // seleccionar a mano. No merece un error rojo.
-      toast.info('Copia el código a mano')
-    }
-  }
-
+export function CodeActions({ code, link }: { code: string; link: string }) {
   return (
     <div className="flex items-center gap-1 mt-2">
-      <button
-        type="button"
-        onClick={copiar}
+      <Link
+        href={`/cartel/${code}`}
         className="inline-flex items-center gap-1 text-xs text-ink-faint hover:text-brand"
       >
-        <Copy size={13} strokeWidth={1.75} />
-        Copiar aviso
-      </button>
+        <Printer size={13} strokeWidth={1.75} />
+        Cartel A4
+      </Link>
       <a
         href={link}
         target="_blank"

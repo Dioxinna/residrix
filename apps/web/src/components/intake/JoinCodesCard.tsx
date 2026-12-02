@@ -45,9 +45,10 @@ export async function JoinCodesCard({ communities }: { communities: CommunityCod
         <h2 className="text-ink text-sm font-semibold">Alta por WhatsApp</h2>
       </header>
       <p className="text-ink-soft text-xs mb-5">
-        Cuelga esto en el portal. Quien escanee el QR abre WhatsApp con el código ya
-        escrito y, al enviarlo, su teléfono queda asociado a su comunidad para siempre.
-        El número es el <span className="text-ink tabular-nums">{WHATSAPP_DISPLAY}</span>.
+        Imprime el cartel y cuélgalo en el portal. Quien escanee el QR abre WhatsApp con
+        el código ya escrito y, al enviarlo, su teléfono queda asociado a su comunidad
+        para siempre. El número es el{' '}
+        <span className="text-ink tabular-nums">{WHATSAPP_DISPLAY}</span>.
       </p>
 
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -67,7 +68,7 @@ export async function JoinCodesCard({ communities }: { communities: CommunityCod
               <code className="inline-block mt-1 text-ink font-mono text-sm tracking-widest bg-brand/10 border border-brand/25 rounded px-2 py-0.5">
                 {c.join_code}
               </code>
-              <CodeActions name={c.name} code={c.join_code} link={c.link} />
+              <CodeActions code={c.join_code} link={c.link} />
             </div>
           </li>
         ))}

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
-import { Check, Circle, X, type LucideIcon, Building2, Mail, Megaphone } from 'lucide-react'
+import { Check, Circle, X, type LucideIcon, Building2, Printer, MessageCircle, Megaphone } from 'lucide-react'
 
 interface Step {
   id: string
@@ -16,8 +16,12 @@ interface Step {
 
 interface Props {
   hasCommunity: boolean
-  hasInvitation: boolean
+  /** Alguien ha escaneado el QR o mandado el código: el cartel funcionó. */
+  hasChannel: boolean
+  hasIncidence: boolean
   hasAnnouncement: boolean
+  /** Para llevar el botón del cartel directo a la primera comunidad. */
+  firstJoinCode: string | null
 }
 
 const STORAGE_KEY = 'residrix.onboarding.dismissed'
@@ -37,7 +41,13 @@ function leerDescartado() {
   return localStorage.getItem(STORAGE_KEY) === '1'
 }
 
-export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnouncement }: Props) {
+export function OnboardingChecklist({
+  hasCommunity,
+  hasChannel,
+  hasIncidence,
+  hasAnnouncement,
+  firstJoinCode,
+}: Props) {
   const dismissed = useSyncExternalStore(suscribir, leerDescartado, () => true)
 
   function dismiss() {
@@ -48,26 +58,39 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
   const steps: Step[] = [
     {
       id: 'community',
-      label: 'Crea tu primera comunidad',
-      description: 'Define el edificio o conjunto que vas a gestionar (nombre, dirección, unidades).',
+      label: 'Da de alta tu primera comunidad',
+      description:
+        'El edificio, su dirección y cuántas viviendas y locales tiene. Ese número es el mismo que le pasas en el presupuesto.',
       done: hasCommunity,
       href: '/comunidades',
       cta: 'Crear comunidad',
       icon: Building2,
     },
     {
-      id: 'invitation',
-      label: 'Invita a tu primer vecino',
-      description: 'Le llegará un email con un código para registrarse. O cuelga el QR de la comunidad en el portal y se vincula escribiendo por WhatsApp.',
-      done: hasInvitation,
-      href: '/comunidades',
-      cta: 'Enviar invitación',
-      icon: Mail,
+      id: 'cartel',
+      label: 'Cuelga el cartel en el portal',
+      description:
+        'Una hoja A4 con el QR, lista para imprimir. El vecino lo escanea, le da a enviar y su teléfono queda asociado a la comunidad. No instala nada.',
+      done: hasChannel,
+      href: firstJoinCode ? `/cartel/${firstJoinCode}` : '/comunidades',
+      cta: 'Ver el cartel',
+      icon: Printer,
+    },
+    {
+      id: 'incidence',
+      label: 'Recibe tu primer aviso',
+      description:
+        'Escríbete tú mismo por WhatsApp para verlo entrar: llega clasificado, con su número, y el remitente recibe la referencia en el chat.',
+      done: hasIncidence,
+      href: '/entrada',
+      cta: 'Ver la bandeja',
+      icon: MessageCircle,
     },
     {
       id: 'announcement',
-      label: 'Publica un comunicado',
-      description: 'Un aviso de bienvenida, una junta o cualquier información para la comunidad.',
+      label: 'Manda un comunicado',
+      description:
+        'Un aviso para toda la comunidad. Sale por WhatsApp a los teléfonos vinculados y por correo a quien tenga cuenta.',
       done: hasAnnouncement,
       href: '/comunicados',
       cta: 'Nuevo comunicado',
@@ -92,7 +115,7 @@ export function OnboardingChecklist({ hasCommunity, hasInvitation, hasAnnounceme
         <div>
           <h2 className="text-ink font-semibold text-lg mb-1">Configura tu despacho</h2>
           <p className="text-ink-soft text-sm">
-            {completed} de {steps.length} completados · te lleva ~5 minutos
+            {completed} de {steps.length} completados
           </p>
         </div>
         <button

@@ -25,7 +25,8 @@ export default async function DashboardPage() {
     recentCommunityResult,
     recentRentalResult,
     resolvedResult,
-    invitationsResult,
+    channelsResult,
+    incidencesResult,
     announcementsResult,
   ] = await Promise.all([
     supabase.from('incidences').select('id', { count: 'exact', head: true }).in('status', ['open', 'in_progress']),
@@ -35,7 +36,8 @@ export default async function DashboardPage() {
     supabase.from('incidences').select('id, title, status, urgency, created_at, communities(name)').eq('scope', 'community').order('created_at', { ascending: false }).limit(5),
     supabase.from('incidences').select('id, title, status, urgency, created_at, communities(name)').eq('scope', 'rental').order('created_at', { ascending: false }).limit(5),
     supabase.from('incidences').select('id', { count: 'exact', head: true }).eq('status', 'resolved').gte('resolved_at', new Date(new Date().setDate(1)).toISOString()),
-    supabase.from('invitations').select('id', { count: 'exact', head: true }),
+    supabase.from('contact_channels').select('id', { count: 'exact', head: true }),
+    supabase.from('incidences').select('id', { count: 'exact', head: true }),
     supabase.from('announcements').select('id', { count: 'exact', head: true }),
   ])
 
@@ -52,7 +54,10 @@ export default async function DashboardPage() {
   ]
 
   const hasCommunity = (communitiesResult.count ?? 0) > 0
-  const hasInvitation = (invitationsResult.count ?? 0) > 0
+  // El cartel ha funcionado cuando alguien ha escaneado el QR o mandado el
+  // código: eso es lo que crea la fila en contact_channels.
+  const hasChannel = (channelsResult.count ?? 0) > 0
+  const hasIncidence = (incidencesResult.count ?? 0) > 0
   const hasAnnouncement = (announcementsResult.count ?? 0) > 0
 
   return (
@@ -64,7 +69,9 @@ export default async function DashboardPage() {
 
       <OnboardingChecklist
         hasCommunity={hasCommunity}
-        hasInvitation={hasInvitation}
+        hasChannel={hasChannel}
+        hasIncidence={hasIncidence}
+        firstJoinCode={communityCodesResult.data?.[0]?.join_code ?? null}
         hasAnnouncement={hasAnnouncement}
       />
 

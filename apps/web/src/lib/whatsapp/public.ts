@@ -22,13 +22,3 @@ export function whatsappJoinLink(joinCode: string): string {
   const texto = encodeURIComponent(joinCode)
   return `https://wa.me/${whatsappDigits()}?text=${texto}`
 }
-
-/** El texto del cartel, para copiar de una vez. */
-export function joinInstructions(communityName: string, joinCode: string): string {
-  return (
-    `${communityName}\n\n` +
-    `Para avisar de una incidencia, escribe por WhatsApp al ${WHATSAPP_DISPLAY} ` +
-    `con el código ${joinCode}.\n` +
-    `También puedes escanear el QR: ${whatsappJoinLink(joinCode)}`
-  )
-}
