@@ -43,7 +43,7 @@ export interface PriceBreakdown {
   rentalsCents: number
   /** Lo que sube la factura por no llegar al mínimo del plan. */
   minimumTopUpCents: number
-  /** Lo que se factura al mes, IVA aparte. */
+  /** Lo que se factura al mes. Es el importe final: no se le añade nada. */
   totalCents: number
   /** Si el mínimo del plan es lo que manda en esta factura. */
   minimumApplies: boolean

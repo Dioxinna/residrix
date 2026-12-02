@@ -53,9 +53,10 @@ export default function TerminosPage() {
           facturación.
         </p>
         <p>
-          Los precios se indican sin IVA salvo que se diga lo contrario. Si
-          cambiamos las tarifas, te avisaremos con antelación suficiente y el
-          cambio se aplicará a partir de la renovación siguiente.
+          Los precios publicados son finales: es lo que se cobra, sin impuestos
+          añadidos sobre esa cifra. Si cambiamos las tarifas, te avisaremos con
+          antelación suficiente y el cambio se aplicará a partir de la
+          renovación siguiente.
         </p>
         <p>
           Para los vecinos el uso es gratuito: el servicio lo paga el despacho

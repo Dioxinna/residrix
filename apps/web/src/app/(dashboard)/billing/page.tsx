@@ -170,7 +170,7 @@ export default async function BillingPage({ searchParams }: PageProps) {
             />
           )}
           <div className="flex items-baseline justify-between pt-2 border-t border-(--glass-border)">
-            <dt className="text-ink font-medium">Total al mes, IVA aparte</dt>
+            <dt className="text-ink font-medium">Total al mes</dt>
             <dd className="text-ink text-lg font-semibold tabular-nums">
               {formatCents(estimate.totalCents)}
             </dd>

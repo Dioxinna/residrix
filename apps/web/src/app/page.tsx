@@ -320,8 +320,8 @@ function Pricing() {
           de ciento veinte.
         </p>
         <p className="text-ink-faint text-sm text-center mb-14">
-          Las primeras {FREE_UNITS} unidades son gratis · Sin permanencia · IVA aparte ·
-          Garajes y trasteros no cuentan
+          Precios finales · Las primeras {FREE_UNITS} unidades son gratis · Sin
+          permanencia · Garajes y trasteros no cuentan
         </p>
 
         <div className="grid md:grid-cols-3 gap-5 max-w-4xl mx-auto items-start mb-14">
