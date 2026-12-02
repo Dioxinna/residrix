@@ -35,10 +35,15 @@ const inputClass =
 
 interface Props {
   userId: string
-  communityId: string
+  communityId: string | null
+  /**
+   * Quien alquila un piso que no está en ninguna comunidad nuestra no
+   * tiene `community_id`: su incidencia cuelga de la vivienda.
+   */
+  tenancy: { leaseId: string; propertyId: string; unitNumber: string } | null
 }
 
-export function NewIncidenceForm({ userId, communityId }: Props) {
+export function NewIncidenceForm({ userId, communityId, tenancy }: Props) {
   const router = useRouter()
   const supabase = createSupabaseBrowserClient()
 
@@ -147,6 +152,15 @@ export function NewIncidenceForm({ userId, communityId }: Props) {
         description: trimmedDescription,
         category,
         photo_urls: photoPaths,
+        // Sin comunidad es por fuerza de alquiler, y la policy del
+        // inquilino exige que lo diga explícitamente.
+        ...(communityId
+          ? {}
+          : {
+              scope: 'rental' as const,
+              property_id: tenancy?.propertyId ?? null,
+              lease_id: tenancy?.leaseId ?? null,
+            }),
       })
       .select('id')
       .single()

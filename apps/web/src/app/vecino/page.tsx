@@ -84,20 +84,31 @@ function IncidenceCard({ incidence }: { incidence: IncidenceItem }) {
 }
 
 export default async function VecinoHomePage() {
-  const { communityId, fullName } = await requireResident()
+  const { communityId, fullName, tenancy, userId } = await requireResident()
   const supabase = await createSupabaseServerClient()
 
+  // El inquilino de un piso que no está en ninguna comunidad nuestra no
+  // tiene comunicados ni incidencias de edificio: lo suyo son las de su
+  // vivienda, que ve por ser quien las reportó.
   const [announcementsRes, incidencesRes] = await Promise.all([
-    supabase
-      .from('announcements')
-      .select('id,title,body,severity,created_at')
-      .eq('community_id', communityId)
-      .order('created_at', { ascending: false }),
-    supabase
-      .from('incidences')
-      .select('id,title,category,urgency,status,created_at')
-      .eq('community_id', communityId)
-      .order('created_at', { ascending: false }),
+    communityId
+      ? supabase
+          .from('announcements')
+          .select('id,title,body,severity,created_at')
+          .eq('community_id', communityId)
+          .order('created_at', { ascending: false })
+      : Promise.resolve({ data: [] }),
+    communityId
+      ? supabase
+          .from('incidences')
+          .select('id,title,category,urgency,status,created_at')
+          .eq('community_id', communityId)
+          .order('created_at', { ascending: false })
+      : supabase
+          .from('incidences')
+          .select('id,title,category,urgency,status,created_at')
+          .eq('reported_by', userId)
+          .order('created_at', { ascending: false }),
   ])
 
   const announcements = announcementsRes.data ?? []
@@ -111,7 +122,11 @@ export default async function VecinoHomePage() {
           <h1 className="text-2xl font-bold text-ink">
             {firstName ? `Hola, ${firstName}` : 'Tu comunidad'}
           </h1>
-          <p className="text-ink-soft text-sm mt-1">Actividad reciente de tu comunidad</p>
+          <p className="text-ink-soft text-sm mt-1">
+            {tenancy && !communityId
+              ? 'Actividad reciente de tu vivienda'
+              : 'Actividad reciente de tu comunidad'}
+          </p>
         </div>
         <Link
           href="/vecino/incidencias/nueva"
@@ -122,6 +137,21 @@ export default async function VecinoHomePage() {
         </Link>
       </div>
 
+      {tenancy && (
+        <section className="mt-6 bg-[color:var(--c-surface)] border border-[color:var(--glass-border)] rounded-xl px-5 py-4">
+          <h2 className="text-ink-soft text-xs uppercase tracking-wide font-semibold mb-2">
+            Tu vivienda
+          </h2>
+          <p className="text-ink text-sm font-medium">{tenancy.unitNumber}</p>
+          <p className="text-ink-faint text-xs mt-0.5">
+            {tenancy.communityName ?? tenancy.address ?? 'Alquiler gestionado por tu administración'}
+          </p>
+        </section>
+      )}
+
+      {/* Un piso fuera de nuestras comunidades no tiene comunicados de
+          edificio que enseñar. */}
+      {communityId && (
       <section className="mt-8">
         <h2 className="text-ink-soft text-xs uppercase tracking-wide font-semibold mb-3">Comunicados</h2>
         {announcements.length === 0 ? (
@@ -156,10 +186,11 @@ export default async function VecinoHomePage() {
           </div>
         )}
       </section>
+      )}
 
       <section className="mt-8">
         <h2 className="text-ink-soft text-xs uppercase tracking-wide font-semibold mb-3">
-          Incidencias de la comunidad
+          {communityId ? 'Incidencias de la comunidad' : 'Incidencias de tu vivienda'}
         </h2>
         {incidences.length === 0 ? (
           <EmptyState

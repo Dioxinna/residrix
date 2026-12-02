@@ -158,7 +158,11 @@ async function handleStatusChange(inc: Incidence, oldStatus: string) {
     const newLabel = STATUS_LABEL[inc.status] ?? inc.status
     await notifyExternalReporter(
       inc,
-      `Tu aviso #${inc.reference} («${inc.title}») ha pasado a: ${newLabel}.`,
+      {
+        texto: `Tu aviso #${inc.reference} («${inc.title}») ha pasado a: ${newLabel}.`,
+        reference: inc.reference,
+        novedad: `ha pasado a ${newLabel}`,
+      },
       supabase,
     )
     return
@@ -218,7 +222,11 @@ async function handleNewMessage(msg: IncidenceMessage) {
   if (senderId && senderRole === 'admin' && !inc.reported_by) {
     await notifyExternalReporter(
       inc,
-      `Sobre tu aviso #${inc.reference} — ${sender?.full_name ?? 'Tu administrador'}: ${msg.content}`,
+      {
+        texto: `Sobre tu aviso #${inc.reference} — ${sender?.full_name ?? 'Tu administrador'}: ${msg.content}`,
+        reference: inc.reference,
+        novedad: 'tiene una respuesta de tu administrador',
+      },
       supabase,
     )
     return

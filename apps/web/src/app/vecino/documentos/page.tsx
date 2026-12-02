@@ -28,13 +28,17 @@ export default async function VecinoDocumentosPage() {
   const { communityId } = await requireResident()
   const supabase = await createSupabaseServerClient()
 
-  const { data: documents } = await supabase
-    .from('documents')
-    .select('id,name,description,file_url,category,created_at')
-    // Los documentos privados son solo del administrador.
-    .eq('community_id', communityId)
-    .eq('is_public', true)
-    .order('created_at', { ascending: false })
+  // El inquilino de un piso que no está en ninguna comunidad nuestra no
+  // tiene documentación de comunidad que ver.
+  const { data: documents } = communityId
+    ? await supabase
+        .from('documents')
+        .select('id,name,description,file_url,category,created_at')
+        // Los documentos privados son solo del administrador.
+        .eq('community_id', communityId)
+        .eq('is_public', true)
+        .order('created_at', { ascending: false })
+    : { data: [] }
 
   const docs = documents ?? []
 

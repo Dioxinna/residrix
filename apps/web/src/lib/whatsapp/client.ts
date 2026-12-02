@@ -74,6 +74,37 @@ export async function sendWhatsAppButtons(
   })
 }
 
+/**
+ * Plantilla de utilidad, la única forma de escribir fuera de la ventana
+ * de 24 h. El nombre y el idioma tienen que coincidir con los de una
+ * plantilla aprobada en el panel de Meta: si no existe, Meta responde 400
+ * y esto devuelve false, igual que cualquier otro fallo de envío.
+ *
+ * Los parámetros van en orden y rellenan los {{1}}, {{2}}… del cuerpo.
+ */
+export async function sendWhatsAppTemplate(
+  to: string,
+  nombre: string,
+  parametros: string[],
+  idioma = 'es',
+): Promise<boolean> {
+  return send(to, {
+    type: 'template',
+    template: {
+      name: nombre,
+      language: { code: idioma },
+      components: parametros.length
+        ? [
+            {
+              type: 'body',
+              parameters: parametros.map((p) => ({ type: 'text', text: p })),
+            },
+          ]
+        : [],
+    },
+  })
+}
+
 /** Fila de lista: Meta corta el título a 24 y la descripción a 72. */
 export const ROW_TITLE_MAX = 24
 export const ROW_DESCRIPTION_MAX = 72

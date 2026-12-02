@@ -1,24 +1,47 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@residrix/supabase'
-import { sendWhatsAppText } from '@/lib/whatsapp/client'
+import { sendWhatsAppText, sendWhatsAppTemplate } from '@/lib/whatsapp/client'
 import { sendEmailReply } from '@/lib/email/client'
+import { needsTemplate } from '@/lib/whatsapp/window'
 
 type Service = SupabaseClient<Database>
+
+/**
+ * La plantilla de utilidad aprobada en Meta. Dos parámetros: el número
+ * del aviso y la novedad.
+ *
+ * Tiene que existir con este nombre y en este idioma en el panel de
+ * WhatsApp; si no, Meta responde 400 y el aviso no sale. Darla de alta es
+ * un trámite con aprobación de por medio, no algo que el código pueda
+ * resolver solo.
+ */
+export const TEMPLATE_AVISO = 'aviso_actualizado'
+
+export interface ExternalNotice {
+  /** Lo que se manda dentro de la ventana de 24 h, tal cual. */
+  texto: string
+  /** Número del aviso, primer parámetro de la plantilla. */
+  reference: number
+  /** La novedad en una frase, segundo parámetro. */
+  novedad: string
+}
 
 /**
  * Responde a quien abrió una incidencia desde fuera de la app, cuando no
  * tiene cuenta y por tanto no hay a quién mandarle un push ni un correo.
  *
- * Devuelve true si el aviso salió. Falso incluye el caso normal de que la
+ * Devuelve true si el aviso salió. False incluye el caso normal de que la
  * incidencia naciera dentro de la app: ahí notifica `dispatch()`.
  *
- * Aviso sobre WhatsApp: el texto libre solo vale dentro de las 24 h desde el
- * último mensaje del usuario. Pasada esa ventana Meta lo rechaza y hace
- * falta una plantilla aprobada. Por correo no hay esa limitación.
+ * Por WhatsApp hay dos formas de escribir y la elección no es opcional:
+ * texto libre dentro de las 24 h desde el último mensaje del vecino, y
+ * plantilla aprobada fuera. Se decide por la fecha de ese último mensaje
+ * y no por el error de Meta, para no gastar un intento fallido en cada
+ * aviso. Por correo no hay ventana ninguna.
  */
 export async function notifyExternalReporter(
   incidence: { external_contact_id: string | null },
-  texto: string,
+  aviso: ExternalNotice,
   supabase: Service,
 ): Promise<boolean> {
   if (!incidence.external_contact_id) return false
@@ -31,15 +54,34 @@ export async function notifyExternalReporter(
 
   if (!canal) return false
 
-  if (canal.kind === 'whatsapp') {
-    return sendWhatsAppText(canal.identifier, texto)
-  }
-
   if (canal.kind === 'email') {
-    // Por correo no hay ventana de 24 h ni plantillas que aprobar, así
-    // que un cambio de estado días después sí le llega.
-    return sendEmailReply(canal.identifier, 'Novedades sobre tu aviso', texto)
+    return sendEmailReply(canal.identifier, 'Novedades sobre tu aviso', aviso.texto)
   }
 
-  return false
+  if (canal.kind !== 'whatsapp') return false
+
+  const { data: ultimo } = await supabase
+    .from('intake_messages')
+    .select('received_at')
+    .eq('source', 'whatsapp')
+    .eq('from_identifier', canal.identifier)
+    .order('received_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  if (needsTemplate(ultimo?.received_at)) {
+    const enviado = await sendWhatsAppTemplate(canal.identifier, TEMPLATE_AVISO, [
+      String(aviso.reference),
+      aviso.novedad,
+    ])
+    if (!enviado) {
+      console.warn(
+        `[intake/reply] fuera de ventana y la plantilla «${TEMPLATE_AVISO}» no salió. ` +
+          '¿Está aprobada en Meta?',
+      )
+    }
+    return enviado
+  }
+
+  return sendWhatsAppText(canal.identifier, aviso.texto)
 }
