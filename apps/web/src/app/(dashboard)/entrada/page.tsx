@@ -53,7 +53,7 @@ export default async function EntradaPage() {
   // demás. Solo se muestra lo que viene de un teléfono que consta en una
   // cuenta de sus comunidades.
   const service = createSupabaseServiceClient()
-  const telefonos = await phonesOfCommunities(service, comunidades.map((c) => c.id))
+  const telefonos = await phonesOfFirm(service, profile.firm_id, comunidades.map((c) => c.id))
 
   const { data: pendientes } = await service
     .from('intake_messages')
@@ -102,21 +102,31 @@ export default async function EntradaPage() {
 }
 
 /**
- * Teléfonos, normalizados, de las cuentas de esas comunidades. Es el
- * criterio con el que se decide qué pendientes puede ver un despacho: sin
- * esto, con un número compartido, vería los de todos.
+ * Teléfonos, normalizados, que este despacho tiene fichados. Es el
+ * criterio con el que se decide qué pendientes puede ver: sin esto, con un
+ * número compartido entre todos los despachos, vería los de los demás.
+ *
+ * Dos fuentes, y las dos hacen falta. Los vecinos de sus comunidades, y
+ * los inquilinos de sus contratos: un piso que gestiona en alquiler fuera
+ * de sus comunidades no tiene vecinos fichados, así que mirando solo la
+ * primera, el mensaje de ese inquilino no lo veía nadie.
  */
-async function phonesOfCommunities(
+async function phonesOfFirm(
   service: ReturnType<typeof createSupabaseServiceClient>,
+  firmId: string,
   communityIds: string[],
 ): Promise<Set<string>> {
-  if (communityIds.length === 0) return new Set()
+  const [perfiles, contratos] = await Promise.all([
+    communityIds.length > 0
+      ? service.from('profiles').select('phone').in('community_id', communityIds).not('phone', 'is', null)
+      : Promise.resolve({ data: [] as { phone: string | null }[] }),
+    service.from('leases').select('tenant_phone').eq('firm_id', firmId).not('tenant_phone', 'is', null),
+  ])
 
-  const { data } = await service
-    .from('profiles')
-    .select('phone')
-    .in('community_id', communityIds)
-    .not('phone', 'is', null)
+  const todos = [
+    ...(perfiles.data ?? []).map((p) => p.phone),
+    ...(contratos.data ?? []).map((l) => l.tenant_phone),
+  ]
 
-  return new Set((data ?? []).map((p) => normalizePhone(p.phone ?? '')).filter(Boolean))
+  return new Set(todos.map((p) => normalizePhone(p ?? '')).filter(Boolean))
 }

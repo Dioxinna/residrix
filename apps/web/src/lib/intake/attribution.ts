@@ -100,18 +100,59 @@ export async function findLeaseByPhone(
   return { communityId, firmId: l.firm_id, propertyId: l.property_id }
 }
 
-/** La comunidad a la que pertenece un código, si existe. */
-export async function findCommunityByCode(
+export interface CodeDestination {
+  communityId: string | null
+  propertyId: string | null
+  firmId: string
+  /** Cómo se le nombra al remitente en el acuse: «Edificio Lila» o «2ºC». */
+  name: string
+}
+
+/**
+ * A dónde apunta un código. Hay dos clases y comparten espacio de
+ * nombres, porque quien escribe manda seis caracteres y no dice de qué
+ * son: el de una comunidad, que reparte el despacho en el portal, y el de
+ * una vivienda concreta, que va en el contrato del inquilino.
+ *
+ * El de vivienda es además el único que tienen los pisos que gestionamos
+ * en alquiler fuera de nuestras comunidades.
+ */
+export async function findDestinationByCode(
   codigo: string,
   supabase: Service,
-): Promise<{ communityId: string; firmId: string; name: string } | null> {
-  const { data } = await supabase
+): Promise<CodeDestination | null> {
+  const { data: comunidad } = await supabase
     .from('communities')
     .select('id, name, firm_id')
     .eq('join_code', codigo)
     .maybeSingle()
 
-  return data ? { communityId: data.id, firmId: data.firm_id, name: data.name } : null
+  if (comunidad) {
+    return {
+      communityId: comunidad.id,
+      propertyId: null,
+      firmId: comunidad.firm_id,
+      name: comunidad.name,
+    }
+  }
+
+  const { data: vivienda } = await supabase
+    .from('properties')
+    .select('id, unit_number, community_id, firm_id, communities(name)')
+    .eq('join_code', codigo)
+    .maybeSingle()
+
+  if (!vivienda) return null
+
+  const comunidadNombre = (vivienda.communities as { name: string } | null)?.name
+  return {
+    communityId: vivienda.community_id,
+    propertyId: vivienda.id,
+    firmId: vivienda.firm_id,
+    name: comunidadNombre
+      ? `${vivienda.unit_number} · ${comunidadNombre}`
+      : vivienda.unit_number,
+  }
 }
 
 /**

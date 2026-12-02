@@ -184,13 +184,18 @@ async function identifierBelongsToFirm(
     .eq('firm_id', firmId)
 
   const ids = (comunidades ?? []).map((c) => c.id)
-  if (ids.length === 0) return false
 
-  const { data } = await service
-    .from('profiles')
-    .select('phone')
-    .in('community_id', ids)
-    .not('phone', 'is', null)
+  // Los inquilinos cuentan igual que los vecinos: un piso en alquiler
+  // fuera de sus comunidades no tiene vecinos fichados.
+  const [perfiles, contratos] = await Promise.all([
+    ids.length > 0
+      ? service.from('profiles').select('phone').in('community_id', ids).not('phone', 'is', null)
+      : Promise.resolve({ data: [] as { phone: string | null }[] }),
+    service.from('leases').select('tenant_phone').eq('firm_id', firmId).not('tenant_phone', 'is', null),
+  ])
 
-  return (data ?? []).some((p) => normalizePhone(p.phone ?? '') === identifier)
+  return [
+    ...(perfiles.data ?? []).map((p) => p.phone),
+    ...(contratos.data ?? []).map((l) => l.tenant_phone),
+  ].some((telefono) => normalizePhone(telefono ?? '') === identifier)
 }

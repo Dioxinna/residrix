@@ -20,7 +20,7 @@ import {
   extractJoinCode,
   findChannelByPhone,
   findLeaseByPhone,
-  findCommunityByCode,
+  findDestinationByCode,
   ensureChannel,
 } from '@/lib/intake/attribution'
 import { triageIfPossible } from '@/lib/intake/triage'
@@ -265,7 +265,7 @@ async function handleDesconocido(
   // ---- 1. ¿Es un código? ----
   const codigo = extractJoinCode(cuerpo)
   if (codigo) {
-    const comunidad = await findCommunityByCode(codigo, supabase)
+    const destinoCodigo = await findDestinationByCode(codigo, supabase)
 
     // El propio código no es una incidencia, venga bien o mal.
     await supabase
@@ -273,25 +273,29 @@ async function handleDesconocido(
       .update({
         status: 'discarded',
         is_incidence: false,
-        triage_reason: comunidad ? 'Código de alta.' : 'Código de alta que no existe.',
+        triage_reason: destinoCodigo ? 'Código de alta.' : 'Código de alta que no existe.',
       })
       .eq('id', mensaje.id)
 
-    if (!comunidad) {
+    if (!destinoCodigo) {
       await sendWhatsAppText(mensaje.from_identifier, CODIGO_NO_VALE)
       return
     }
 
     const canal = await ensureChannel(
       mensaje.from_identifier,
-      { communityId: comunidad.communityId, firmId: comunidad.firmId },
+      {
+        communityId: destinoCodigo.communityId,
+        firmId: destinoCodigo.firmId,
+        propertyId: destinoCodigo.propertyId,
+      },
       supabase,
     )
     if (!canal) return
 
     await sendWhatsAppText(
       mensaje.from_identifier,
-      `Listo, te hemos asociado a ${comunidad.name}. Cuéntanos qué ocurre y lo ` +
+      `Listo, te hemos asociado a ${destinoCodigo.name}. Cuéntanos qué ocurre y lo ` +
         'registramos como aviso.',
     )
 

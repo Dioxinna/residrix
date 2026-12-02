@@ -3,6 +3,7 @@ import { firmHasFeature } from '@/lib/auth/feature-gate'
 import { FeatureLock } from '@/components/feature-gate/FeatureLock'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { formatCents, hasExpired } from '@/lib/rentals'
+import { JoinCodesCard } from '@/components/intake/JoinCodesCard'
 import { LeasesTable, type LeaseRow } from './_components/LeasesTable'
 import { PropertiesTable, type PropertyRow } from './_components/PropertiesTable'
 import { LeaseDialog } from './_components/LeaseDialog'
@@ -44,7 +45,7 @@ export default async function AlquileresPage() {
     supabase.from('communities').select('id, name').order('name'),
     supabase
       .from('properties')
-      .select('id, unit_number, kind, address, city, postal_code, community_id, communities(name), owners(id, full_name)')
+      .select('id, unit_number, kind, join_code, address, city, postal_code, community_id, communities(name), owners(id, full_name)')
       .order('unit_number'),
     supabase.from('owners').select('id, full_name, phone, email').order('full_name'),
     supabase
@@ -135,6 +136,23 @@ export default async function AlquileresPage() {
 
       <h2 className="text-ink font-semibold text-sm mb-3">Contratos</h2>
       <LeasesTable leases={leases} properties={properties} firmId={profile.firm_id} />
+
+      <h2 className="text-ink font-semibold text-sm mt-10 mb-1">Alta del inquilino por WhatsApp</h2>
+      <p className="text-ink-faint text-xs mb-3">
+        Un código por vivienda, para el contrato o la carpeta de bienvenida. A diferencia
+        del de comunidad, este ata el aviso a este piso concreto: la incidencia nace ya
+        como de alquiler, con su contrato, sin preguntar nada. Es además el único que
+        tienen los pisos que están fuera de tus comunidades.
+      </p>
+      <JoinCodesCard
+        communities={(propertiesResult.data ?? [])
+          .filter((p) => p.kind === 'rental')
+          .map((p) => ({
+            id: p.id,
+            name: `${p.unit_number} · ${(p.communities as { name: string } | null)?.name ?? p.address ?? 'Fuera de tus comunidades'}`,
+            join_code: p.join_code,
+          }))}
+      />
 
       <h2 className="text-ink font-semibold text-sm mt-10 mb-1">Viviendas en alquiler</h2>
       <p className="text-ink-faint text-xs mb-3">
