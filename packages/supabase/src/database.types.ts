@@ -246,6 +246,7 @@ export type Database = {
       firms: {
         Row: {
           ai_assistant_enabled: boolean
+          auto_dispatch_critical: boolean
           created_at: string | null
           current_period_end: string | null
           email: string
@@ -260,6 +261,7 @@ export type Database = {
         }
         Insert: {
           ai_assistant_enabled?: boolean
+          auto_dispatch_critical?: boolean
           created_at?: string | null
           current_period_end?: string | null
           email: string
@@ -274,6 +276,7 @@ export type Database = {
         }
         Update: {
           ai_assistant_enabled?: boolean
+          auto_dispatch_critical?: boolean
           created_at?: string | null
           current_period_end?: string | null
           email?: string
@@ -324,6 +327,83 @@ export type Database = {
           {
             foreignKeyName: "incidence_messages_sender_id_fkey"
             columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      incidence_dispatches: {
+        Row: {
+          body: string
+          channel: string
+          firm_id: string
+          id: string
+          incidence_id: string
+          provider_email: string | null
+          provider_id: string | null
+          provider_name: string
+          provider_type: string
+          sent_at: string
+          sent_by: string | null
+          subject: string
+          trigger: string
+        }
+        Insert: {
+          body: string
+          channel: string
+          firm_id: string
+          id?: string
+          incidence_id: string
+          provider_email?: string | null
+          provider_id?: string | null
+          provider_name: string
+          provider_type: string
+          sent_at?: string
+          sent_by?: string | null
+          subject: string
+          trigger: string
+        }
+        Update: {
+          body?: string
+          channel?: string
+          firm_id?: string
+          id?: string
+          incidence_id?: string
+          provider_email?: string | null
+          provider_id?: string | null
+          provider_name?: string
+          provider_type?: string
+          sent_at?: string
+          sent_by?: string | null
+          subject?: string
+          trigger?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incidence_dispatches_incidence_id_fkey"
+            columns: ["incidence_id"]
+            isOneToOne: false
+            referencedRelation: "incidences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidence_dispatches_firm_id_fkey"
+            columns: ["firm_id"]
+            isOneToOne: false
+            referencedRelation: "firms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidence_dispatches_provider_id_fkey"
+            columns: ["provider_id"]
+            isOneToOne: false
+            referencedRelation: "providers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidence_dispatches_sent_by_fkey"
+            columns: ["sent_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -992,6 +1072,7 @@ export type Database = {
           email: string | null
           firm_id: string
           id: string
+          is_default: boolean
           name: string
           notes: string | null
           phone: string | null
@@ -1004,6 +1085,7 @@ export type Database = {
           email?: string | null
           firm_id: string
           id?: string
+          is_default?: boolean
           name: string
           notes?: string | null
           phone?: string | null
@@ -1016,6 +1098,7 @@ export type Database = {
           email?: string | null
           firm_id?: string
           id?: string
+          is_default?: boolean
           name?: string
           notes?: string | null
           phone?: string | null
@@ -1085,7 +1168,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      set_default_provider: {
+        Args: { p_provider_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

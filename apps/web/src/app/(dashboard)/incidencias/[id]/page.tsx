@@ -7,6 +7,7 @@ import type { IncidenceCategory, IncidenceStatus, IncidenceUrgency } from '@resi
 import { MessageThread } from './_components/MessageThread'
 import { StatusSelector } from './_components/StatusSelector'
 import { AcceptAIResponseButton } from './_components/AcceptAIResponseButton'
+import { NotifyProviderButton } from './_components/NotifyProviderButton'
 import { PROVIDER_LABEL, type ProviderType } from '@/lib/ai/types'
 import { signIncidencePhotos } from '@/lib/storage/incidence-photo'
 import { signIntakeMedia } from '@/lib/intake/media'
@@ -51,17 +52,28 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
   ])
   const messages = messagesResult.data ?? []
 
-  // Proveedores sugeridos: si la IA propuso un tipo, buscamos los de la firma
-  // de ese tipo (RLS filtra por firma del usuario actual).
-  let suggestedProviders: Array<{ id: string; name: string; contact_name: string | null; phone: string | null; email: string | null }> = []
-  if (inc.ai_suggested_provider) {
-    const { data } = await supabase
-      .from('providers')
-      .select('id, name, contact_name, phone, email')
-      .eq('provider_type', inc.ai_suggested_provider)
-      .order('name')
-    suggestedProviders = data ?? []
-  }
+  // Proveedores a los que se puede mandar el parte. Si la IA propuso un tipo
+  // se filtran por él; si no propuso nada —o el asistente está apagado— se
+  // enseñan todos, porque avisar a un proveedor no puede depender de que la
+  // IA haya acertado. RLS filtra por firma del usuario actual.
+  const providersQuery = supabase
+    .from('providers')
+    .select('id, name, provider_type, contact_name, phone, email, is_default')
+    .order('name')
+  const { data: providerRows } = inc.ai_suggested_provider
+    ? await providersQuery.eq('provider_type', inc.ai_suggested_provider)
+    : await providersQuery
+  const suggestedProviders = providerRows ?? []
+
+  // Lo que ya salió. Es el registro de la 028: quién fue avisado, cuándo, y
+  // si lo mandó alguien o salió solo.
+  const { data: dispatchRows } = await supabase
+    .from('incidence_dispatches')
+    .select('id, provider_name, provider_email, trigger, sent_at, sent_by, profiles:sent_by(full_name)')
+    .eq('incidence_id', id)
+    .order('sent_at', { ascending: false })
+  const dispatches = dispatchRows ?? []
+  const avisados = new Set(dispatches.map((d) => d.provider_name))
 
   // Si es de un alquiler, quién vive ahí importa más que quién la reportó:
   // la reparación se le factura al propietario, no a la comunidad.
@@ -163,57 +175,99 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
             </section>
           )}
 
-          {inc.ai_suggested_provider && inc.ai_suggested_provider in PROVIDER_LABEL && (
-            <section className="bg-surface border border-(--glass-border) rounded-xl p-6">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-amber-700 dark:text-amber-300 text-xs font-semibold uppercase tracking-wide">
-                  Proveedor sugerido: {PROVIDER_LABEL[inc.ai_suggested_provider as ProviderType]}
-                </span>
-              </div>
-              {suggestedProviders.length === 0 ? (
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <p className="text-ink-soft text-sm">
-                    Aún no tienes proveedores de este tipo. Añade uno para verlo aquí.
-                  </p>
-                  <a
-                    href="/proveedores"
-                    className="bg-brand hover:bg-brand-soft text-white text-xs font-medium px-3 py-1.5 rounded"
-                  >
-                    Ir a Proveedores →
-                  </a>
-                </div>
-              ) : (
-                <ul className="divide-y divide-(--glass-border) -mx-6">
-                  {suggestedProviders.map((p) => (
-                    <li key={p.id} className="px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
-                      <div className="min-w-0">
-                        <p className="text-ink text-sm font-medium">{p.name}</p>
-                        {p.contact_name && <p className="text-ink-faint text-xs">{p.contact_name}</p>}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {p.phone && (
-                          <a
-                            href={`tel:${p.phone}`}
-                            className="inline-flex items-center gap-1 min-h-9 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-medium px-3 py-1 rounded border border-emerald-500/30"
-                          >
-                            ☎ {p.phone}
-                          </a>
-                        )}
-                        {p.email && (
-                          <a
-                            href={`mailto:${p.email}?subject=Incidencia: ${encodeURIComponent(inc.title)}`}
-                            className="inline-flex items-center gap-1 min-h-9 bg-violet-500/10 hover:bg-violet-500/20 text-brand-soft text-xs font-medium px-3 py-1 rounded border border-violet-500/30"
-                          >
-                            ✉ Email
-                          </a>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+          <section className="bg-surface border border-(--glass-border) rounded-xl p-6">
+            <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+              <span className="text-amber-700 dark:text-amber-300 text-xs font-semibold uppercase tracking-wide">
+                {inc.ai_suggested_provider && inc.ai_suggested_provider in PROVIDER_LABEL
+                  ? `Proveedor sugerido: ${PROVIDER_LABEL[inc.ai_suggested_provider as ProviderType]}`
+                  : 'Avisar a un proveedor'}
+              </span>
+              {!inc.ai_suggested_provider && (
+                <span className="text-ink-faint text-xs">La IA no ha sugerido tipo: elige tú.</span>
               )}
-            </section>
-          )}
+            </div>
+
+            {dispatches.length > 0 && (
+              <ul className="mb-4 space-y-1.5">
+                {dispatches.map((d) => {
+                  const quien = (d.profiles as { full_name: string } | null)?.full_name
+                  return (
+                    <li
+                      key={d.id}
+                      className="text-xs text-ink-soft bg-emerald-500/8 border border-emerald-500/25 rounded-lg px-3 py-2"
+                    >
+                      <span className="text-ink font-medium">Parte enviado a {d.provider_name}</span>
+                      {d.provider_email && <span className="text-ink-faint"> ({d.provider_email})</span>}
+                      {' · '}
+                      {format(new Date(d.sent_at), "d 'de' MMMM 'a las' HH:mm", { locale: es })}
+                      {' · '}
+                      {d.trigger === 'auto_critical'
+                        ? 'automático por ser crítica'
+                        : `lo mandó ${quien ?? 'un administrador'}`}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+
+            {suggestedProviders.length === 0 ? (
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <p className="text-ink-soft text-sm">
+                  {inc.ai_suggested_provider
+                    ? 'Aún no tienes proveedores de este tipo. Añade uno para verlo aquí.'
+                    : 'Aún no tienes proveedores en el directorio.'}
+                </p>
+                <a
+                  href="/proveedores"
+                  className="bg-brand hover:bg-brand-soft text-white text-xs font-medium px-3 py-1.5 rounded"
+                >
+                  Ir a Proveedores →
+                </a>
+              </div>
+            ) : (
+              <ul className="divide-y divide-(--glass-border) -mx-6">
+                {suggestedProviders.map((p) => (
+                  <li key={p.id} className="px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
+                    <div className="min-w-0">
+                      <p className="text-ink text-sm font-medium">
+                        {p.name}
+                        {p.is_default && (
+                          <span className="ml-2 text-[10px] uppercase tracking-wide font-bold text-brand bg-brand/10 border border-brand/30 px-1.5 py-0.5 rounded align-middle">
+                            Predeterminado
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-ink-faint text-xs">
+                        {[p.contact_name, PROVIDER_LABEL[p.provider_type as ProviderType] ?? 'Otro']
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {p.phone && (
+                        <a
+                          href={`tel:${p.phone}`}
+                          className="inline-flex items-center gap-1 min-h-9 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-medium px-3 py-1 rounded border border-emerald-500/30"
+                        >
+                          ☎ {p.phone}
+                        </a>
+                      )}
+                      {p.email ? (
+                        <NotifyProviderButton
+                          incidenceId={id}
+                          providerId={p.id}
+                          providerName={p.name}
+                          alreadySent={avisados.has(p.name)}
+                        />
+                      ) : (
+                        <span className="text-ink-faint text-xs">Sin correo</span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <MessageThread incidenceId={id} initialMessages={messages as Parameters<typeof MessageThread>[0]['initialMessages']} aiResponse={inc.ai_response ?? undefined} />
         </div>

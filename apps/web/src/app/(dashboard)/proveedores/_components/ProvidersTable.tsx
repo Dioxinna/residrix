@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Mail, Phone, Trash2 } from 'lucide-react'
+import { Mail, Phone, Star, Trash2 } from 'lucide-react'
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
 import { PROVIDER_LABEL } from '@/lib/ai/types'
 import { ProviderDialog, type ProviderRow } from './ProviderDialog'
@@ -24,6 +24,20 @@ export function ProvidersTable({
   const [deleting, startTransition] = useTransition()
   const [confirmId, setConfirmId] = useState<string | null>(null)
 
+  // Marcar el favorito son dos escrituras y el índice único de la 028 hace
+  // que el orden importe: lo resuelve la función de la base de una vez.
+  function hacerPredeterminado(id: string) {
+    startTransition(async () => {
+      const { error } = await supabase.rpc('set_default_provider', { p_provider_id: id })
+      if (error) {
+        toast.error(`No se pudo marcar: ${error.message}`)
+        return
+      }
+      toast.success('Predeterminado para su tipo')
+      router.refresh()
+    })
+  }
+
   function remove(id: string) {
     startTransition(async () => {
       const { error } = await supabase.from('providers').delete().eq('id', id)
@@ -42,7 +56,7 @@ export function ProvidersTable({
       <div className="bg-surface border border-(--glass-border) rounded-xl px-6 py-16 text-center">
         <p className="text-ink-soft text-sm mb-2">Aún no has añadido ningún proveedor.</p>
         <p className="text-ink-faint text-xs">
-          Crea al menos uno por tipo y el Agente IA te lo sugerirá cuando llegue una incidencia que encaje.
+          Crea al menos uno por tipo y podrás mandarle el parte de trabajo desde la incidencia.
         </p>
       </div>
     )
@@ -64,8 +78,24 @@ export function ProvidersTable({
           {providers.map((p) => (
             <tr key={p.id} className="hover:bg-(--glass-border)">
               <td className="px-6 py-3">
-                <p className="text-ink font-medium">{p.name}</p>
+                <p className="text-ink font-medium">
+                  {p.name}
+                  {p.is_default && (
+                    <span className="ml-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-wide font-bold text-brand bg-brand/10 border border-brand/30 px-1.5 py-0.5 rounded align-middle">
+                      <Star size={9} strokeWidth={2.5} /> Predeterminado
+                    </span>
+                  )}
+                </p>
                 {p.contact_name && <p className="text-ink-faint text-xs">{p.contact_name}</p>}
+                {!p.is_default && (
+                  <button
+                    onClick={() => hacerPredeterminado(p.id)}
+                    disabled={deleting}
+                    className="text-xs text-ink-faint hover:text-brand disabled:opacity-50 mt-0.5"
+                  >
+                    Hacer predeterminado
+                  </button>
+                )}
               </td>
               <td className="px-6 py-3">
                 <span className="text-[10px] uppercase tracking-wide font-bold text-brand bg-brand/10 border border-brand/30 px-1.5 py-0.5 rounded">

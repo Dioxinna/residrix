@@ -3,6 +3,7 @@ import { createSupabaseServiceClient, createSupabaseServerClient } from '@/lib/s
 import { resolveAIProvider, type AIClassifyOutput } from '@/lib/ai'
 import { aiEnabledForFirm } from '@/lib/ai/gate'
 import { recordAIUsage } from '@/lib/ai/usage'
+import { autoDispatchIfCritical } from '@/lib/providers/dispatch'
 
 export const runtime = 'nodejs'
 
@@ -103,7 +104,21 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Failed to update incidence' }, { status: 500 })
   }
 
-  return Response.json({ ...result, provider: provider.name })
+  // El aviso automático al proveedor cuelga de aquí y solo de aquí: este es
+  // el único sitio donde «crítica» la decide el modelo. Marcarla a mano, una
+  // o treinta en lote, no manda nada, porque entonces hay alguien delante
+  // con el botón. Apagado por defecto; lo comprueba autoDispatchIfCritical.
+  let avisoProveedor: { enviado: boolean; proveedor?: string; motivo?: string } | undefined
+  if (result.urgency === 'critical') {
+    const parte = await autoDispatchIfCritical(supabase, incidenceId, firmId)
+    if (parte) {
+      avisoProveedor = parte.ok
+        ? { enviado: true, proveedor: parte.providerName }
+        : { enviado: false, motivo: parte.reason }
+    }
+  }
+
+  return Response.json({ ...result, provider: provider.name, avisoProveedor })
 }
 
 function sanitizeSlug(value: string | null | undefined): string | null {

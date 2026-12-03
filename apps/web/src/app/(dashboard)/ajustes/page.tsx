@@ -4,6 +4,7 @@ import { getCurrentFirmTier } from '@/lib/auth/feature-gate'
 import { tierIncludes } from '@/lib/features'
 import { NotificationPreferencesForm } from './_components/NotificationPreferencesForm'
 import { AIAssistantToggle } from './_components/AIAssistantToggle'
+import { AutoDispatchToggle } from './_components/AutoDispatchToggle'
 
 export default async function AjustesPage() {
   const supabase = await createSupabaseServerClient()
@@ -22,14 +23,34 @@ export default async function AjustesPage() {
     tierState !== null &&
     tierIncludes(tierState.tier, 'ai_assistant')
 
+  // El aviso automático al proveedor vive con los proveedores, que es un
+  // escalón distinto del asistente: un despacho puede tener directorio y no
+  // querer IA, y al revés.
+  const showDispatchToggle =
+    profile?.role === 'admin' && tierState !== null && tierIncludes(tierState.tier, 'providers')
+
   let aiEnabled = true
-  if (showAIToggle && profile?.firm_id) {
+  let autoDispatch = false
+  if ((showAIToggle || showDispatchToggle) && profile?.firm_id) {
     const { data: firm } = await supabase
       .from('firms')
-      .select('ai_assistant_enabled')
+      .select('ai_assistant_enabled, auto_dispatch_critical')
       .eq('id', profile.firm_id)
       .single()
     aiEnabled = firm?.ai_assistant_enabled ?? true
+    autoDispatch = firm?.auto_dispatch_critical ?? false
+  }
+
+  // Cuántos predeterminados hay, para poder decir que el interruptor está
+  // encendido y no tiene a quién avisar.
+  let defaultsCount = 0
+  if (showDispatchToggle && profile?.firm_id) {
+    const { count } = await supabase
+      .from('providers')
+      .select('id', { count: 'exact', head: true })
+      .eq('firm_id', profile.firm_id)
+      .eq('is_default', true)
+    defaultsCount = count ?? 0
   }
 
   const { data: prefs } = await supabase
@@ -57,6 +78,13 @@ export default async function AjustesPage() {
       <h1 className="text-2xl font-semibold text-ink mb-1">Ajustes</h1>
       <p className="text-sm text-ink-soft mb-8">Configura tu cuenta y las notificaciones.</p>
       {showAIToggle && <AIAssistantToggle initialEnabled={aiEnabled} />}
+      {showDispatchToggle && (
+        <AutoDispatchToggle
+          initialEnabled={autoDispatch}
+          aiEnabled={aiEnabled}
+          defaultsCount={defaultsCount}
+        />
+      )}
       <NotificationPreferencesForm initial={initial} />
     </div>
   )

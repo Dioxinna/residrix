@@ -13,9 +13,16 @@ import type { ReactNode } from 'react'
 interface LayoutProps {
   preview: string
   children: ReactNode
+  /**
+   * El pie por defecto habla de «tu cuenta en Residrix», que es verdad para
+   * un vecino y mentira para un proveedor que no tiene cuenta ninguna y al
+   * que le escribe el despacho. Quien escribe a alguien de fuera pone el
+   * suyo.
+   */
+  footer?: ReactNode
 }
 
-export function Layout({ preview, children }: LayoutProps) {
+export function Layout({ preview, children, footer }: LayoutProps) {
   return (
     <Html>
       <Head />
@@ -28,9 +35,13 @@ export function Layout({ preview, children }: LayoutProps) {
           <Section>{children}</Section>
           <Hr style={hr} />
           <Section>
-            <Text style={footer}>
-              Has recibido este correo porque tienes una cuenta activa en Residrix.
-              Puedes ajustar tus preferencias de notificación desde la app.
+            <Text style={footerStyle}>
+              {footer ?? (
+                <>
+                  Has recibido este correo porque tienes una cuenta activa en Residrix.
+                  Puedes ajustar tus preferencias de notificación desde la app.
+                </>
+              )}
             </Text>
           </Section>
         </Container>
@@ -71,7 +82,7 @@ const hr = {
   margin: '32px 0 16px',
 }
 
-const footer = {
+const footerStyle = {
   fontSize: '12px',
   color: '#71717a',
   lineHeight: '18px',

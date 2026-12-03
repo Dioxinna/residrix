@@ -38,7 +38,7 @@ export default async function ProveedoresPage() {
 
   const { data: providers } = await supabase
     .from('providers')
-    .select('id, name, provider_type, contact_name, phone, email, notes, created_at')
+    .select('id, name, provider_type, contact_name, phone, email, notes, created_at, is_default')
     .eq('firm_id', profile.firm_id)
     .order('name')
 
@@ -49,7 +49,8 @@ export default async function ProveedoresPage() {
         <ProviderDialog firmId={profile.firm_id} mode="create" trigger="Nuevo proveedor" />
       </div>
       <p className="text-sm text-ink-soft mb-8">
-        Contactos por tipo de servicio. El Agente IA sugerirá automáticamente cuál llamar cuando llegue una incidencia.
+        Contactos por tipo de servicio. El Agente IA sugiere cuál llamar cuando llega una
+        incidencia, y el que marques como predeterminado es el que recibe el parte de trabajo.
       </p>
 
       <ProvidersTable providers={providers ?? []} firmId={profile.firm_id} />

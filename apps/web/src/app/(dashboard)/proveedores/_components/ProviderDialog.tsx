@@ -15,6 +15,7 @@ export interface ProviderRow {
   phone: string | null
   email: string | null
   notes: string | null
+  is_default: boolean
 }
 
 interface BaseProps {
@@ -47,12 +48,16 @@ export function ProviderDialog(props: Props) {
   const [phone, setPhone] = useState(props.mode === 'edit' ? (props.provider.phone ?? '') : '')
   const [email, setEmail] = useState(props.mode === 'edit' ? (props.provider.email ?? '') : '')
   const [notes, setNotes] = useState(props.mode === 'edit' ? (props.provider.notes ?? '') : '')
+  const [isDefault, setIsDefault] = useState(
+    props.mode === 'edit' ? props.provider.is_default : false,
+  )
 
   const supabase = createSupabaseBrowserClient()
 
   function reset() {
     if (props.mode === 'create') {
       setName(''); setType('plumber'); setContactName(''); setPhone(''); setEmail(''); setNotes('')
+      setIsDefault(false)
     }
   }
 
@@ -77,14 +82,38 @@ export function ProviderDialog(props: Props) {
         notes: notes.trim() || null,
       }
 
-      const { error } =
+      const guardado =
         props.mode === 'create'
-          ? await supabase.from('providers').insert({ ...payload, firm_id: props.firmId })
-          : await supabase.from('providers').update(payload).eq('id', props.provider.id)
+          ? await supabase
+              .from('providers')
+              .insert({ ...payload, firm_id: props.firmId })
+              .select('id')
+              .single()
+          : await supabase
+              .from('providers')
+              .update(payload)
+              .eq('id', props.provider.id)
+              .select('id')
+              .single()
 
-      if (error) {
-        toast.error(`No se pudo guardar: ${error.message}`)
+      if (guardado.error || !guardado.data) {
+        toast.error(`No se pudo guardar: ${guardado.error?.message ?? 'inténtalo de nuevo'}`)
         return
+      }
+
+      // El predeterminado va aparte: ponerlo implica quitárselo al anterior, y
+      // el índice único de la 028 hace que el orden importe, así que lo
+      // resuelve la función de la base en una sola sentencia.
+      const eraDefault = props.mode === 'edit' && props.provider.is_default
+      if (isDefault && !eraDefault) {
+        const { error } = await supabase.rpc('set_default_provider', {
+          p_provider_id: guardado.data.id,
+        })
+        if (error) {
+          toast.error(`Guardado, pero no se pudo marcar como predeterminado: ${error.message}`)
+        }
+      } else if (!isDefault && eraDefault) {
+        await supabase.from('providers').update({ is_default: false }).eq('id', guardado.data.id)
       }
       toast.success(props.mode === 'create' ? 'Proveedor creado' : 'Proveedor actualizado')
       reset()
@@ -179,6 +208,23 @@ export function ProviderDialog(props: Props) {
               className={`${INPUT_CLASS} resize-none`}
             />
           </Field>
+
+          <label className="flex items-start gap-2.5 bg-brand/5 border border-brand/20 rounded-lg px-3 py-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isDefault}
+              onChange={(e) => setIsDefault(e.target.checked)}
+              className="accent-violet w-4 h-4 mt-0.5 shrink-0"
+            />
+            <span className="text-xs">
+              <span className="block text-ink font-medium">Predeterminado para este tipo</span>
+              <span className="block text-ink-faint mt-0.5">
+                Es el que recibe el parte de trabajo cuando avisas desde una incidencia, y el único
+                al que puede salirle el aviso automático. Solo uno por tipo: marcar este le quita la
+                marca al anterior.
+              </span>
+            </span>
+          </label>
 
           <div className="flex justify-end gap-2 pt-2">
             <button
