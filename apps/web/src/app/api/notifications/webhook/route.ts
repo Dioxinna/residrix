@@ -288,7 +288,7 @@ async function handleNewAnnouncement(ann: Announcement) {
 
   const { data: community } = await supabase
     .from('communities')
-    .select('name')
+    .select('name, firm_id')
     .eq('id', ann.community_id)
     .single()
   if (!community) return
@@ -305,14 +305,20 @@ async function handleNewAnnouncement(ann: Announcement) {
   // WhatsApp primero y aparte de `dispatch`: va a toda la comunidad, tenga o
   // no cuenta el vecino, que es el motivo de hacerlo. `dispatch` solo sabe
   // avisar a un usuario registrado.
-  const whatsapp = await sendAnnouncementWhatsApp(supabase, ann.community_id, {
-    communityName: community.name,
-    title: ann.title,
-    body: ann.body,
-    severity: (ann.severity as 'info' | 'warning' | 'urgent') ?? 'info',
-  })
-  if (whatsapp.enviados > 0) {
-    console.log(`[comunicado] ${whatsapp.enviados} enviados por WhatsApp`)
+  const whatsapp = await sendAnnouncementWhatsApp(
+    supabase,
+    ann.community_id,
+    {
+      communityName: community.name,
+      title: ann.title,
+      body: ann.body,
+      severity: (ann.severity as 'info' | 'warning' | 'urgent') ?? 'info',
+    },
+    { announcementId: ann.id, firmId: community.firm_id },
+  )
+  if (whatsapp.aceptados > 0) {
+    // Aceptados, no entregados: lo segundo lo dirán los webhooks de estado.
+    console.log(`[comunicado] ${whatsapp.aceptados} aceptados por WhatsApp`)
   }
 
   if (!recipients || recipients.length === 0) return

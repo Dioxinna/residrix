@@ -3,6 +3,7 @@ import type { Database } from '@residrix/supabase'
 import { sendWhatsAppText, sendWhatsAppTemplate } from '@/lib/whatsapp/client'
 import { sendEmailReply } from '@/lib/email/client'
 import { needsTemplate } from '@/lib/whatsapp/window'
+import { recordTemplateSend } from '@/lib/whatsapp/delivery'
 
 type Service = SupabaseClient<Database>
 
@@ -40,7 +41,7 @@ export interface ExternalNotice {
  * aviso. Por correo no hay ventana ninguna.
  */
 export async function notifyExternalReporter(
-  incidence: { external_contact_id: string | null },
+  incidence: { id: string; firm_id: string; external_contact_id: string | null },
   aviso: ExternalNotice,
   supabase: Service,
 ): Promise<boolean> {
@@ -70,17 +71,31 @@ export async function notifyExternalReporter(
     .maybeSingle()
 
   if (needsTemplate(ultimo?.received_at)) {
-    const enviado = await sendWhatsAppTemplate(canal.identifier, TEMPLATE_AVISO, [
+    const salida = await sendWhatsAppTemplate(canal.identifier, TEMPLATE_AVISO, [
       String(aviso.reference),
       aviso.novedad,
     ])
-    if (!enviado) {
+    if (!salida.ok) {
       console.warn(
         `[intake/reply] fuera de ventana y la plantilla «${TEMPLATE_AVISO}» no salió. ` +
           '¿Está aprobada en Meta?',
       )
     }
-    return enviado
+
+    // Que Meta lo acepte no quiere decir que lo entregue: puede descartarlo
+    // por pacing y decirlo solo por webhook. Esta fila es con lo que se casa
+    // ese acuse, y un fallo acaba anotado en el hilo de la incidencia.
+    await recordTemplateSend(supabase, {
+      firmId: incidence.firm_id,
+      kind: 'incidence_update',
+      incidenceId: incidence.id,
+      template: TEMPLATE_AVISO,
+      toIdentifier: canal.identifier,
+      wamid: salida.messageId,
+      ok: salida.ok,
+    })
+
+    return salida.ok
   }
 
   return sendWhatsAppText(canal.identifier, aviso.texto)

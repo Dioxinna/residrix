@@ -1163,6 +1163,86 @@ export type Database = {
           },
         ]
       }
+      whatsapp_sends: {
+        Row: {
+          announcement_id: string | null
+          community_id: string | null
+          created_at: string
+          error_code: number | null
+          error_detail: string | null
+          firm_id: string
+          id: string
+          incidence_id: string | null
+          kind: string
+          status: string
+          template: string
+          to_identifier: string
+          updated_at: string
+          wamid: string | null
+        }
+        Insert: {
+          announcement_id?: string | null
+          community_id?: string | null
+          created_at?: string
+          error_code?: number | null
+          error_detail?: string | null
+          firm_id: string
+          id?: string
+          incidence_id?: string | null
+          kind: string
+          status?: string
+          template: string
+          to_identifier: string
+          updated_at?: string
+          wamid?: string | null
+        }
+        Update: {
+          announcement_id?: string | null
+          community_id?: string | null
+          created_at?: string
+          error_code?: number | null
+          error_detail?: string | null
+          firm_id?: string
+          id?: string
+          incidence_id?: string | null
+          kind?: string
+          status?: string
+          template?: string
+          to_identifier?: string
+          updated_at?: string
+          wamid?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_sends_firm_id_fkey"
+            columns: ["firm_id"]
+            isOneToOne: false
+            referencedRelation: "firms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_sends_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_sends_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "announcements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_sends_incidence_id_fkey"
+            columns: ["incidence_id"]
+            isOneToOne: false
+            referencedRelation: "incidences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

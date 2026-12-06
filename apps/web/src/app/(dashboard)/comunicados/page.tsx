@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { CreateAnnouncementDialog } from './_components/CreateAnnouncementDialog'
 import { AnnouncementsList } from './_components/AnnouncementsList'
+import { summarize, type DeliverySummary } from '@/lib/whatsapp/summary'
 
 interface PageProps {
   searchParams: Promise<{ community?: string }>
@@ -43,6 +44,27 @@ export default async function ComunicadosPage({ searchParams }: PageProps) {
 
   const { data: announcements } = await query
 
+  // Qué fue de cada comunicado por WhatsApp. En una consulta aparte porque
+  // son varias filas por comunicado —una por teléfono— y lo que interesa en
+  // la lista es la cuenta, no el detalle.
+  const entrega: Record<string, DeliverySummary> = {}
+  const ids = (announcements ?? []).map((a) => a.id)
+  if (ids.length > 0) {
+    const { data: envios } = await supabase
+      .from('whatsapp_sends')
+      .select('announcement_id, status, error_code')
+      .in('announcement_id', ids)
+
+    const porComunicado = new Map<string, { status: string; error_code: number | null }[]>()
+    for (const e of envios ?? []) {
+      if (!e.announcement_id) continue
+      const lista = porComunicado.get(e.announcement_id) ?? []
+      lista.push({ status: e.status, error_code: e.error_code })
+      porComunicado.set(e.announcement_id, lista)
+    }
+    for (const [id, filas] of porComunicado) entrega[id] = summarize(filas)
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-6 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
@@ -72,7 +94,7 @@ export default async function ComunicadosPage({ searchParams }: PageProps) {
         </button>
       </form>
 
-      <AnnouncementsList announcements={announcements ?? []} />
+      <AnnouncementsList announcements={announcements ?? []} entrega={entrega} />
     </div>
   )
 }

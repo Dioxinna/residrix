@@ -1,7 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@residrix/supabase'
 import { createSupabaseServiceClient } from '@/lib/supabase/server'
-import { verifyMetaSignature, parseIncomingMessages } from '@/lib/whatsapp/webhook'
+import {
+  verifyMetaSignature,
+  parseIncomingMessages,
+  parseStatusUpdates,
+} from '@/lib/whatsapp/webhook'
+import { applyStatusUpdates } from '@/lib/whatsapp/delivery'
 import { sendWhatsAppText } from '@/lib/whatsapp/client'
 import {
   processIntakeMessage,
@@ -81,12 +86,26 @@ export async function POST(request: Request) {
   }
 
   const mensajes = parseIncomingMessages(payload)
-  if (mensajes.length === 0) {
-    // Acuses de entrega y de lectura entran por aquí. No son nada para nosotros.
-    return Response.json({ ok: true, handled: 0 })
+
+  // Los acuses de estado de lo que mandamos nosotros entran por el mismo
+  // webhook, en `statuses`. No son mensajes del vecino, pero sí son la
+  // única noticia de que Meta ha descartado un envío sin entregarlo.
+  const acuses = parseStatusUpdates(payload)
+  const supabase = createSupabaseServiceClient()
+
+  if (acuses.length > 0) {
+    try {
+      await applyStatusUpdates(supabase, acuses)
+    } catch (err) {
+      // Un acuse que no se pueda aplicar no puede hacer que Meta reintente
+      // la entrega entera: lo de dentro ya se habría procesado.
+      console.error('[intake/whatsapp] acuses de estado descartados por error:', err)
+    }
   }
 
-  const supabase = createSupabaseServiceClient()
+  if (mensajes.length === 0) {
+    return Response.json({ ok: true, handled: 0, statuses: acuses.length })
+  }
 
   for (const msg of mensajes) {
     try {
@@ -208,7 +227,7 @@ export async function POST(request: Request) {
     }
   }
 
-  return Response.json({ ok: true, handled: mensajes.length })
+  return Response.json({ ok: true, handled: mensajes.length, statuses: acuses.length })
 }
 
 /**

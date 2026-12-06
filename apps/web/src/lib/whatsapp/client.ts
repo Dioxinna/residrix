@@ -75,10 +75,21 @@ export async function sendWhatsAppButtons(
 }
 
 /**
+ * Lo que devuelve un envío. `messageId` es el `wamid` que asigna Meta, y es
+ * la única forma de casar después el webhook de estado con lo que salió:
+ * un mensaje iniciado por el negocio puede aceptarse aquí y descartarlo
+ * Meta más tarde por pacing, y eso solo llega como webhook.
+ */
+export interface WhatsAppSendResult {
+  ok: boolean
+  messageId: string | null
+}
+
+/**
  * Plantilla de utilidad, la única forma de escribir fuera de la ventana
  * de 24 h. El nombre y el idioma tienen que coincidir con los de una
  * plantilla aprobada en el panel de Meta: si no existe, Meta responde 400
- * y esto devuelve false, igual que cualquier otro fallo de envío.
+ * y esto devuelve `ok: false`, igual que cualquier otro fallo de envío.
  *
  * Los parámetros van en orden y rellenan los {{1}}, {{2}}… del cuerpo.
  */
@@ -87,8 +98,8 @@ export async function sendWhatsAppTemplate(
   nombre: string,
   parametros: string[],
   idioma = 'es',
-): Promise<boolean> {
-  return send(to, {
+): Promise<WhatsAppSendResult> {
+  return post(to, {
     type: 'template',
     template: {
       name: nombre,
@@ -155,15 +166,24 @@ export async function sendWhatsAppList(
 }
 
 /**
- * El envío en sí. Devuelve false en vez de lanzar: el aviso es accesorio y
- * no debe tumbar el flujo que lo invoca.
+ * Lo mismo, cuando quien llama solo quiere saber si salió. Los textos
+ * libres y los botones van dentro de la ventana de 24 h y no se auditan:
+ * ahí hay una conversación abierta y el vecino acaba de escribir.
  */
 async function send(to: string, payload: Record<string, unknown>): Promise<boolean> {
+  return (await post(to, payload)).ok
+}
+
+/**
+ * El envío en sí. Devuelve `ok: false` en vez de lanzar: el aviso es
+ * accesorio y no debe tumbar el flujo que lo invoca.
+ */
+async function post(to: string, payload: Record<string, unknown>): Promise<WhatsAppSendResult> {
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID
   const token = process.env.WHATSAPP_ACCESS_TOKEN
   if (!phoneNumberId || !token) {
     console.warn('[whatsapp] sin configurar: no se envía nada')
-    return false
+    return { ok: false, messageId: null }
   }
 
   try {
@@ -186,12 +206,27 @@ async function send(to: string, payload: Record<string, unknown>): Promise<boole
     if (!res.ok) {
       const detail = await res.text().catch(() => '')
       console.error(`[whatsapp] envío ${res.status}:`, detail.slice(0, 300))
-      return false
+      return { ok: false, messageId: null }
     }
-    return true
+    return { ok: true, messageId: await extractMessageId(res) }
   } catch (err) {
     console.error('[whatsapp] envío falló:', err)
-    return false
+    return { ok: false, messageId: null }
+  }
+}
+
+/**
+ * El `wamid` de la respuesta de Meta: `{ messages: [{ id }] }`. Un cuerpo
+ * que no se pueda leer no invalida el envío —ya salió—, solo deja el
+ * mensaje sin seguimiento de entrega, así que no se propaga como error.
+ */
+async function extractMessageId(res: Response): Promise<string | null> {
+  try {
+    const body = (await res.json()) as { messages?: Array<{ id?: string }> }
+    const id = body.messages?.[0]?.id
+    return typeof id === 'string' && id ? id : null
+  } catch {
+    return null
   }
 }
 

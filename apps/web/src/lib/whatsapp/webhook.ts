@@ -57,6 +57,23 @@ interface WhatsAppValue {
       list_reply?: { id?: string; title?: string }
     }
   }>
+  statuses?: WhatsAppStatus[]
+}
+
+/**
+ * El acuse de estado de un mensaje que mandamos nosotros. Llega en el mismo
+ * webhook que lo entrante, en `statuses` en vez de en `messages`.
+ */
+interface WhatsAppStatus {
+  id?: string
+  status?: string
+  recipient_id?: string
+  errors?: Array<{
+    code?: number
+    title?: string
+    message?: string
+    error_data?: { details?: string }
+  }>
 }
 
 interface WhatsAppWebhookBody {
@@ -120,6 +137,61 @@ export function parseIncomingMessages(payload: unknown): IncomingWhatsAppMessage
           audioIds,
           senderName: contacto?.profile?.name ?? null,
           buttonId,
+        })
+      }
+    }
+  }
+
+  return salida
+}
+
+/**
+ * El código con el que Meta dice que ha descartado un mensaje por pacing de
+ * cartera: lo aceptó en el POST, lo retuvo, y al final no lo entregó. No hay
+ * ninguna otra señal de que eso ha pasado.
+ */
+export const META_PACING_DROP = 135000
+
+export type WhatsAppDeliveryStatus = 'sent' | 'delivered' | 'read' | 'failed'
+
+export interface WhatsAppStatusUpdate {
+  /** El `wamid` que devolvió el envío. */
+  wamid: string
+  status: WhatsAppDeliveryStatus
+  errorCode: number | null
+  errorDetail: string | null
+}
+
+const ESTADOS: WhatsAppDeliveryStatus[] = ['sent', 'delivered', 'read', 'failed']
+
+/**
+ * Los acuses de estado del payload.
+ *
+ * Meta manda también estados que no dicen nada del envío (`deleted`,
+ * `warning` por una plantilla que va a caducar) y los reentrega todos
+ * varias veces; aquí se quedan solo los cuatro que describen la entrega, y
+ * de los duplicados se encarga quien los aplica.
+ */
+export function parseStatusUpdates(payload: unknown): WhatsAppStatusUpdate[] {
+  if (typeof payload !== 'object' || payload === null) return []
+  const body = payload as WhatsAppWebhookBody
+  const salida: WhatsAppStatusUpdate[] = []
+
+  for (const entry of body.entry ?? []) {
+    for (const change of entry.changes ?? []) {
+      for (const st of change.value?.statuses ?? []) {
+        if (!st.id || !st.status) continue
+        const status = st.status as WhatsAppDeliveryStatus
+        if (!ESTADOS.includes(status)) continue
+
+        const error = st.errors?.[0]
+        salida.push({
+          wamid: st.id,
+          status,
+          errorCode: typeof error?.code === 'number' ? error.code : null,
+          // `details` es la frase larga y útil («Message failed to send
+          // because of pacing»); el título es genérico.
+          errorDetail: error?.error_data?.details ?? error?.message ?? error?.title ?? null,
         })
       }
     }

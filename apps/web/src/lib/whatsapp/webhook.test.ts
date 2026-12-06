@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { createHmac } from 'node:crypto'
-import { verifyMetaSignature, parseIncomingMessages } from './webhook'
+import {
+  verifyMetaSignature,
+  parseIncomingMessages,
+  parseStatusUpdates,
+  META_PACING_DROP,
+} from './webhook'
 import { normalizePhone } from './client'
 
 const SECRET = 'un-app-secret-cualquiera'
@@ -201,5 +206,102 @@ describe('parseIncomingMessages', () => {
       ]),
     )
     expect(out).toEqual([])
+  })
+})
+
+describe('parseStatusUpdates', () => {
+  function acuses(statuses: unknown[]) {
+    return { entry: [{ changes: [{ field: 'messages', value: { metadata: {}, statuses } }] }] }
+  }
+
+  it('saca el estado de cada mensaje que mandamos', () => {
+    const out = parseStatusUpdates(
+      acuses([
+        { id: 'wamid.a', status: 'sent', recipient_id: '34600112233' },
+        { id: 'wamid.b', status: 'delivered' },
+        { id: 'wamid.c', status: 'read' },
+      ]),
+    )
+    expect(out.map((u) => [u.wamid, u.status])).toEqual([
+      ['wamid.a', 'sent'],
+      ['wamid.b', 'delivered'],
+      ['wamid.c', 'read'],
+    ])
+    expect(out.every((u) => u.errorCode === null)).toBe(true)
+  })
+
+  it('reconoce el descarte por pacing, que es el único aviso de que no llegó', () => {
+    // Meta aceptó el POST, lo retuvo y no lo entregó. Esto es lo único que
+    // llega: ni el envío ni ninguna consulta lo cuentan.
+    const out = parseStatusUpdates(
+      acuses([
+        {
+          id: 'wamid.z',
+          status: 'failed',
+          errors: [
+            {
+              code: META_PACING_DROP,
+              title: 'Message Undeliverable',
+              error_data: { details: 'Message failed to send because of pacing' },
+            },
+          ],
+        },
+      ]),
+    )
+    expect(out).toHaveLength(1)
+    expect(out[0].status).toBe('failed')
+    expect(out[0].errorCode).toBe(135000)
+    expect(out[0].errorDetail).toBe('Message failed to send because of pacing')
+  })
+
+  it('prefiere el detalle largo al título genérico', () => {
+    const conMensaje = parseStatusUpdates(
+      acuses([{ id: 'w.1', status: 'failed', errors: [{ code: 131026, message: 'no recibe' }] }]),
+    )
+    expect(conMensaje[0].errorDetail).toBe('no recibe')
+
+    const soloTitulo = parseStatusUpdates(
+      acuses([{ id: 'w.2', status: 'failed', errors: [{ code: 131026, title: 'Undeliverable' }] }]),
+    )
+    expect(soloTitulo[0].errorDetail).toBe('Undeliverable')
+  })
+
+  it('ignora los estados que no dicen nada de la entrega', () => {
+    // `deleted` es el vecino borrando su mensaje y `warning` una plantilla
+    // que va a caducar: tratarlos como entrega sería inventarse datos.
+    const out = parseStatusUpdates(
+      acuses([
+        { id: 'w.3', status: 'deleted' },
+        { id: 'w.4', status: 'warning' },
+        { id: 'w.5', status: 'delivered' },
+      ]),
+    )
+    expect(out.map((u) => u.wamid)).toEqual(['w.5'])
+  })
+
+  it('no confunde lo entrante con los acuses', () => {
+    const entrante = {
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                metadata: { display_phone_number: '34900000000' },
+                messages: [{ id: 'a', from: '34600112233', type: 'text', text: { body: 'hola' } }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+    expect(parseStatusUpdates(entrante)).toEqual([])
+    expect(parseIncomingMessages(entrante)).toHaveLength(1)
+  })
+
+  it('no revienta con un payload vacío o inesperado', () => {
+    expect(parseStatusUpdates({})).toEqual([])
+    expect(parseStatusUpdates(null)).toEqual([])
+    expect(parseStatusUpdates({ entry: [{ changes: [{}] }] })).toEqual([])
+    expect(parseStatusUpdates(acuses([{ status: 'delivered' }, { id: 'sin-estado' }]))).toEqual([])
   })
 })

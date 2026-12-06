@@ -15,6 +15,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@residrix/supabase'
 import { normalizePhone, sendWhatsAppTemplate, whatsappConfigured } from './client'
+import { recordTemplateSend } from './delivery'
 
 /**
  * La plantilla con la que sale el comunicado.
@@ -129,8 +130,18 @@ export async function whatsappRecipients(
 }
 
 export interface AnnouncementSendResult {
-  enviados: number
+  /**
+   * Aceptados por Meta, que no es lo mismo que entregados: a partir de aquí
+   * lo dicen los webhooks de estado sobre las filas de `whatsapp_sends`.
+   */
+  aceptados: number
   fallidos: number
+}
+
+/** Dónde se apunta lo que sale, para poder cerrarlo cuando Meta diga algo. */
+export interface AnnouncementSendRecord {
+  announcementId: string
+  firmId: string
 }
 
 /** Manda el comunicado a toda la comunidad. Nunca lanza: un fallo de Meta no puede tumbar la publicación. */
@@ -138,25 +149,43 @@ export async function sendAnnouncementWhatsApp(
   supabase: SupabaseClient<Database>,
   communityId: string,
   input: AnnouncementParamsInput,
+  registro: AnnouncementSendRecord,
 ): Promise<AnnouncementSendResult> {
-  if (!whatsappConfigured()) return { enviados: 0, fallidos: 0 }
+  if (!whatsappConfigured()) return { aceptados: 0, fallidos: 0 }
 
   const numeros = await whatsappRecipients(supabase, communityId)
-  if (numeros.length === 0) return { enviados: 0, fallidos: 0 }
+  if (numeros.length === 0) return { aceptados: 0, fallidos: 0 }
 
   const params = announcementParams(input)
   const resultados = await Promise.allSettled(
     numeros.map((n) => sendWhatsAppTemplate(n, TEMPLATE_COMUNICADO, params)),
   )
 
-  let enviados = 0
+  let aceptados = 0
   let fallidos = 0
-  for (const r of resultados) {
-    if (r.status === 'fulfilled' && r.value) enviados++
+
+  // Una fila por destinatario, con su wamid. Es lo que después casa con el
+  // webhook de estado: sin ella, un mensaje que Meta descarte por pacing
+  // queda contado como enviado y nadie se entera nunca.
+  for (const [i, r] of resultados.entries()) {
+    const salida = r.status === 'fulfilled' ? r.value : { ok: false, messageId: null }
+    if (salida.ok) aceptados++
     else fallidos++
+
+    await recordTemplateSend(supabase, {
+      firmId: registro.firmId,
+      communityId,
+      kind: 'announcement',
+      announcementId: registro.announcementId,
+      template: TEMPLATE_COMUNICADO,
+      toIdentifier: numeros[i],
+      wamid: salida.messageId,
+      ok: salida.ok,
+    })
   }
+
   if (fallidos > 0) {
     console.warn(`[comunicado] ${fallidos} de ${numeros.length} no salieron por WhatsApp`)
   }
-  return { enviados, fallidos }
+  return { aceptados, fallidos }
 }

@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
-import { Megaphone } from 'lucide-react'
+import { Megaphone, AlertTriangle } from 'lucide-react'
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { deliveryLabel, type DeliverySummary } from '@/lib/whatsapp/summary'
 
 interface Announcement {
   id: string
@@ -49,7 +50,14 @@ const SEVERITY_STYLES: Record<string, { label: string; tag: string; bar: string 
   },
 }
 
-export function AnnouncementsList({ announcements }: { announcements: Announcement[] }) {
+export function AnnouncementsList({
+  announcements,
+  entrega,
+}: {
+  announcements: Announcement[]
+  /** Por id de comunicado. Falta el que se publicó antes de llevar la cuenta. */
+  entrega: Record<string, DeliverySummary>
+}) {
   const router = useRouter()
   const supabase = createSupabaseBrowserClient()
   const [pendingId, setPendingId] = useState<string | null>(null)
@@ -121,6 +129,23 @@ export function AnnouncementsList({ announcements }: { announcements: Announceme
                   <> · {formatDistanceToNow(new Date(ann.created_at), { addSuffix: true, locale: es })}</>
                 )}
               </p>
+              {entrega[ann.id] && (
+                <p
+                  className={`text-xs mt-1 flex items-center gap-1.5 ${
+                    entrega[ann.id].fallidos > 0
+                      ? 'text-amber-700 dark:text-amber-300'
+                      : 'text-ink-faint'
+                  }`}
+                >
+                  {entrega[ann.id].fallidos > 0 && <AlertTriangle size={12} />}
+                  {deliveryLabel(entrega[ann.id])}
+                  {entrega[ann.id].descartados > 0 && (
+                    <span className="text-ink-faint">
+                      Vuelve a publicarlo o llama a quien no lo recibió.
+                    </span>
+                  )}
+                </p>
+              )}
             </div>
           </article>
         )
