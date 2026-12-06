@@ -27,7 +27,6 @@ export default async function DashboardPage() {
     resolvedResult,
     channelsResult,
     incidencesResult,
-    announcementsResult,
   ] = await Promise.all([
     supabase.from('incidences').select('id', { count: 'exact', head: true }).in('status', ['open', 'in_progress']),
     supabase.from('incidences').select('id', { count: 'exact', head: true }).eq('urgency', 'critical').neq('status', 'closed'),
@@ -38,7 +37,6 @@ export default async function DashboardPage() {
     supabase.from('incidences').select('id', { count: 'exact', head: true }).eq('status', 'resolved').gte('resolved_at', new Date(new Date().setDate(1)).toISOString()),
     supabase.from('contact_channels').select('id', { count: 'exact', head: true }),
     supabase.from('incidences').select('id', { count: 'exact', head: true }),
-    supabase.from('announcements').select('id', { count: 'exact', head: true }),
   ])
 
   const stats = [
@@ -58,7 +56,6 @@ export default async function DashboardPage() {
   // código: eso es lo que crea la fila en contact_channels.
   const hasChannel = (channelsResult.count ?? 0) > 0
   const hasIncidence = (incidencesResult.count ?? 0) > 0
-  const hasAnnouncement = (announcementsResult.count ?? 0) > 0
 
   return (
     <div className="p-8">
@@ -72,7 +69,6 @@ export default async function DashboardPage() {
         hasChannel={hasChannel}
         hasIncidence={hasIncidence}
         firstJoinCode={communityCodesResult.data?.[0]?.join_code ?? null}
-        hasAnnouncement={hasAnnouncement}
       />
 
       <div className="mb-8 overflow-hidden rounded-xl border border-(--glass-border) bg-surface">

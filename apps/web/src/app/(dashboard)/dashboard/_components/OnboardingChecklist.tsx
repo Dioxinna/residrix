@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
-import { Check, Circle, X, type LucideIcon, Building2, Printer, MessageCircle, Megaphone } from 'lucide-react'
+import { Check, Circle, X, type LucideIcon, Building2, Printer, MessageCircle } from 'lucide-react'
 
 interface Step {
   id: string
@@ -19,10 +19,16 @@ interface Props {
   /** Alguien ha escaneado el QR o mandado el código: el cartel funcionó. */
   hasChannel: boolean
   hasIncidence: boolean
-  hasAnnouncement: boolean
   /** Para llevar el botón del cartel directo a la primera comunidad. */
   firstJoinCode: string | null
 }
+
+/**
+ * Aquí había un cuarto paso, «Manda un comunicado». Se ha quitado: pedir
+ * eso en el primer día es pedirle a un despacho que mande un WhatsApp de
+ * verdad a todos los vecinos de una comunidad para tachar una casilla. Los
+ * tres que quedan se pueden hacer con uno mismo de vecino; ese no.
+ */
 
 const STORAGE_KEY = 'residrix.onboarding.dismissed'
 
@@ -45,7 +51,6 @@ export function OnboardingChecklist({
   hasCommunity,
   hasChannel,
   hasIncidence,
-  hasAnnouncement,
   firstJoinCode,
 }: Props) {
   const dismissed = useSyncExternalStore(suscribir, leerDescartado, () => true)
@@ -85,16 +90,6 @@ export function OnboardingChecklist({
       href: '/entrada',
       cta: 'Ver la bandeja',
       icon: MessageCircle,
-    },
-    {
-      id: 'announcement',
-      label: 'Manda un comunicado',
-      description:
-        'Un aviso para toda la comunidad. Sale por WhatsApp a los teléfonos vinculados y por correo a quien tenga cuenta.',
-      done: hasAnnouncement,
-      href: '/comunicados',
-      cta: 'Nuevo comunicado',
-      icon: Megaphone,
     },
   ]
 
