@@ -9,6 +9,13 @@ interface Body {
   full_name?: string
   email?: string
   password?: string
+  community?: {
+    name?: string
+    address?: string
+    city?: string
+    postal_code?: string
+    units_count?: number
+  }
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -38,6 +45,28 @@ export async function POST(request: Request) {
   if (!email || !EMAIL_RE.test(email)) return Response.json({ error: 'Email inválido' }, { status: 400 })
   if (!password || password.length < 8) {
     return Response.json({ error: 'La contraseña debe tener al menos 8 caracteres' }, { status: 400 })
+  }
+
+  // La primera comunidad entra con el alta. Antes el despacho aterrizaba en
+  // un panel vacío y tenía que volver a teclear lo mismo en otra pantalla;
+  // peor todavía, alguno escribía el nombre del edificio en «nombre del
+  // despacho» porque era el único hueco que había.
+  const com = {
+    name: body.community?.name?.trim(),
+    address: body.community?.address?.trim(),
+    city: body.community?.city?.trim(),
+    postal_code: body.community?.postal_code?.trim(),
+    units_count: Number(body.community?.units_count),
+  }
+  if (!com.name || !com.address || !com.city || !com.postal_code) {
+    return Response.json({ error: 'Faltan datos de la comunidad' }, { status: 400 })
+  }
+  // Las unidades son lo que se factura: un cero silencioso aquí sale gratis.
+  if (!Number.isInteger(com.units_count) || com.units_count < 1) {
+    return Response.json(
+      { error: 'Di cuántas viviendas y locales tiene la comunidad' },
+      { status: 400 },
+    )
   }
 
   const supabase = createSupabaseServiceClient()
@@ -87,6 +116,28 @@ export async function POST(request: Request) {
     await supabase.auth.admin.deleteUser(userId)
     await supabase.from('firms').delete().eq('id', firmId)
     return Response.json({ error: 'No se pudo completar el registro' }, { status: 500 })
+  }
+
+  // La comunidad va al final: si falla, se deshace todo. Un despacho creado
+  // a medias deja el email ocupado y el siguiente intento choca con el 409.
+  const { error: communityError } = await supabase.from('communities').insert({
+    firm_id: firmId,
+    name: com.name,
+    address: com.address,
+    city: com.city,
+    postal_code: com.postal_code,
+    units_count: com.units_count,
+  })
+
+  if (communityError) {
+    await supabase.auth.admin.deleteUser(userId)
+    await supabase.from('firms').delete().eq('id', firmId)
+    // El límite de unidades lo decide un trigger, y con un despacho recién
+    // creado solo puede saltar si pide más de las gratis.
+    const message = communityError.message.includes('COMMUNITY_LIMIT_REACHED')
+      ? 'Esa comunidad tiene más unidades de las que cubre el plan gratuito.'
+      : 'No se pudo crear la comunidad'
+    return Response.json({ error: message }, { status: 400 })
   }
 
   return Response.json({ ok: true })

@@ -7,6 +7,9 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { createSupabaseBrowserClient } from '@/lib/supabase/client'
 
+const INPUT =
+  'w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm'
+
 export default function SignupPage() {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -15,11 +18,21 @@ export default function SignupPage() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [comName, setComName] = useState('')
+  const [comAddress, setComAddress] = useState('')
+  const [comCity, setComCity] = useState('')
+  const [comPostal, setComPostal] = useState('')
+  const [comUnits, setComUnits] = useState('')
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (password.length < 8) {
       toast.error('La contraseña debe tener al menos 8 caracteres')
+      return
+    }
+    const units = parseInt(comUnits, 10)
+    if (isNaN(units) || units < 1) {
+      toast.error('Di cuántas viviendas y locales tiene la comunidad')
       return
     }
 
@@ -33,6 +46,13 @@ export default function SignupPage() {
           full_name: fullName,
           email,
           password,
+          community: {
+            name: comName,
+            address: comAddress,
+            city: comCity,
+            postal_code: comPostal,
+            units_count: units,
+          },
         }),
       })
       const body = await res.json().catch(() => ({}))
@@ -48,8 +68,14 @@ export default function SignupPage() {
         router.replace('/login')
         return
       }
+      // Al panel directamente. Mandarlo a `/` funcionaba de rebote —el proxy
+      // reenvía a un administrador ya autenticado— pero es un salto de más
+      // que depende de que la cookie recién puesta llegue a esa petición.
+      // `refresh()` descarta la caché del router, que podría servir la
+      // portada de antes de la sesión.
       toast.success('¡Bienvenido a Residrix!')
-      router.replace('/')
+      router.replace('/dashboard')
+      router.refresh()
     })
   }
 
@@ -73,7 +99,7 @@ export default function SignupPage() {
                 value={firmName}
                 onChange={(e) => setFirmName(e.target.value)}
                 placeholder="Administraciones García"
-                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className={INPUT}
               />
             </Field>
             <Field label="Teléfono (opcional)">
@@ -82,7 +108,7 @@ export default function SignupPage() {
                 value={firmPhone}
                 onChange={(e) => setFirmPhone(e.target.value)}
                 placeholder="+34 600 000 000"
-                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className={INPUT}
               />
             </Field>
           </Section>
@@ -95,7 +121,7 @@ export default function SignupPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Ana García"
-                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className={INPUT}
               />
             </Field>
             <Field label="Email">
@@ -105,7 +131,7 @@ export default function SignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@despacho.es"
-                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className={INPUT}
               />
             </Field>
             <Field label="Contraseña (mínimo 8 caracteres)">
@@ -116,9 +142,69 @@ export default function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full glass-strong border border-(--glass-border) rounded-lg px-3 py-2.5 text-ink placeholder:text-placeholder focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm"
+                className={INPUT}
               />
             </Field>
+          </Section>
+
+          <Section title="Tu primera comunidad">
+            <Field label="Nombre">
+              <input
+                type="text"
+                required
+                value={comName}
+                onChange={(e) => setComName(e.target.value)}
+                placeholder="Edificio Mar Azul"
+                className={INPUT}
+              />
+            </Field>
+            <Field label="Dirección">
+              <input
+                type="text"
+                required
+                value={comAddress}
+                onChange={(e) => setComAddress(e.target.value)}
+                placeholder="Calle Mayor 123"
+                className={INPUT}
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Ciudad">
+                <input
+                  type="text"
+                  required
+                  value={comCity}
+                  onChange={(e) => setComCity(e.target.value)}
+                  placeholder="Madrid"
+                  className={INPUT}
+                />
+              </Field>
+              <Field label="Código postal">
+                <input
+                  type="text"
+                  required
+                  inputMode="numeric"
+                  value={comPostal}
+                  onChange={(e) => setComPostal(e.target.value)}
+                  placeholder="28001"
+                  className={INPUT}
+                />
+              </Field>
+            </div>
+            <Field label="Viviendas y locales">
+              <input
+                type="number"
+                required
+                min={1}
+                value={comUnits}
+                onChange={(e) => setComUnits(e.target.value)}
+                placeholder="30"
+                className={INPUT}
+              />
+            </Field>
+            <p className="text-xs text-ink-faint">
+              Las primeras 25 unidades son gratis. Luego podrás añadir las que quieras.
+            </p>
           </Section>
 
           {/* Alta = aceptación: el enlace tiene que estar antes del botón. */}
