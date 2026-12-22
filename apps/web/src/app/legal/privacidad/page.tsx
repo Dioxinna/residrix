@@ -4,7 +4,7 @@ import { LEGAL, REPRESENTANTE_UE, SUBENCARGADOS } from '@/lib/legal'
 import { Titulo, Seccion, Lista, Dato } from '../_components/prose'
 
 export const metadata: Metadata = {
-  title: 'Política de privacidad | Residrix',
+  title: 'Política de privacidad · Residrix',
   description:
     'Qué datos personales trata Residrix, para qué, con qué base jurídica y cómo ejercer tus derechos.',
 }

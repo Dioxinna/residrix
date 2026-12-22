@@ -8,6 +8,8 @@ interface PageProps {
   searchParams: Promise<{ community?: string }>
 }
 
+export const metadata = { title: 'Comunicados · Residrix' }
+
 export default async function ComunicadosPage({ searchParams }: PageProps) {
   const filters = await searchParams
   const supabase = await createSupabaseServerClient()

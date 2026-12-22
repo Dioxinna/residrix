@@ -7,6 +7,8 @@ import { FREE_UNITS } from '@/lib/billing/price'
 import { InviteForm } from './_components/InviteForm'
 import { InvitationsTable } from './_components/InvitationsTable'
 
+export const metadata = { title: 'Comunidades · Residrix' }
+
 export default async function ComunidadesPage() {
   const supabase = await createSupabaseServerClient()
   const { data: { user } } = await supabase.auth.getUser()

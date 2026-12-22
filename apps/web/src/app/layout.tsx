@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { Inter, Space_Grotesk } from 'next/font/google'
-import { Toaster } from 'sonner'
 import { Providers } from './providers'
 import './globals.css'
 
@@ -33,7 +32,6 @@ export default function RootLayout({
         <div className="noise" aria-hidden />
         <Providers>
           {children}
-          <Toaster richColors position="top-right" theme="dark" />
         </Providers>
       </body>
     </html>

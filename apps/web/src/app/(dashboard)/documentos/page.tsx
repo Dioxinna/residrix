@@ -9,6 +9,8 @@ interface PageProps {
   searchParams: Promise<{ community?: string; category?: string }>
 }
 
+export const metadata = { title: 'Documentos · Residrix' }
+
 export default async function DocumentosPage({ searchParams }: PageProps) {
   const filters = await searchParams
   const supabase = await createSupabaseServerClient()

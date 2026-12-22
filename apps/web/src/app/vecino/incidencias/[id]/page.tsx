@@ -23,6 +23,8 @@ interface PageProps {
   params: Promise<{ id: string }>
 }
 
+export const metadata = { title: 'Aviso · Residrix' }
+
 export default async function ResidentIncidenciaDetailPage({ params }: PageProps) {
   const { id } = await params
   const { userId } = await requireResident()

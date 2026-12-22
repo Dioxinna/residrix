@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { JoinForm } from './_components/JoinForm'
 
 export const metadata: Metadata = {
-  title: 'Únete a tu comunidad | Residrix',
+  title: 'Únete a tu comunidad · Residrix',
   description:
     'Crea tu cuenta de vecino con el código de invitación que te ha enviado tu administrador de fincas.',
 }

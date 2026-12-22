@@ -36,6 +36,8 @@ interface IncidenceItem {
   created_at: string | null
 }
 
+export const metadata = { title: 'Mis avisos · Residrix' }
+
 export default async function MisIncidenciasPage() {
   const { userId } = await requireResident()
   const supabase = await createSupabaseServerClient()

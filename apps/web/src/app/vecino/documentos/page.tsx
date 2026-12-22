@@ -24,6 +24,8 @@ const CATEGORY_CHIP: Record<string, string> = {
   other: 'bg-(--glass-border) text-ink-soft',
 }
 
+export const metadata = { title: 'Documentos · Residrix' }
+
 export default async function VecinoDocumentosPage() {
   const { communityId } = await requireResident()
   const supabase = await createSupabaseServerClient()

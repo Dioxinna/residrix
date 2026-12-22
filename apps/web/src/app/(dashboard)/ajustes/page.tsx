@@ -6,6 +6,8 @@ import { NotificationPreferencesForm } from './_components/NotificationPreferenc
 import { AIAssistantToggle } from './_components/AIAssistantToggle'
 import { AutoDispatchToggle } from './_components/AutoDispatchToggle'
 
+export const metadata = { title: 'Ajustes · Residrix' }
+
 export default async function AjustesPage() {
   const supabase = await createSupabaseServerClient()
   const { data: { user } } = await supabase.auth.getUser()

@@ -1,6 +1,8 @@
 import { Building2 } from 'lucide-react'
 import { LogoutButton } from '@/app/(dashboard)/_components/LogoutButton'
 
+export const metadata = { title: 'Sin comunidad · Residrix' }
+
 export default function SinComunidadPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-6">

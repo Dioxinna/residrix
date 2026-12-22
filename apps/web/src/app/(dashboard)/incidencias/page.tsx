@@ -23,6 +23,8 @@ interface PageProps {
   }>
 }
 
+export const metadata = { title: 'Incidencias · Residrix' }
+
 export default async function IncidenciasPage({ searchParams }: PageProps) {
   const filters = await searchParams
   const supabase = await createSupabaseServerClient()

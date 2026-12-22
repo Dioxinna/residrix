@@ -3,6 +3,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { NotificationPreferencesForm } from '@/app/(dashboard)/ajustes/_components/NotificationPreferencesForm'
 import { DeleteAccountSection } from './_components/DeleteAccountSection'
 
+export const metadata = { title: 'Ajustes · Residrix' }
+
 export default async function VecinoAjustesPage() {
   const { userId } = await requireResident()
   const supabase = await createSupabaseServerClient()

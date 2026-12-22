@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Residrix">
+  <!--
+    El favicon no es el icono de marca a tamaño pequeño. `brand/icon.png`
+    tiene las trazas de circuito del logo, y a 16 px se convierten en barro
+    gris. Aquí queda el edificio solo, blanco sobre el violeta de marca:
+    a 16 px se sigue leyendo que son dos torres, que es lo único que cabe.
+  -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <!-- Torre alta, la que lleva el pico del logo. -->
+  <path d="M34 13 43 19.5V51H34z" fill="#fff"/>
+  <!-- Torre baja, con sus dos columnas de ventanas. -->
+  <path d="M21 24.5h10.5V51H21z" fill="#fff"/>
+  <g fill="#6d28d9">
+    <rect x="23.5" y="29" width="3" height="4" rx="0.7"/>
+    <rect x="28" y="29" width="3" height="4" rx="0.7"/>
+    <rect x="23.5" y="36" width="3" height="4" rx="0.7"/>
+    <rect x="28" y="36" width="3" height="4" rx="0.7"/>
+    <rect x="23.5" y="43" width="3" height="4" rx="0.7"/>
+    <rect x="28" y="43" width="3" height="4" rx="0.7"/>
+  </g>
+</svg>

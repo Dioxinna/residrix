@@ -24,6 +24,8 @@ interface PageProps {
   params: Promise<{ id: string }>
 }
 
+export const metadata = { title: 'Incidencia · Residrix' }
+
 export default async function IncidenciaDetailPage({ params }: PageProps) {
   const { id } = await params
   const supabase = await createSupabaseServerClient()

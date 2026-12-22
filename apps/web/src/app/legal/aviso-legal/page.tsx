@@ -4,7 +4,7 @@ import { LEGAL } from '@/lib/legal'
 import { Titulo, Seccion, Dato } from '../_components/prose'
 
 export const metadata: Metadata = {
-  title: 'Aviso legal | Residrix',
+  title: 'Aviso legal · Residrix',
   description: 'Datos identificativos del titular de Residrix y condiciones de acceso al sitio.',
 }
 

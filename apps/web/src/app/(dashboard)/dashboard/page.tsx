@@ -14,6 +14,8 @@ function since(date: string | null): string {
   return formatDistanceToNow(new Date(date), { addSuffix: true, locale: es })
 }
 
+export const metadata = { title: 'Panel · Residrix' }
+
 export default async function DashboardPage() {
   const supabase = await createSupabaseServerClient()
 

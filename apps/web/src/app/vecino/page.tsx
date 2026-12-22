@@ -83,6 +83,8 @@ function IncidenceCard({ incidence }: { incidence: IncidenceItem }) {
   )
 }
 
+export const metadata = { title: 'Tu comunidad · Residrix' }
+
 export default async function VecinoHomePage() {
   const { communityId, fullName, tenancy, userId } = await requireResident()
   const supabase = await createSupabaseServerClient()

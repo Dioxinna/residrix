@@ -44,7 +44,9 @@ function Nav() {
   return (
     <nav className="sticky top-0 z-40">
       <div className="max-w-6xl mx-auto px-4 pt-4">
-        <div className="glass rounded-full px-5 py-3 flex items-center justify-between">
+        {/* `glass-strong`, no `glass`: la barra es pegajosa y con el cristal
+            flojo el contenido de debajo se leía a través de ella. */}
+        <div className="glass-strong rounded-full px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2">
               <Image src="/brand/icon.png" alt="Residrix" width={32} height={32} priority className="w-8 h-8 object-contain" />
@@ -58,12 +60,14 @@ function Nav() {
             <Link href="#pricing" className="hidden sm:block text-sm text-ink-soft hover:text-ink px-3 py-2 rounded-full transition-colors">
               Precios
             </Link>
-            <Link href="/login" className="text-sm text-ink-soft hover:text-ink px-4 py-2 rounded-full transition-colors">
+            {/* `whitespace-nowrap`: a 375 px «Iniciar sesión» partía en dos
+                líneas dentro de la píldora y descuadraba la barra entera. */}
+            <Link href="/login" className="text-sm text-ink-soft hover:text-ink px-2.5 sm:px-4 py-2 rounded-full transition-colors whitespace-nowrap">
               Iniciar sesión
             </Link>
             <Link
               href="/signup"
-              className="text-sm bg-brand hover:-translate-y-0.5 text-white px-4 py-2 rounded-full font-medium depth lift hover:glow-brand"
+              className="text-sm bg-brand hover:-translate-y-0.5 text-white px-3 sm:px-4 py-2 rounded-full font-medium depth lift hover:glow-brand whitespace-nowrap"
             >
               Empezar gratis
             </Link>
@@ -125,11 +129,16 @@ function Hero() {
   )
 }
 
+/**
+ * Los fragmentos flotantes del hero. Van pegados al borde y no aparecen por
+ * debajo de 1280: medido, a 1024 se comían 110x100 px del titular y a 1280
+ * todavía 22x100. Si se mueven de sitio, comprobar que no vuelven a pisarlo.
+ */
 function FloatingFragments() {
   return (
-    <div className="hidden lg:block absolute inset-0 max-w-[1400px] mx-auto pointer-events-none" aria-hidden>
+    <div className="hidden xl:block absolute inset-0 max-w-[1400px] mx-auto pointer-events-none" aria-hidden>
       {/* Mensaje de WhatsApp tal cual llega — arriba a la izquierda */}
-      <div className="absolute top-[14%] left-[6%] rotate-[-4deg]">
+      <div className="absolute top-[14%] left-[1%] rotate-[-4deg]">
         <div className="float w-52 glass rounded-2xl p-3.5 depth">
           <div className="flex items-center gap-2 mb-2">
             <MessageCircle size={13} className="text-emerald-500" />
@@ -142,7 +151,7 @@ function FloatingFragments() {
       </div>
 
       {/* Lo que el vecino recibe de vuelta — arriba a la derecha */}
-      <div className="absolute top-[10%] right-[9%] rotate-[5deg]">
+      <div className="absolute top-[10%] right-[2%] rotate-[5deg]">
         <div className="float-delay glass rounded-2xl px-4 py-3 depth">
           <p className="text-[10px] uppercase tracking-wide text-ink-faint">Registrada como</p>
           <p className="font-display text-2xl font-bold text-brand">#1041</p>
@@ -150,7 +159,7 @@ function FloatingFragments() {
       </div>
 
       {/* La incidencia ya clasificada — en medio a la derecha */}
-      <div className="absolute top-[40%] right-[4%] rotate-3">
+      <div className="absolute top-[40%] right-[1%] rotate-3">
         <div className="float-slow w-52 glass rounded-2xl p-3.5 depth">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] uppercase tracking-wide font-bold text-brand-soft bg-brand/10 px-1.5 py-0.5 rounded">Fontanería</span>
@@ -162,7 +171,7 @@ function FloatingFragments() {
       </div>
 
       {/* El triaje, que es lo que nadie espera — en medio a la izquierda */}
-      <div className="absolute top-[46%] left-[3%] -rotate-2">
+      <div className="absolute top-[46%] left-[0.5%] -rotate-2">
         <div className="float w-48 glass rounded-2xl p-3 depth">
           <div className="flex items-center gap-2 mb-1.5">
             <Sparkles size={13} className="text-brand" />

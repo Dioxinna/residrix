@@ -29,6 +29,8 @@ interface PageProps {
   searchParams: Promise<{ status?: string; upgrade?: string }>
 }
 
+export const metadata = { title: 'Facturación · Residrix' }
+
 export default async function BillingPage({ searchParams }: PageProps) {
   const params = await searchParams
   const supabase = await createSupabaseServerClient()
