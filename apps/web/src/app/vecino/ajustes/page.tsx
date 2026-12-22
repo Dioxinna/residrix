@@ -1,6 +1,7 @@
 import { requireResident } from '@/lib/auth/role'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { NotificationPreferencesForm } from '@/app/(dashboard)/ajustes/_components/NotificationPreferencesForm'
+import { AccountForm } from '@/app/(dashboard)/ajustes/_components/AccountForm'
 import { DeleteAccountSection } from './_components/DeleteAccountSection'
 
 export const metadata = { title: 'Ajustes · Residrix' }
@@ -8,6 +9,13 @@ export const metadata = { title: 'Ajustes · Residrix' }
 export default async function VecinoAjustesPage() {
   const { userId } = await requireResident()
   const supabase = await createSupabaseServerClient()
+
+  const { data: { user } } = await supabase.auth.getUser()
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name')
+    .eq('id', userId)
+    .single()
 
   const { data: prefs } = await supabase
     .from('notification_preferences')
@@ -37,10 +45,11 @@ export default async function VecinoAjustesPage() {
         <h1 className="text-2xl font-bold text-ink">Ajustes</h1>
       </div>
       <p className="text-ink-soft text-sm mt-1 mb-8">
-        Elige qué avisos quieres recibir sobre tu comunidad: incidencias, mensajes y comunicados.
+        Tus datos y los avisos que quieres recibir sobre tu comunidad.
       </p>
 
       <div className="max-w-3xl">
+        <AccountForm userId={userId} fullName={profile?.full_name ?? ''} email={user?.email ?? ''} />
         <NotificationPreferencesForm initial={initial} />
         <DeleteAccountSection />
       </div>

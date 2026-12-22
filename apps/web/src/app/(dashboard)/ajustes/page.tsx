@@ -3,6 +3,8 @@ import { createSupabaseServerClient } from '@/lib/supabase/server'
 import { getCurrentFirmTier } from '@/lib/auth/feature-gate'
 import { tierIncludes } from '@/lib/features'
 import { NotificationPreferencesForm } from './_components/NotificationPreferencesForm'
+import { AccountForm } from './_components/AccountForm'
+import { FirmForm } from './_components/FirmForm'
 import { AIAssistantToggle } from './_components/AIAssistantToggle'
 import { AutoDispatchToggle } from './_components/AutoDispatchToggle'
 
@@ -15,7 +17,7 @@ export default async function AjustesPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, firm_id')
+    .select('role, firm_id, full_name')
     .eq('id', user.id)
     .single()
 
@@ -31,16 +33,21 @@ export default async function AjustesPage() {
   const showDispatchToggle =
     profile?.role === 'admin' && tierState !== null && tierIncludes(tierState.tier, 'providers')
 
+  // Los datos del despacho los edita el administrador, así que la fila hace
+  // falta aunque no se enseñe ningún interruptor.
+  const esAdmin = profile?.role === 'admin'
   let aiEnabled = true
   let autoDispatch = false
-  if ((showAIToggle || showDispatchToggle) && profile?.firm_id) {
-    const { data: firm } = await supabase
+  let firm: { name: string; phone: string | null; email: string } | null = null
+  if (profile?.firm_id) {
+    const { data } = await supabase
       .from('firms')
-      .select('ai_assistant_enabled, auto_dispatch_critical')
+      .select('name, phone, email, ai_assistant_enabled, auto_dispatch_critical')
       .eq('id', profile.firm_id)
       .single()
-    aiEnabled = firm?.ai_assistant_enabled ?? true
-    autoDispatch = firm?.auto_dispatch_critical ?? false
+    aiEnabled = data?.ai_assistant_enabled ?? true
+    autoDispatch = data?.auto_dispatch_critical ?? false
+    firm = data ? { name: data.name, phone: data.phone, email: data.email } : null
   }
 
   // Cuántos predeterminados hay, para poder decir que el interruptor está
@@ -79,6 +86,15 @@ export default async function AjustesPage() {
     <div className="max-w-3xl mx-auto px-6 py-10">
       <h1 className="text-2xl font-semibold text-ink mb-1">Ajustes</h1>
       <p className="text-sm text-ink-soft mb-8">Configura tu cuenta y las notificaciones.</p>
+      <AccountForm userId={user.id} fullName={profile?.full_name ?? ''} email={user.email ?? ''} />
+      {esAdmin && firm && profile?.firm_id && (
+        <FirmForm
+          firmId={profile.firm_id}
+          name={firm.name}
+          phone={firm.phone}
+          email={firm.email}
+        />
+      )}
       {showAIToggle && <AIAssistantToggle initialEnabled={aiEnabled} />}
       {showDispatchToggle && (
         <AutoDispatchToggle
