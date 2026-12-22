@@ -45,6 +45,13 @@ const CODIGO_NO_VALE =
   'Ese código no nos consta. Comprueba con tu administrador de fincas que es el ' +
   'de tu comunidad y vuelve a enviárnoslo.'
 
+// El código era bueno pero el alta no se pudo guardar. Callarse deja al
+// vecino esperando una confirmación que no llega, que es justo como se
+// escondió el fallo del ON CONFLICT durante semanas.
+const ALTA_FALLIDA =
+  'Hemos reconocido tu código, pero no hemos podido completar el alta. ' +
+  'Inténtalo de nuevo en unos minutos o avisa a tu administrador de fincas.'
+
 /**
  * Alta del webhook en Meta: responde al reto con el mismo token que
  * configuramos en el panel. Se llama una vez, al conectar.
@@ -311,7 +318,10 @@ async function handleDesconocido(
       },
       supabase,
     )
-    if (!canal) return
+    if (!canal) {
+      await sendWhatsAppText(mensaje.from_identifier, ALTA_FALLIDA)
+      return
+    }
 
     await sendWhatsAppText(
       mensaje.from_identifier,

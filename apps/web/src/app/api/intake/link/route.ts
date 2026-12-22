@@ -123,8 +123,10 @@ export async function POST(request: Request) {
         created_by: user.id,
       },
       // Por comunidad, no global: vincular aquí no puede tocar el vínculo
-      // que ese mismo número tenga con otro despacho.
-      { onConflict: 'kind,identifier,community_id' },
+      // que ese mismo número tenga con otro despacho. Las cuatro columnas
+      // son las del índice único de la 025; con menos, Postgres rechaza el
+      // ON CONFLICT entero.
+      { onConflict: 'kind,identifier,community_id,property_id' },
     )
     .select('id, kind, firm_id, community_id, property_id, profile_id, display_name')
     .single()

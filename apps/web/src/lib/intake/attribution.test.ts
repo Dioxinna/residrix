@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { extractJoinCode } from './attribution'
 
@@ -24,5 +26,43 @@ describe('extractJoinCode', () => {
     expect(extractJoinCode('ZZZZZZ')).toBeNull()
     expect(extractJoinCode('')).toBeNull()
     expect(extractJoinCode(null)).toBeNull()
+  })
+})
+
+/**
+ * Esto no prueba lógica, prueba un contrato con la base: el `onConflict`
+ * de un upsert tiene que nombrar exactamente las columnas del índice
+ * único, o Postgres rechaza la sentencia entera (42P10). La 025 metió
+ * `property_id` en el índice y los dos upserts se quedaron con tres
+ * columnas, así que durante semanas ningún vecino pudo darse de alta con
+ * su código: el mensaje se marcaba como código válido y no pasaba nada
+ * más, sin un solo error a la vista.
+ */
+describe('contrato del upsert de contact_channels', () => {
+  const COLUMNAS = 'kind,identifier,community_id,property_id'
+
+  it('el índice único de la migración 025 tiene estas columnas', () => {
+    const sql = readFileSync(
+      join(__dirname, '../../../../../packages/supabase/migrations/025_standalone_rentals.sql'),
+      'utf8',
+    )
+    const declarado = sql
+      .match(/unique nulls not distinct \(([^)]+)\)/)?.[1]
+      .split(',')
+      .map((c) => c.trim())
+      .join(',')
+    expect(declarado).toBe(COLUMNAS)
+  })
+
+  it('los upserts nombran esas mismas columnas', () => {
+    const fuentes = [
+      readFileSync(join(__dirname, 'attribution.ts'), 'utf8'),
+      readFileSync(join(__dirname, '../../app/api/intake/link/route.ts'), 'utf8'),
+    ]
+    for (const fuente of fuentes) {
+      const usos = [...fuente.matchAll(/onConflict: '([^']+)'/g)].map((m) => m[1])
+      expect(usos.length).toBeGreaterThan(0)
+      for (const uso of usos) expect(uso).toBe(COLUMNAS)
+    }
   })
 })

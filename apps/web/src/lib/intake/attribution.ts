@@ -235,7 +235,10 @@ export async function ensureChannel(
         property_id: destino.propertyId ?? null,
         profile_id: destino.profileId ?? null,
       },
-      { onConflict: 'kind,identifier,community_id' },
+      // Las cuatro columnas del índice único, ni una menos: desde la 025
+      // `property_id` entró en él, y Postgres rechaza un ON CONFLICT que no
+      // case exactamente con un índice. Con tres, el upsert fallaba siempre.
+      { onConflict: 'kind,identifier,community_id,property_id' },
     )
     .select('id, kind, firm_id, community_id, property_id, profile_id, display_name, communities(name)')
     .single()
