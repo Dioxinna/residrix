@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { formatPhone, formatSender, formatReference, referenceFromQuery } from './format'
+import {
+  formatPhone,
+  formatSender,
+  formatReference,
+  formatExternalReporter,
+  referenceFromQuery,
+} from './format'
 
 describe('formatPhone', () => {
   it('parte un móvil español con prefijo', () => {
@@ -57,5 +63,25 @@ describe('referenceFromQuery', () => {
   it('el cero y los negativos no son referencias', () => {
     expect(referenceFromQuery('0')).toBeNull()
     expect(referenceFromQuery('-4')).toBeNull()
+  })
+})
+
+describe('formatExternalReporter', () => {
+  it('con nombre de WhatsApp, nombre y teléfono', () => {
+    expect(
+      formatExternalReporter({ kind: 'whatsapp', identifier: '34600112233', display_name: 'Ana' }),
+    ).toBe('Ana · +34 600 112 233')
+  })
+
+  it('sin nombre, solo el teléfono legible', () => {
+    expect(formatExternalReporter({ kind: 'whatsapp', identifier: '34600112233' })).toBe(
+      '+34 600 112 233',
+    )
+  })
+
+  it('el correo no se toca', () => {
+    expect(
+      formatExternalReporter({ kind: 'email', identifier: 'ana@example.com', display_name: '  ' }),
+    ).toBe('ana@example.com')
   })
 })

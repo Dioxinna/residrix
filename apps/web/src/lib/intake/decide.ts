@@ -11,13 +11,25 @@ import { fallbackThreadTarget, type OpenIncidence } from './thread'
 
 export interface OpenIncidenceRef extends OpenIncidence {
   reference: number
+  /**
+   * False cuando la abrió otro vecino de la misma comunidad. Un mensaje
+   * puede unirse a una ajena —el portal es de todos y el problema es uno
+   * solo—, pero nunca sin que el vecino lo confirme: la IA empareja por
+   * parecido y dos goteras distintas se parecen mucho.
+   */
+  propia: boolean
 }
 
 export type IntakeDecision =
   | { kind: 'not_incidence'; reason: string }
   | { kind: 'append'; incidenceId: string }
-  /** Hay una abierta y la IA cree que esto es otra cosa: que lo diga el vecino. */
-  | { kind: 'ask'; incidenceId: string; reference: number; title: string }
+  /**
+   * Hay que preguntarle. Dos motivos distintos con la misma respuesta:
+   * `ajena` false es «tienes el #N abierto y esto parece otra cosa», y
+   * `ajena` true es «ya hay un #N abierto en tu comunidad y esto se le
+   * parece».
+   */
+  | { kind: 'ask'; incidenceId: string; reference: number; title: string; ajena: boolean }
   | { kind: 'create' }
 
 /**
@@ -31,8 +43,12 @@ export function decideIntake(
   abiertas: OpenIncidenceRef[],
   ahora: number = Date.now(),
 ): IntakeDecision {
+  const propias = abiertas.filter((a) => a.propia)
+
+  // Sin veredicto no hay con qué comparar contra lo de los demás: la regla
+  // de respaldo solo mira lo del propio remitente, como siempre.
   if (!triage) {
-    const destino = fallbackThreadTarget(abiertas, ahora)
+    const destino = fallbackThreadTarget(propias, ahora)
     return destino ? { kind: 'append', incidenceId: destino } : { kind: 'create' }
   }
 
@@ -41,11 +57,24 @@ export function decideIntake(
   }
 
   const continuada = resolveContinues(triage.continues_reference, abiertas)
-  if (continuada) return { kind: 'append', incidenceId: continuada.id }
+  if (continuada) {
+    // La suya se continúa sin más: ya sabemos que es él quien la abrió.
+    if (continuada.propia) return { kind: 'append', incidenceId: continuada.id }
 
-  // La IA dice que es algo nuevo. Si no hay nada abierto no hay nada que
-  // preguntar; si lo hay, decide el vecino, que es quien lo sabe.
-  const masReciente = mostRecent(abiertas)
+    return {
+      kind: 'ask',
+      incidenceId: continuada.id,
+      reference: continuada.reference,
+      title: continuada.title,
+      ajena: true,
+    }
+  }
+
+  // La IA dice que es algo nuevo. Si no tiene nada abierto no hay nada que
+  // preguntar; si lo tiene, decide el vecino, que es quien lo sabe. Aquí
+  // solo cuentan las suyas: preguntarle por la de otro cuando la IA ya ha
+  // dicho que no se parecen es ruido.
+  const masReciente = mostRecent(propias)
   if (!masReciente) return { kind: 'create' }
 
   return {
@@ -53,6 +82,7 @@ export function decideIntake(
     incidenceId: masReciente.id,
     reference: masReciente.reference,
     title: masReciente.title,
+    ajena: false,
   }
 }
 
@@ -77,4 +107,17 @@ function mostRecent(abiertas: OpenIncidenceRef[]): OpenIncidenceRef | null {
     if (!mejor || t > mejor.t) mejor = { inc, t }
   }
   return mejor?.inc ?? null
+}
+
+/**
+ * Un mensaje sin texto, sin foto y sin nota de voz no dice nada: una
+ * reacción, un contacto compartido, o algo que el parser todavía no sabe
+ * leer. Antes entraba al hilo de la incidencia como «(mensaje sin texto)»,
+ * y si no había ninguna abierta llegaba a abrir una.
+ */
+export function esMensajeVacio(mensaje: {
+  body?: string | null
+  media_paths?: string[] | null
+}): boolean {
+  return !(mensaje.body ?? '').trim() && (mensaje.media_paths ?? []).length === 0
 }

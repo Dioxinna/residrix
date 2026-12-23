@@ -16,6 +16,7 @@ import {
   flushAwaitingAsAppend,
   appendToIncidence,
   processPendingFor,
+  discardAsEmpty,
   BOTON_CANAL,
   type ChannelOption,
   type PendingMessage,
@@ -28,6 +29,7 @@ import {
   findDestinationByCode,
   ensureChannel,
 } from '@/lib/intake/attribution'
+import { esMensajeVacio } from '@/lib/intake/decide'
 import { triageIfPossible } from '@/lib/intake/triage'
 import { transcribeVoiceNotes } from '@/lib/intake/voice'
 
@@ -193,6 +195,19 @@ export async function POST(request: Request) {
       // que eligió fue la comunidad, hasta ahora no sabíamos cuál era.
       if (msg.buttonId) {
         await handleBoton(entrante, msg.buttonId, candidatos, supabase)
+        continue
+      }
+
+      // Sin texto, sin foto y sin nota de voz no hay nada que tramitar ni
+      // nada que preguntarle: ni se le pide el código ni se toca ninguna
+      // incidencia. Se mira aquí porque lo que viene detrás —el flush de lo
+      // que estaba en espera— también lo daría por bueno.
+      if (esMensajeVacio(entrante)) {
+        await discardAsEmpty(
+          entrante.id,
+          candidatos.length === 1 ? candidatos[0].id : null,
+          supabase,
+        )
         continue
       }
 

@@ -5,6 +5,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/client'
 import { formatDistanceToNow } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
+import { formatExternalReporter } from '@/lib/intake/format'
 
 interface Message {
   id: string
@@ -12,6 +13,19 @@ interface Message {
   is_internal: boolean
   created_at: string
   profiles: { full_name: string; role: string } | null
+  /** Puesto cuando lo escribió un vecino sin cuenta, por WhatsApp o correo. */
+  contact_channels: { kind: string; identifier: string; display_name: string | null } | null
+}
+
+/**
+ * Lo que entra de fuera no tiene `sender_id`, así que antes todo mensaje de
+ * WhatsApp se enseñaba como «Usuario eliminado». Con varios vecinos en un
+ * mismo aviso, saber de quién es cada línea es lo que lo hace legible.
+ */
+function autorDe(msg: Message): string {
+  if (msg.profiles?.full_name) return msg.profiles.full_name
+  if (msg.contact_channels) return formatExternalReporter(msg.contact_channels)
+  return 'Usuario eliminado'
 }
 
 interface Props {
@@ -40,7 +54,7 @@ export function MessageThread({ incidenceId, initialMessages, aiResponse }: Prop
       }, async (payload) => {
         const { data } = await supabase
           .from('incidence_messages')
-          .select('*, profiles!sender_id(full_name, role)')
+          .select('*, profiles!sender_id(full_name, role), contact_channels!external_contact_id(kind, identifier, display_name)')
           .eq('id', payload.new.id)
           .single()
         if (data) setMessages((prev) => [...prev, data as Message])
@@ -82,7 +96,7 @@ export function MessageThread({ incidenceId, initialMessages, aiResponse }: Prop
         {messages.map((msg) => (
           <div key={msg.id} className={cn('px-6 py-4', msg.is_internal && 'bg-amber-500/10')}>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="text-ink text-xs font-medium">{msg.profiles?.full_name ?? 'Usuario eliminado'}</span>
+              <span className="text-ink text-xs font-medium">{autorDe(msg)}</span>
               {msg.is_internal && (
                 <span className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs px-1.5 py-0.5 rounded">
                   Nota interna

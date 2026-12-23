@@ -295,6 +295,7 @@ export type Database = {
         Row: {
           content: string
           created_at: string | null
+          external_contact_id: string | null
           id: string
           incidence_id: string
           is_internal: boolean
@@ -303,6 +304,7 @@ export type Database = {
         Insert: {
           content: string
           created_at?: string | null
+          external_contact_id?: string | null
           id?: string
           incidence_id: string
           is_internal?: boolean
@@ -311,12 +313,20 @@ export type Database = {
         Update: {
           content?: string
           created_at?: string | null
+          external_contact_id?: string | null
           id?: string
           incidence_id?: string
           is_internal?: boolean
           sender_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "incidence_messages_external_contact_id_fkey"
+            columns: ["external_contact_id"]
+            isOneToOne: false
+            referencedRelation: "contact_channels"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "incidence_messages_incidence_id_fkey"
             columns: ["incidence_id"]
@@ -628,6 +638,39 @@ export type Database = {
             columns: ["tenant_profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      incidence_reporters: {
+        Row: {
+          contact_channel_id: string
+          created_at: string
+          incidence_id: string
+        }
+        Insert: {
+          contact_channel_id: string
+          created_at?: string
+          incidence_id: string
+        }
+        Update: {
+          contact_channel_id?: string
+          created_at?: string
+          incidence_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "incidence_reporters_contact_channel_id_fkey"
+            columns: ["contact_channel_id"]
+            isOneToOne: false
+            referencedRelation: "contact_channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "incidence_reporters_incidence_id_fkey"
+            columns: ["incidence_id"]
+            isOneToOne: false
+            referencedRelation: "incidences"
             referencedColumns: ["id"]
           },
         ]

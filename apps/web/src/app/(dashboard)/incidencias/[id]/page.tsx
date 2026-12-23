@@ -11,7 +11,7 @@ import { NotifyProviderButton } from './_components/NotifyProviderButton'
 import { PROVIDER_LABEL, type ProviderType } from '@/lib/ai/types'
 import { signIncidencePhotos } from '@/lib/storage/incidence-photo'
 import { signIntakeMedia } from '@/lib/intake/media'
-import { formatReference } from '@/lib/intake/format'
+import { formatReference, formatExternalReporter } from '@/lib/intake/format'
 import { PhotoGallery } from '@/components/ui/PhotoGallery'
 
 const categoryLabels: Record<IncidenceCategory, string> = {
@@ -30,7 +30,7 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
   const { id } = await params
   const supabase = await createSupabaseServerClient()
 
-  const [incResult, messagesResult] = await Promise.all([
+  const [incResult, messagesResult, reportersResult] = await Promise.all([
     supabase
       .from('incidences')
       .select('*, communities(name, address), profiles!reported_by(full_name, unit_number, phone)')
@@ -38,7 +38,15 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
       .single(),
     supabase
       .from('incidence_messages')
-      .select('*, profiles!sender_id(full_name, role)')
+      .select('*, profiles!sender_id(full_name, role), contact_channels!external_contact_id(kind, identifier, display_name)')
+      .eq('incidence_id', id)
+      .order('created_at', { ascending: true }),
+    // Quién ha avisado desde fuera de la app. Suele ser uno, pero cuando
+    // dos vecinos cuentan el mismo problema del portal se unen en este
+    // aviso y a los dos hay que contestarles.
+    supabase
+      .from('incidence_reporters')
+      .select('created_at, contact_channels(kind, identifier, display_name)')
       .eq('incidence_id', id)
       .order('created_at', { ascending: true }),
   ])
@@ -91,6 +99,9 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
       : null
 
   const reporter = inc.profiles as { full_name: string; unit_number: string | null; phone: string | null } | null
+  const externos = (reportersResult.data ?? [])
+    .map((r) => r.contact_channels as { kind: string; identifier: string; display_name: string | null } | null)
+    .filter((c): c is { kind: string; identifier: string; display_name: string | null } => c !== null)
   const community = inc.communities as { name: string; address: string } | null
 
   return (
@@ -281,12 +292,30 @@ export default async function IncidenciaDetailPage({ params }: PageProps) {
           </section>
 
           <section className="bg-surface border border-(--glass-border) rounded-xl p-5 space-y-3">
-            <h3 className="text-ink font-semibold text-sm">Vecino</h3>
+            <h3 className="text-ink font-semibold text-sm">
+              {externos.length > 1 ? `Vecinos (${externos.length})` : 'Vecino'}
+            </h3>
             <div className="text-sm space-y-1">
-              <p className="text-ink-soft">{reporter?.full_name ?? 'Usuario eliminado'}</p>
-              {reporter?.unit_number && <p className="text-ink-faint">Piso/puerta: {reporter.unit_number}</p>}
-              {reporter?.phone && <p className="text-ink-faint">{reporter.phone}</p>}
+              {reporter ? (
+                <>
+                  <p className="text-ink-soft">{reporter.full_name}</p>
+                  {reporter.unit_number && <p className="text-ink-faint">Piso/puerta: {reporter.unit_number}</p>}
+                  {reporter.phone && <p className="text-ink-faint">{reporter.phone}</p>}
+                </>
+              ) : externos.length === 0 ? (
+                <p className="text-ink-faint">Sin datos de quien lo avisó</p>
+              ) : null}
+              {externos.map((c) => (
+                <p key={`${c.kind}-${c.identifier}`} className="text-ink-soft">
+                  {formatExternalReporter(c)}
+                </p>
+              ))}
             </div>
+            {externos.length > 1 && (
+              <p className="text-ink-faint text-xs">
+                Han avisado de esto varios vecinos. Lo que respondas aquí les llega a todos.
+              </p>
+            )}
           </section>
 
           <section className="bg-surface border border-(--glass-border) rounded-xl p-5 space-y-2">

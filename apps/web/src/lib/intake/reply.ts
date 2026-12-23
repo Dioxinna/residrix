@@ -45,7 +45,41 @@ export async function notifyExternalReporter(
   aviso: ExternalNotice,
   supabase: Service,
 ): Promise<boolean> {
-  if (!incidence.external_contact_id) return false
+  const canales = await reportersOf(incidence, supabase)
+  if (canales.length === 0) return false
+
+  // Uno solo que salga ya cuenta: el administrador no tiene que enterarse
+  // de que al tercer vecino se le cayó el envío, eso va al log.
+  let alguno = false
+  for (const canal of canales) {
+    const salida = await notifyChannel(canal, incidence, aviso, supabase)
+    if (salida) alguno = true
+  }
+  return alguno
+}
+
+/**
+ * Todos los que han avisado de esta incidencia desde fuera. La 031 metió
+ * `incidence_reporters` porque un mismo problema lo cuentan varios vecinos
+ * y todos tienen que enterarse; `external_contact_id` sigue siendo el
+ * primero y se mantiene como respaldo por si la fila del backfill faltara.
+ */
+async function reportersOf(
+  incidence: { id: string; external_contact_id: string | null },
+  supabase: Service,
+): Promise<{ kind: string; identifier: string }[]> {
+  const { data } = await supabase
+    .from('incidence_reporters')
+    .select('contact_channels(kind, identifier)')
+    .eq('incidence_id', incidence.id)
+
+  const canales = (data ?? [])
+    .map((r) => r.contact_channels as { kind: string; identifier: string } | null)
+    .filter((c): c is { kind: string; identifier: string } => c !== null)
+
+  if (canales.length > 0) return canales
+
+  if (!incidence.external_contact_id) return []
 
   const { data: canal } = await supabase
     .from('contact_channels')
@@ -53,8 +87,15 @@ export async function notifyExternalReporter(
     .eq('id', incidence.external_contact_id)
     .maybeSingle()
 
-  if (!canal) return false
+  return canal ? [canal] : []
+}
 
+async function notifyChannel(
+  canal: { kind: string; identifier: string },
+  incidence: { id: string; firm_id: string },
+  aviso: ExternalNotice,
+  supabase: Service,
+): Promise<boolean> {
   if (canal.kind === 'email') {
     return sendEmailReply(canal.identifier, 'Novedades sobre tu aviso', aviso.texto)
   }

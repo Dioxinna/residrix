@@ -47,7 +47,9 @@ Reglas de continues_reference:
 - Si es un asunto distinto, devuelve null aunque haya avisos abiertos.
 - Devuelve null también cuando no se te enumere ninguno.
 - No inventes números: solo valen los de la lista.
-- Añadir un detalle, una foto o una queja sobre algo ya reportado NO es un aviso nuevo.`
+- Añadir un detalle, una foto o una queja sobre algo ya reportado NO es un aviso nuevo.
+- Los avisos que se te enumeran son los abiertos de la comunidad, no solo los de quien escribe: si dos vecinos cuentan el mismo problema del portal, del ascensor o del pasillo, es el mismo aviso y devuelves su número.
+- Que coincida la zona no basta: dos averías distintas en el mismo portal son dos avisos. Devuelve el número solo si es el mismo problema.`
 
 /**
  * El mensaje de usuario del triaje lo construyen los dos proveedores, así
@@ -60,7 +62,7 @@ export function triageUserMessage(input: TriageInput): string {
     : '(ninguno)'
 
   return [
-    'Avisos abiertos de este remitente:',
+    'Avisos abiertos en la comunidad:',
     lista,
     '',
     'Mensaje recibido:',

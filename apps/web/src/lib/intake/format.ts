@@ -37,3 +37,18 @@ export function referenceFromQuery(q: string): number | null {
   const n = Number(limpio)
   return Number.isSafeInteger(n) && n > 0 ? n : null
 }
+
+/**
+ * Cómo se nombra en pantalla a quien avisó desde fuera de la app. No tiene
+ * cuenta, así que lo único seguro es su nombre de WhatsApp —si Meta lo
+ * manda— y su número.
+ */
+export function formatExternalReporter(canal: {
+  kind: string
+  identifier: string
+  display_name?: string | null
+}): string {
+  const contacto = formatSender(canal.kind, canal.identifier)
+  const nombre = canal.display_name?.trim()
+  return nombre ? `${nombre} · ${contacto}` : contacto
+}

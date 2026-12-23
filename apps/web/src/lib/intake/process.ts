@@ -4,7 +4,7 @@ import { createSupabaseServiceClient } from '@/lib/supabase/server'
 import { sendWhatsAppButtons, sendWhatsAppList, sendWhatsAppText } from '@/lib/whatsapp/client'
 import { sendEmailReply } from '@/lib/email/client'
 import { provisionalTitle } from './thread'
-import { decideIntake, type OpenIncidenceRef } from './decide'
+import { decideIntake, esMensajeVacio, type OpenIncidenceRef } from './decide'
 import { triageIfPossible } from './triage'
 
 type Service = SupabaseClient<Database>
@@ -17,6 +17,36 @@ export const BOTON_NUEVA = 'intake_nueva'
 export const BOTON_MISMA = 'intake_misma'
 /** El id de la comunidad elegida viaja detrás del prefijo. */
 export const BOTON_CANAL = 'intake_canal:'
+
+/**
+ * Un mensaje sin texto ya solo puede ser una foto: los vacíos de verdad se
+ * descartan antes de llegar aquí.
+ */
+const SOLO_FOTO = 'Ha enviado una foto, sin texto.'
+
+/** Lo que ve el administrador en la bandeja junto a un mensaje vacío. */
+export const RAZON_VACIO = 'Mensaje sin texto ni adjuntos.'
+
+/**
+ * Lo deja fuera del circuito: no es una incidencia y no hay nada que el
+ * administrador pueda hacer con él, así que se descarta en vez de quedarse
+ * pendiente. La fila sigue ahí con su `raw` para poder mirarla.
+ */
+export async function discardAsEmpty(
+  mensajeId: string,
+  canalId: string | null,
+  supabase: Service,
+): Promise<void> {
+  await supabase
+    .from('intake_messages')
+    .update({
+      status: 'discarded',
+      is_incidence: false,
+      triage_reason: RAZON_VACIO,
+      ...(canalId ? { contact_channel_id: canalId } : {}),
+    })
+    .eq('id', mensajeId)
+}
 
 export interface PendingMessage {
   id: string
@@ -71,6 +101,13 @@ export async function processIntakeMessage(
   supabase: Service = createSupabaseServiceClient(),
   avisar = true,
 ): Promise<ProcessResult> {
+  // Nada que tramitar: ni se abre incidencia ni se engorda el hilo de una
+  // abierta. Se marca y se descarta, porque tampoco hay nada que revisar.
+  if (esMensajeVacio(mensaje)) {
+    await discardAsEmpty(mensaje.id, canal.id, supabase)
+    return { kind: 'not_incidence', reason: RAZON_VACIO }
+  }
+
   const cuerpo = (mensaje.body ?? '').trim()
   const abiertas = await openIncidencesFor(supabase, canal)
 
@@ -126,10 +163,18 @@ export async function appendToIncidence(
   const { error } = await supabase.from('incidence_messages').insert({
     incidence_id: incidenceId,
     sender_id: canal.profile_id,
-    content: cuerpo || '(mensaje sin texto)',
+    // Sin cuenta no hay `sender_id`, y sin esto el hilo enseñaba «Usuario
+    // eliminado» en todo lo que entra de fuera. Con dos vecinos en el mismo
+    // aviso, saber quién escribió cada cosa deja de ser un detalle.
+    external_contact_id: canal.profile_id ? null : canal.id,
+    content: cuerpo || SOLO_FOTO,
     is_internal: false,
   })
   if (error) return { kind: 'failed', error: error.message }
+
+  // Puede ser la primera vez que este vecino escribe en este aviso: si se
+  // unió al de otro, es aquí donde pasa a contar como avisador.
+  await registerReporter(supabase, incidenceId, canal.id)
 
   // Las fotos que trae este mensaje se suman a las de la incidencia.
   const rutas = mensaje.media_paths ?? []
@@ -189,7 +234,7 @@ async function createIncidence(
       external_contact_id: canal.id,
       source: mensaje.source,
       title: provisionalTitle(cuerpo),
-      description: cuerpo || 'Mensaje recibido sin texto.',
+      description: cuerpo || SOLO_FOTO,
       category: 'other',
       external_photo_paths: mensaje.media_paths ?? [],
     })
@@ -199,6 +244,8 @@ async function createIncidence(
   if (error || !incidencia) {
     return { kind: 'failed', error: error?.message ?? 'insert devolvió vacío' }
   }
+
+  await registerReporter(supabase, incidencia.id, canal.id)
 
   await supabase
     .from('intake_messages')
@@ -228,13 +275,18 @@ async function createIncidence(
 }
 
 /**
- * La IA cree que es otro asunto, pero hay una incidencia abierta de este
- * mismo vecino. Lo sabe él mejor que nosotros: dos botones y a esperar.
+ * Hay una incidencia abierta con la que este mensaje podría tener que ver
+ * y no lo tenemos claro: o es suya y la IA cree que esto es otra cosa, o es
+ * de otro vecino y la IA cree que es la misma. Lo sabe él mejor que
+ * nosotros: dos botones y a esperar.
+ *
+ * Si no se le puede preguntar —por correo no hay botones— se abre una
+ * nueva. Nunca se le cuelga nada a la incidencia de otro a ciegas.
  */
 async function askWhich(
   mensaje: PendingMessage,
   canal: Channel,
-  decision: { incidenceId: string; reference: number; title: string },
+  decision: { incidenceId: string; reference: number; title: string; ajena: boolean },
   supabase: Service,
   avisar: boolean,
 ): Promise<ProcessResult> {
@@ -245,12 +297,19 @@ async function askWhich(
     return createIncidence(mensaje, canal, (mensaje.body ?? '').trim(), supabase, false)
   }
 
+  // Dos preguntas distintas con la misma respuesta. La de la incidencia
+  // ajena no dice quién la abrió —no es asunto suyo— solo de qué va.
+  const pregunta = decision.ajena
+    ? `Ya hay un aviso abierto en tu comunidad por esto: #${decision.reference} ` +
+      `(«${decision.title}»). ¿Nos hablas de eso mismo?`
+    : `Tienes el aviso #${decision.reference} abierto («${decision.title}»). ` +
+      '¿Esto es sobre ese mismo aviso o es algo distinto?'
+
   const enviado = await sendWhatsAppButtons(
     mensaje.from_identifier,
-    `Tienes el aviso #${decision.reference} abierto («${decision.title}»). ` +
-      '¿Esto es sobre ese mismo aviso o es algo distinto?',
+    pregunta,
     [
-      { id: BOTON_MISMA, title: `Es el #${decision.reference}` },
+      { id: BOTON_MISMA, title: decision.ajena ? 'Sí, es eso' : `Es el #${decision.reference}` },
       { id: BOTON_NUEVA, title: 'Es algo nuevo' },
     ],
   )
@@ -407,10 +466,13 @@ export async function resolveAwaitingChoice(
 }
 
 /**
- * Escribió en vez de pulsar. Lo que tenía en espera se añade a la
- * incidencia abierta por la que le preguntamos: nunca se pierde nada, y
- * como mucho queda en el hilo equivocado, que el administrador ve y puede
- * mover. Devuelve la incidencia a la que fue a parar, si hubo alguna.
+ * Escribió en vez de pulsar. Lo que tenía en espera se resuelve solo:
+ * nunca se pierde nada, y como mucho queda en el hilo equivocado, que el
+ * administrador ve y puede mover.
+ *
+ * Con un matiz que la 031 obliga a hacer: si le preguntamos por el aviso de
+ * otro vecino, no contestar no vale como sí. Ese caso abre el suyo.
+ * Devuelve la incidencia a la que fue a parar, si hubo alguna.
  */
 export async function flushAwaitingAsAppend(
   identifier: string,
@@ -423,22 +485,56 @@ export async function flushAwaitingAsAppend(
   let destino: string | null = null
   for (const m of esperando) {
     if (!m.awaiting_for) continue
+
+    const mensaje: PendingMessage = {
+      id: m.id,
+      source: m.source,
+      from_identifier: m.from_identifier,
+      body: m.body,
+      media_paths: m.media_paths,
+    }
+
+    // Si por lo que le preguntamos era el aviso de otro vecino, callarse no
+    // es un sí. Ahí se le abre el suyo, que es el error barato: dos avisos
+    // que el administrador puede juntar, y no el mensaje de un vecino
+    // colgado del expediente de otro sin que nadie lo haya dicho.
+    const suya = await isReporterOf(supabase, m.awaiting_for, canal.id)
+    if (!suya) {
+      const nueva = await createIncidence(mensaje, canal, (m.body ?? '').trim(), supabase, false)
+      if (nueva.kind === 'converted') destino = nueva.incidenceId
+      continue
+    }
+
     destino = m.awaiting_for
-    await appendToIncidence(
-      {
-        id: m.id,
-        source: m.source,
-        from_identifier: m.from_identifier,
-        body: m.body,
-        media_paths: m.media_paths,
-      },
-      canal,
-      m.awaiting_for,
-      supabase,
-      false,
-    )
+    await appendToIncidence(mensaje, canal, m.awaiting_for, supabase, false)
   }
   return destino
+}
+
+/** Si este canal ya figura como avisador de esa incidencia. */
+async function isReporterOf(
+  supabase: Service,
+  incidenceId: string,
+  canalId: string,
+): Promise<boolean> {
+  const { data } = await supabase
+    .from('incidence_reporters')
+    .select('incidence_id')
+    .eq('incidence_id', incidenceId)
+    .eq('contact_channel_id', canalId)
+    .maybeSingle()
+
+  if (data) return true
+
+  // Respaldo para las incidencias anteriores a la 031, por si el backfill
+  // no las hubiera cubierto.
+  const { data: inc } = await supabase
+    .from('incidences')
+    .select('external_contact_id')
+    .eq('id', incidenceId)
+    .maybeSingle()
+
+  return inc?.external_contact_id === canalId
 }
 
 async function awaitingFor(supabase: Service, identifier: string) {
@@ -453,19 +549,74 @@ async function awaitingFor(supabase: Service, identifier: string) {
   return data ?? []
 }
 
+/**
+ * Lo que hay abierto y con lo que este mensaje podría tener que ver.
+ *
+ * No son solo las suyas: el portal, el ascensor y el pasillo son de todos,
+ * y dos vecinos avisando de la misma luz fundida son un problema, no dos.
+ * De las ajenas solo entran las de zonas comunes —una avería dentro de otra
+ * vivienda no es asunto suyo y no se le va a enseñar— y nunca se le añade
+ * nada a una sin que él lo confirme.
+ */
 async function openIncidencesFor(
   supabase: Service,
   canal: Channel,
 ): Promise<OpenIncidenceRef[]> {
-  const { data } = await supabase
+  const base = supabase
     .from('incidences')
-    .select('id, reference, title, created_at')
-    .eq('external_contact_id', canal.id)
+    .select('id, reference, title, created_at, scope, external_contact_id, incidence_reporters(contact_channel_id)')
     .in('status', OPEN_STATUSES)
     .order('created_at', { ascending: false })
-    .limit(10)
+    .limit(20)
 
-  return (data ?? []) as OpenIncidenceRef[]
+  // Un piso suelto sin comunidad no comparte zonas con nadie: ahí lo único
+  // comparable es lo que haya avisado él mismo.
+  const { data } = canal.community_id
+    ? await base.eq('community_id', canal.community_id)
+    : await base.eq('external_contact_id', canal.id)
+
+  const filas = data ?? []
+
+  const abiertas: OpenIncidenceRef[] = []
+  for (const inc of filas) {
+    const avisadores = (inc.incidence_reporters ?? []) as { contact_channel_id: string }[]
+    const propia =
+      inc.external_contact_id === canal.id ||
+      avisadores.some((r) => r.contact_channel_id === canal.id)
+
+    // Una avería dentro de otra vivienda no es asunto suyo y no se le va a
+    // nombrar en una pregunta.
+    if (!propia && inc.scope !== 'community') continue
+
+    abiertas.push({
+      id: inc.id,
+      reference: inc.reference,
+      title: inc.title,
+      created_at: inc.created_at,
+      propia,
+    })
+  }
+
+  return abiertas
+}
+
+/**
+ * Deja constancia de que este canal ha avisado de esta incidencia. Es lo
+ * que hace que las novedades le lleguen también a él y no solo al primero
+ * que escribió.
+ */
+async function registerReporter(
+  supabase: Service,
+  incidenceId: string,
+  canalId: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from('incidence_reporters')
+    .upsert(
+      { incidence_id: incidenceId, contact_channel_id: canalId },
+      { onConflict: 'incidence_id,contact_channel_id', ignoreDuplicates: true },
+    )
+  if (error) console.warn('[intake] no se pudo apuntar al avisador:', error.message)
 }
 
 async function referenceOf(supabase: Service, incidenceId: string): Promise<number> {
